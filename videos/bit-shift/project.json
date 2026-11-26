@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "title": "Bit shifting in 40 seconds",
+  "voice": "af_heart",
+  "speed": 1,
+  "character": "human",
+  "theme": "midnight",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": null,
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "template": "custom",
+      "narration": "Hi, I'm Bit! {{title}}Today, one tiny operation that doubles a number: {{op}}the left shift.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6,
+      "chapter": "Intro"
+    },
+    {
+      "id": "shift",
+      "template": "custom",
+      "narration": "Here is the number five, {{bits}}written in eight bits. {{first}}Shift every bit one step to the left, and a zero fills the gap. Now we have ten. {{second}}Shift once more, and we get twenty.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6,
+      "chapter": "Shift"
+    },
+    {
+      "id": "rule",
+      "template": "custom",
+      "narration": "Why? Each position is worth {{powers}}twice as much as its right neighbour. So shifting left by n places {{rule}}multiplies by two to the power n.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6,
+      "chapter": "Rule",
+      "manim": "Rule"
+    },
+    {
+      "id": "overflow",
+      "template": "custom",
+      "narration": "But be careful. {{code}}With only eight bits, {{big}}two hundred shifted by one should be four hundred. {{lost}}The top bit falls off, and you get one hundred forty four. That is called overflow.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6,
+      "chapter": "Overflow"
+    }
+  ]
+}

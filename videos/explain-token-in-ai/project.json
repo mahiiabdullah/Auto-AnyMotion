@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "title": "Explain Token in Ai",
+  "voice": "am_fenrir",
+  "speed": 1,
+  "character": "human",
+  "theme": "sunset",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": null,
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "smwy50acy0",
+      "template": "title",
+      "narration": "| Welcome to our video on matrix math. We will explore how standard multiplication works. Then we connect it to token costs in AI. Let us begin the journey now.",
+      "props": {
+        "title": "Matrix Math and Token Costs",
+        "subtitle": "Explained simply"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "Intro"
+    },
+    {
+      "id": "smwy50acz1",
+      "template": "talk",
+      "narration": "| Normal matrix multiplication takes two grids of numbers. It combines rows with columns to make a new grid. This is the foundation for many AI calculations today.",
+      "props": {
+        "text": "Rows dot Columns = New Grid",
+        "note": ""
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "Standard Multiplication"
+    },
+    {
+      "id": "smwy50ad12",
+      "template": "bullets",
+      "narration": "| Every single number multiplied counts as one operation. | If you have a million numbers to multiply, the cost grows linearly. | This is why large models are expensive.",
+      "props": {
+        "title": "Cost Grows With Size",
+        "items": [
+          "One number = One cost unit",
+          "More numbers = More cost",
+          "Large models = High cost"
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "The Cost Logic"
+    },
+    {
+      "id": "smwy50ad13",
+      "template": "flow",
+      "narration": "| First, your text becomes a matrix of numbers. | Then the AI multiplies these matrices together repeatedly. | Finally, you get an answer or prediction.",
+      "props": {
+        "title": "Text to Answer",
+        "items": [
+          "Input Text",
+          "Matrix Multiplication Steps",
+          "Final Prediction"
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "The Pipeline"
+    },
+    {
+      "id": "smwy50ad24",
+      "template": "compare",
+      "narration": "| A short sentence uses fewer numbers for calculation. A long paragraph needs many more multiplications. | This directly increases the money you must pay.",
+      "props": {
+        "title": "Length Matters",
+        "leftTitle": "Short Text",
+        "leftItems": [
+          "Fewer numbers",
+          "Lower cost"
+        ],
+        "rightTitle": "Long Text",
+        "rightItems": [
+          "More numbers",
+          "Higher cost"
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "Short vs Long"
+    },
+    {
+      "id": "smwy50ad25",
+      "template": "bullets",
+      "narration": "| Companies pay per token because of this math. | Saving tokens saves real money for the business. | We can optimize by being concise with words.",
+      "props": {
+        "title": "Money Saving Tips",
+        "items": [
+          "Pay per calculation",
+          "Concise is cheaper",
+          "Optimize your prompts"
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "Why It Matters"
+    },
+    {
+      "id": "smwy50ad26",
+      "template": "equation",
+      "narration": "| The total cost depends on the size of these matrices. Multiply the width by the height to find operations needed. | This simple rule explains billing.",
+      "props": {
+        "title": "Cost = Width times Height",
+        "lines": [
+          {
+            "tex": "Cost \\propto M_1 \\times M_2",
+            "note": "Width times Height"
+          },
+          {
+            "tex": "More items = Higher bill",
+            "note": "Linear relationship"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "The Formula"
+    },
+    {
+      "id": "smwy50ad37",
+      "template": "bits",
+      "narration": "| We can think of data as tiny bits in boxes. | Each bit processed adds a tiny bit to the total cost. | Summing all bits gives the final price.",
+      "props": {
+        "value": 8,
+        "width": "4",
+        "op": "shl",
+        "operand": 2
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "Bitwise View"
+    },
+    {
+      "id": "smwy50ad38",
+      "template": "code",
+      "narration": "| Programmers write code to skip unnecessary math steps. They prune small values that waste resources. | This makes the AI faster and cheaper for everyone.",
+      "props": {
+        "title": "Efficiency Function",
+        "lang": "python",
+        "code": "def optimize(model):\n    # Remove small weights\n    return pruned_model\n\nprint(\"Saved money!\"",
+        "highlights": [
+          "1",
+          "2"
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "Optimization Code"
+    },
+    {
+      "id": "smwy50ad39",
+      "template": "outro",
+      "narration": "| We started with simple matrix multiplication. | We saw how it links to token costs directly. | Thank you for watching and learning this math.",
+      "props": {
+        "title": "Recap",
+        "items": [
+          "Matrices drive cost",
+          "Shorter text saves money",
+          "Math explains billing"
+        ],
+        "thanks": "Thanks for watching!"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5,
+      "chapter": "Conclusion"
+    }
+  ]
+}

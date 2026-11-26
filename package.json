@@ -1,0 +1,49 @@
+{
+  "name": "animation-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "app": "electron desktop",
+    "server": "node server/index.ts",
+    "cli": "node server/cli.ts",
+    "typecheck": "node -e \"import('./server/store.ts').then(m => m.writeRegistry())\" && tsc --noEmit",
+    "music": "node -e \"require('child_process').execFileSync(require('path').join('.venv','Scripts','python.exe'),['scripts/music.py'],{stdio:'inherit'})\"",
+    "shortcut": "powershell -ExecutionPolicy Bypass -File scripts/shortcut.ps1"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "6.3.1",
+    "@dnd-kit/sortable": "10.0.0",
+    "@dnd-kit/utilities": "3.2.2",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/nunito": "5.3.0",
+    "@hono/node-server": "2.1.11",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "@remotion/bundler": "4.0.547",
+    "@remotion/cli": "4.0.547",
+    "@remotion/player": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "hono": "4.13.22",
+    "katex": "0.19.1",
+    "lucide-react": "1.81.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547",
+    "shiki": "4.6.0",
+    "three": "0.187.0",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@types/katex": "0.16.8",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "electron": "45.5.0",
+    "puppeteer-core": "25.19.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.0"
+  }
+}

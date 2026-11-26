@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "title": "What is a Variable?",
+  "voice": "am_michael",
+  "speed": 1,
+  "character": "human",
+  "theme": "midnight",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": null,
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "smwy1uayv4",
+      "template": "title",
+      "narration": "Have you ever wondered how a program remembers things? It uses variables.",
+      "props": {
+        "title": "What is a Variable?",
+        "subtitle": ""
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy1uayv5",
+      "template": "talk",
+      "narration": "| A variable is a labelled box in memory. You give it a name, and you put a value inside.",
+      "props": {
+        "text": "A variable is a labelled box in memory",
+        "note": ""
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy1uayv6",
+      "template": "talk",
+      "narration": "When you write x equals five, the computer stores five in the box called x. | Later you can read it, or replace it.",
+      "props": {
+        "text": "Later you can read it, or replace it",
+        "note": ""
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy1uayv7",
+      "template": "talk",
+      "narration": "So remember: a variable is just a name for a value. | Thanks for watching!",
+      "props": {
+        "text": "Thanks for watching",
+        "note": ""
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    }
+  ]
+}

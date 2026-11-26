@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "title": "Self-Attention, Explained Simply",
+  "voice": "am_michael",
+  "speed": 1,
+  "character": "human",
+  "theme": "midnight",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": null,
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "template": "custom",
+      "narration": "Read this. {{sentence}}The cat drank the milk because it was hungry. What does {{it}}it mean? You know right away: {{cat}}the cat. But how could a computer figure that out? With an idea called {{title}}self-attention.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Hook"
+    },
+    {
+      "id": "vectors",
+      "template": "custom",
+      "narration": "First, a model turns each word into a list of numbers, called a {{vector}}vector. Real models use hundreds of numbers or more. At the start, the vector for {{plain}}it is vague. It says: I stand for something. But not {{what}}what.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Vectors"
+    },
+    {
+      "id": "idea",
+      "template": "custom",
+      "narration": "Self-attention fixes this. Each word {{look}}looks at the words around it, including itself, and asks: how relevant are you to me? Then it {{blend}}blends in their information, taking {{more}}more from the relevant ones. We will follow {{three}}just three words: cat, milk, and it.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Idea"
+    },
+    {
+      "id": "qkv",
+      "template": "custom",
+      "narration": "Each word gets three new vectors. The {{query}}query is what I am looking for. The {{key}}key is what I can be matched on. The {{value}}value is what I will share. In a library, your {{search}}search is the query, a book's {{label}}label is the key, and its {{inside}}pages are the value. Models {{learned}}learn how to make all three during training.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Qkv"
+    },
+    {
+      "id": "score",
+      "template": "custom",
+      "narration": "Let's use tiny numbers, picked for this example. The query of {{query}}it is two, one. To score each word, take the {{dot}}dot product with its key: multiply matching numbers, then add. {{cat}}Cat scores five. {{milk}}Milk scores one. {{it}}It scores two. Higher means a {{better}}better match.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Score",
+      "manim": "Score"
+    },
+    {
+      "id": "softmax",
+      "template": "custom",
+      "narration": "Next, we {{scale}}divide each score by the square root of the key size, so scores don't grow too large in big models. Then {{softmax}}softmax turns them into positive weights that {{sum}}add up to one hundred percent. We get {{cat}}eighty five percent for cat, {{milk}}five for milk, and {{it}}ten for it.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Softmax",
+      "manim": "Softmax"
+    },
+    {
+      "id": "mix",
+      "template": "custom",
+      "narration": "Now the magic step. Our value numbers mean: how animal, and how drink. We multiply each {{values}}value by its weight, and {{add}}add them up. The new vector for it is {{animal}}point eight seven animal, and only {{drink}}point zero seven drink. The word it now {{carries}}carries the meaning of the cat.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Mix"
+    },
+    {
+      "id": "formula",
+      "template": "custom",
+      "narration": "All of this fits in one famous {{formula}}formula. {{qk}}Q times K transposed gives every score. {{root}}The square root scales them. {{soft}}Softmax makes weights, and {{v}}multiplying by V mixes the values. Because it is matrix math, graphics chips can process {{all}}all the words at once.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Formula"
+    },
+    {
+      "id": "heads",
+      "template": "custom",
+      "narration": "Transformers run {{many}}several of these in parallel, called attention heads. One {{grammar}}might track grammar, while another {{refer}}might track what a pronoun refers to. The model learns these roles {{itself}}by itself, and they are not always this neat.",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Heads"
+    },
+    {
+      "id": "recap",
+      "template": "custom",
+      "narration": "Let's recap. {{one}}Queries and keys decide who matters. {{two}}Softmax turns scores into weights. {{three}}Values carry the information. Stack many such layers, and you have the heart of modern {{ai}}language models. Thanks for watching!",
+      "props": {},
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "Recap"
+    }
+  ]
+}

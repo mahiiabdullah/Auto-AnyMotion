@@ -1,0 +1,26 @@
+# Installed
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Made by the app (regenerable)
+out/
+.studio/
+public/videos/
+public/cache/
+public/library/music/builtin-*.wav
+src/generated/
+desktop/node-path.txt
+
+# Video history and deleted videos
+videos/.trash/
+videos/*/.history/
+videos/*/*.old.json
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

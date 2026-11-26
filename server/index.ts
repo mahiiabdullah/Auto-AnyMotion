@@ -1,0 +1,370 @@
+// Animation Studio backend: API + the app's pages, on http://127.0.0.1:4747 only.
+import {createReadStream, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import {getRequestListener} from '@hono/node-server';
+import {Hono} from 'hono';
+import {streamSSE} from 'hono/streaming';
+import {newProject} from '../src/project/catalog.ts';
+import {hash} from '../src/project/timing.ts';
+import type {Project} from '../src/project/types.ts';
+import {aiStatus, planFromScript, planFromTopic, pullModel, splitScript, suggestScene} from './ai.ts';
+import {subscribe} from './events.ts';
+import {activeJobs, cancelAll, cancelJob, enqueue, getJob, listJobs} from './jobs.ts';
+import {ROOT, STATE_DIR, ensureDir, insideRoot, p, paths, publicPath} from './paths.ts';
+import {checkPronunciation, getBundle, listStills, loadCheck, openInExplorer, renderStills, renderThumbnail, renderVideo, voiceScenes, runData, renderManim} from './pipeline.ts';
+import {loadSettings, publicSettings, updateSettings} from './settings.ts';
+import {
+  assertSlug, createProject, duplicateProject, exportsOf, listHistory, listProjects, loadData, loadProject, loadTimings,
+  restoreSnapshot, saveProject, snapshot, summary, trashProject, writeRegistry,
+} from './store.ts';
+import {voice} from './voice.ts';
+
+const PREFERRED_PORT = Number(process.env.STUDIO_PORT ?? 17470);
+const LOCK = path.join(STATE_DIR, 'server.json');
+const app = new Hono().basePath('/api');
+
+app.onError((error, c) => {
+  const status = (error as {status?: number}).status ?? 500;
+  if (status >= 500) console.error(error);
+  return c.json({error: error.message}, status as 500);
+});
+
+app.get('/health', (c) => c.json({ok: true, jobs: activeJobs().length}));
+
+app.get('/events', (c) =>
+  streamSSE(c, async (stream) => {
+    const off = subscribe((event, data) => {
+      void stream.writeSSE({event, data: JSON.stringify(data)});
+    });
+    stream.onAbort(() => {
+      off();
+    });
+    await stream.writeSSE({event: 'hello', data: '{}'});
+    while (!stream.aborted) {
+      await stream.sleep(15000);
+      await stream.writeSSE({event: 'ping', data: '{}'});
+    }
+    off();
+  }),
+);
+
+// ---------- library & settings ----------
+
+const listFiles = (kind: 'images' | 'music') => {
+  const dir = ensureDir(paths.library(kind));
+  return readdirSync(dir)
+    .filter((f) => (kind === 'images' ? /\.(png|jpe?g|webp|gif|svg)$/i : /\.(mp3|wav|ogg|m4a)$/i).test(f))
+    .map((name) => ({name: name.replace(/^builtin-/, '').replace(/\.\w+$/, '').replace(/[-_]/g, ' '), path: publicPath(path.join(dir, name)),
+      builtin: name.startsWith('builtin-'), size: statSync(path.join(dir, name)).size}));
+};
+
+app.get('/library', (c) => c.json({music: listFiles('music'), images: listFiles('images')}));
+
+app.post('/library/upload', async (c) => {
+  const kind = c.req.query('kind') === 'music' ? 'music' : 'images';
+  const body = await c.req.parseBody();
+  const file = body.file;
+  if (!(file instanceof File)) return c.json({error: 'No file'}, 400);
+  const ok = kind === 'images' ? /\.(png|jpe?g|webp|gif|svg)$/i : /\.(mp3|wav|ogg|m4a)$/i;
+  if (!ok.test(file.name)) return c.json({error: 'This file type is not supported'}, 400);
+  if (file.size > 80 * 1024 * 1024) return c.json({error: 'The file is larger than 80 MB'}, 400);
+  const safe = file.name.replace(/[^\w.-]+/g, '-').replace(/^builtin-/, '').toLowerCase();
+  const target = path.join(ensureDir(paths.library(kind)), safe);
+  writeFileSync(target, Buffer.from(await file.arrayBuffer()));
+  return c.json({path: publicPath(target)});
+});
+
+app.get('/settings', (c) => c.json(publicSettings(loadSettings())));
+app.put('/settings', async (c) => c.json(publicSettings(updateSettings(await c.req.json()))));
+
+// ---------- projects ----------
+
+app.get('/projects', (c) => c.json(listProjects()));
+
+app.post('/projects', async (c) => {
+  const body = await c.req.json<{title?: string; mode: 'blank' | 'script' | 'ai-script' | 'ai-topic'; text?: string; minutes?: number;
+    voice?: string; character?: 'human' | 'robot'; theme?: Project['theme']}>();
+  const s = loadSettings();
+  const title = (body.title ?? '').trim() || 'Untitled video';
+  const base = newProject(title, {voice: body.voice ?? s.defaults.voice, character: body.character ?? s.defaults.character,
+    theme: body.theme ?? s.defaults.theme});
+  const text = (body.text ?? '').trim();
+  if (body.mode === 'blank') return c.json({slug: createProject(base)});
+  if (body.mode === 'script') {
+    if (!text) return c.json({error: 'Paste a script first'}, 400);
+    return c.json({slug: createProject({...base, scenes: splitScript(title, text)})});
+  }
+  if (!text) return c.json({error: body.mode === 'ai-topic' ? 'Describe the topic first' : 'Paste a script first'}, 400);
+  const job = enqueue({lane: 'work', type: 'ai', slug: null, title: `Planning “${title}” with AI`}, async (ctx) => {
+    const plan = body.mode === 'ai-topic'
+      ? await planFromTopic(text, Math.max(1, Math.min(10, body.minutes ?? 3)), ctx)
+      : await planFromScript(title, text, ctx);
+    const slug = createProject({...base, title: body.title?.trim() || plan.title, scenes: plan.scenes});
+    return {slug};
+  });
+  return c.json({job});
+});
+
+app.get('/projects/:slug', (c) => {
+  const slug = c.req.param('slug');
+  const project = loadProject(slug);
+  return c.json({slug, project, timings: loadTimings(slug), data: loadData(slug), summary: summary(slug), exports: exportsOf(slug),
+    stills: listStills(slug), check: loadCheck(slug)});
+});
+
+app.put('/projects/:slug', async (c) => {
+  const slug = c.req.param('slug');
+  const {project} = await c.req.json<{project: Project}>();
+  saveProject(slug, project, {quiet: true});
+  return c.json({ok: true, summary: summary(slug)});
+});
+
+app.delete('/projects/:slug', (c) => {
+  trashProject(c.req.param('slug'));
+  writeRegistry();
+  return c.json({ok: true});
+});
+
+app.post('/projects/:slug/duplicate', (c) => c.json({slug: duplicateProject(c.req.param('slug'))}));
+
+app.get('/projects/:slug/history', (c) => {
+  assertSlug(c.req.param('slug'));
+  return c.json(listHistory(c.req.param('slug')));
+});
+app.post('/projects/:slug/history', async (c) => {
+  const slug = c.req.param('slug');
+  const {label} = await c.req.json<{label?: string}>().catch(() => ({label: ''}));
+  return c.json({id: snapshot(slug, label?.trim() || 'Saved version')});
+});
+app.post('/projects/:slug/history/:id/restore', (c) => c.json({project: restoreSnapshot(c.req.param('slug'), c.req.param('id'))}));
+
+const projectJob = (slug: string, type: string, title: string, lane: 'work' | 'render', run: Parameters<typeof enqueue>[1]) => {
+  assertSlug(slug);
+  const existing = activeJobs().find((j) => j.slug === slug && j.type === type);
+  if (existing && type !== 'voice') return existing;
+  return enqueue({lane, type, slug, title}, run);
+};
+
+app.post('/projects/:slug/voice', async (c) => {
+  const slug = c.req.param('slug');
+  const {sceneIds} = await c.req.json<{sceneIds?: string[]}>().catch(() => ({sceneIds: undefined}));
+  const title = sceneIds?.length === 1 ? 'Voicing a scene' : 'Voicing scenes';
+  return c.json({job: projectJob(slug, 'voice', title, 'work', async (ctx) => {
+    await runData(slug, ctx.signal);
+    const result = await voiceScenes(slug, sceneIds ?? null, ctx);
+    await renderManim(slug, ctx);
+    return result;
+  })});
+});
+
+app.post('/projects/:slug/render', async (c) => {
+  const slug = c.req.param('slug');
+  const {quality} = await c.req.json<{quality: 'draft' | 'final'}>();
+  const q = quality === 'final' ? 'final' : 'draft';
+  return c.json({job: projectJob(slug, `render-${q}`, q === 'final' ? 'Final render (1080p)' : 'Draft render (540p)', 'render',
+    (ctx) => renderVideo(slug, q, ctx))});
+});
+
+app.post('/projects/:slug/stills', async (c) => {
+  const slug = c.req.param('slug');
+  const {sceneId} = await c.req.json<{sceneId?: string}>().catch(() => ({sceneId: undefined}));
+  return c.json({job: projectJob(slug, 'stills', 'Rendering check stills', 'render', (ctx) => renderStills(slug, ctx, sceneId))});
+});
+
+app.post('/projects/:slug/check', (c) => {
+  const slug = c.req.param('slug');
+  return c.json({job: projectJob(slug, 'check', 'Checking pronunciation', 'work', async (ctx) => {
+    await voiceScenes(slug, null, {signal: ctx.signal, progress: (f, m) => ctx.progress(f * 0.3, m)});
+    return checkPronunciation(slug, {signal: ctx.signal, progress: (f, m) => ctx.progress(0.3 + f * 0.7, m)});
+  })});
+});
+
+app.post('/projects/:slug/thumbnail', (c) => {
+  const slug = c.req.param('slug');
+  return c.json({job: projectJob(slug, 'thumbnail', 'Making a thumbnail', 'render', async (ctx) => ({file: await renderThumbnail(slug, ctx.signal)}))});
+});
+
+app.post('/projects/:slug/ai/scene', async (c) => {
+  const slug = c.req.param('slug');
+  const {narration, instruction} = await c.req.json<{narration: string; instruction?: string}>();
+  return c.json({job: enqueue({lane: 'work', type: 'ai-scene', slug, title: 'AI is choosing visuals'},
+    (ctx) => suggestScene(narration, instruction ?? '', ctx))});
+});
+
+app.post('/projects/:slug/open', async (c) => {
+  const slug = c.req.param('slug');
+  assertSlug(slug);
+  const {what, file} = await c.req.json<{what: 'out' | 'video' | 'code' | 'file'; file?: string}>();
+  const target = what === 'out' ? ensureDir(paths.out(slug)) : what === 'code' ? paths.code(slug)
+    : what === 'file' && file ? path.join(paths.out(slug), path.basename(file)) : paths.video(slug);
+  if (!insideRoot(target) || !existsSync(target)) return c.json({error: 'Not found'}, 404);
+  openInExplorer(target);
+  return c.json({ok: true});
+});
+
+// ---------- voice preview, jobs, AI ----------
+
+app.post('/voice/preview', async (c) => {
+  const {voice: id, text, speed} = await c.req.json<{voice: string; text: string; speed?: number}>();
+  if (!/^[a-z]{2}_[a-z]+$/.test(id)) return c.json({error: 'Unknown voice'}, 400);
+  const sample = (text || 'Hi! I will be your narrator for this video.').slice(0, 400);
+  const name = `${hash(`${id}|${speed ?? 1}|${sample}`)}.wav`;
+  const file = path.join(ensureDir(p('public', 'cache', 'voices')), name);
+  if (!existsSync(file)) await voice.preview({text: sample, voice: id, speed: speed ?? 1, out: file});
+  return c.json({url: `/${publicPath(file)}`});
+});
+
+app.get('/jobs', (c) => c.json(listJobs()));
+app.get('/jobs/:id', (c) => c.json(getJob(c.req.param('id'))));
+app.post('/jobs/:id/cancel', (c) => c.json({ok: cancelJob(c.req.param('id'))}));
+
+app.get('/ai/status', async (c) => c.json(await aiStatus()));
+app.post('/ai/pull', async (c) => {
+  const {model} = await c.req.json<{model: string}>();
+  if (!/^[\w.:/-]+$/.test(model)) return c.json({error: 'Bad model name'}, 400);
+  return c.json({job: enqueue({lane: 'work', type: 'pull', slug: null, title: `Downloading ${model}`}, (ctx) => pullModel(model, ctx))});
+});
+
+// ---------- serving ----------
+
+const TYPES: Record<string, string> = {
+  '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.srt': 'text/plain; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.wav': 'audio/wav',
+};
+
+/** Files under out/, with Range support so videos can seek. */
+const serveOut = (req: http.IncomingMessage, res: http.ServerResponse) => {
+  const rel = decodeURIComponent(new URL(req.url!, 'http://x').pathname.replace(/^\/out\//, ''));
+  const file = path.join(p('out'), rel);
+  if (!insideRoot(file) || !file.startsWith(p('out')) || !existsSync(file) || !statSync(file).isFile()) {
+    res.statusCode = 404;
+    return res.end('Not found');
+  }
+  const size = statSync(file).size;
+  const type = TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
+  const download = new URL(req.url!, 'http://x').searchParams.has('download');
+  const headers: Record<string, string | number> = {'content-type': type, 'accept-ranges': 'bytes', 'cache-control': 'no-cache'};
+  if (download) headers['content-disposition'] = `attachment; filename="${path.basename(file)}"`;
+  const range = req.headers.range?.match(/bytes=(\d*)-(\d*)/);
+  if (range) {
+    const start = range[1] ? Number(range[1]) : size - Number(range[2]);
+    const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    res.writeHead(206, {...headers, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': end - start + 1});
+    createReadStream(file, {start, end}).pipe(res);
+  } else {
+    res.writeHead(200, {...headers, 'content-length': size});
+    createReadStream(file).pipe(res);
+  }
+};
+
+/** Only this computer may use the app (also blocks DNS-rebinding tricks). */
+const allowed = (req: http.IncomingMessage) => {
+  const host = (req.headers.host ?? '').replace(/:\d+$/, '');
+  if (!['127.0.0.1', 'localhost'].includes(host)) return false;
+  const origin = req.headers.origin;
+  return !origin || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
+};
+
+/** If the app is already running, reuse it instead of starting a second copy. */
+const existing = async () => {
+  try {
+    const {port} = JSON.parse(readFileSync(LOCK, 'utf8'));
+    const res = await fetch(`http://127.0.0.1:${port}/api/health`, {signal: AbortSignal.timeout(1500)});
+    return res.ok ? port as number : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Listen on the first free port from PREFERRED_PORT (Windows reserves changing port ranges). */
+const listen = (server: http.Server) => new Promise<number>((resolve, reject) => {
+  let port = PREFERRED_PORT;
+  const attempt = () => {
+    server.once('error', (error: NodeJS.ErrnoException) => {
+      if ((error.code === 'EACCES' || error.code === 'EADDRINUSE') && port < PREFERRED_PORT + 40) {
+        port += 1;
+        attempt();
+      } else reject(error);
+    });
+    server.listen(port, '127.0.0.1', () => resolve(port));
+  };
+  attempt();
+});
+
+const main = async () => {
+  const running = await existing();
+  if (running) {
+    console.log(`STUDIO_READY http://127.0.0.1:${running} (already running)`);
+    return;
+  }
+  writeRegistry();
+  ensureDir(p('public', 'library', 'images'));
+  ensureDir(p('public', 'library', 'music'));
+  const api = getRequestListener(app.fetch);
+  let vite: Awaited<ReturnType<typeof import('vite').createServer>> | null = null;
+  const server = http.createServer((req, res) => {
+    if (!allowed(req)) {
+      res.statusCode = 403;
+      return res.end('Forbidden');
+    }
+    const url = req.url ?? '/';
+    if (url.startsWith('/api/')) return void api(req, res);
+    if (url.startsWith('/out/')) return serveOut(req, res);
+    if (!vite) {
+      res.statusCode = 503;
+      return res.end('Starting…');
+    }
+    vite.middlewares(req, res, () => {
+      res.statusCode = 404;
+      res.end('Not found');
+    });
+  });
+  const {createServer} = await import('vite');
+  vite = await createServer({
+    configFile: false,
+    root: p('app'),
+    publicDir: p('public'),
+    appType: 'spa',
+    logLevel: 'warn',
+    clearScreen: false,
+    cacheDir: p('node_modules', '.vite-app'),
+    oxc: {jsx: {runtime: 'automatic', importSource: 'react'}},
+    server: {middlewareMode: true, hmr: {server}, fs: {allow: [ROOT]}, watch: {ignored: ['**/out/**', '**/.studio/**', '**/videos/**', '**/public/videos/**', '**/.venv/**']}},
+    resolve: {dedupe: ['react', 'react-dom', 'three', 'remotion']},
+    optimizeDeps: {
+      entries: [p('app', 'index.html')],
+      include: ['react', 'react-dom', 'react-dom/client', 'remotion', '@remotion/player', '@remotion/three', 'three', '@react-three/fiber',
+        '@react-three/drei', 'katex', 'zustand', '@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities', 'lucide-react'],
+    },
+  });
+  const port = await listen(server);
+  ensureDir(STATE_DIR);
+  writeFileSync(LOCK, JSON.stringify({pid: process.pid, port}));
+  console.log(`STUDIO_READY http://127.0.0.1:${port}`);
+  // Warm up slow parts in the background so the first use is quick.
+  setTimeout(() => {
+    voice.warm().catch(() => {});
+    getBundle().catch((e) => console.error('Bundle failed:', e.message));
+  }, 1500);
+
+  let closing = false;
+  const shutdown = async () => {
+    if (closing) return;
+    closing = true;
+    cancelAll();
+    voice.stop();
+    rmSync(LOCK, {force: true});
+    setTimeout(() => process.exit(0), 2500).unref();
+    await vite?.close().catch(() => {});
+    server.close(() => process.exit(0));
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+  process.on('disconnect', shutdown);
+  process.stdin.on('end', () => {
+    if (process.env.STUDIO_PARENT) void shutdown();
+  });
+};
+
+void main();

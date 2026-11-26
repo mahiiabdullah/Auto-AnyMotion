@@ -1,0 +1,302 @@
+{
+  "version": 1,
+  "title": "Template Tour",
+  "voice": "am_michael",
+  "speed": 1,
+  "character": "human",
+  "theme": "midnight",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": null,
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "smwy0i3h40",
+      "template": "title",
+      "narration": "Hi there! Today we will learn something new. | Let us get started.",
+      "props": {
+        "title": "Template Tour",
+        "subtitle": "Every scene type in one video"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h41",
+      "template": "talk",
+      "narration": "Here is the big idea. | Computers only understand numbers.",
+      "props": {
+        "text": "Computers only understand numbers.",
+        "note": ""
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h42",
+      "template": "flow",
+      "narration": "There | are three key ideas. | First, this one. | Second, that one. | And third, the last one.",
+      "props": {
+        "title": "Three key ideas",
+        "items": [
+          "First ideaBits are tiny switches",
+          "Second idea",
+          "Third idea"
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h43",
+      "template": "flow",
+      "narration": "It works in three steps. | We take the input, | process it, | and produce the output.",
+      "props": {
+        "title": "How it works",
+        "items": [
+          "Input",
+          "Process",
+          "Output"
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h44",
+      "template": "compare",
+      "narration": "Let us compare. | A list grows easily, but access is slower. | An array has a fixed size, but access is fast.",
+      "props": {
+        "title": "List vs Array",
+        "leftTitle": "List",
+        "leftItems": [
+          "Grows easily",
+          "Slower access"
+        ],
+        "rightTitle": "Array",
+        "rightItems": [
+          "Fixed size",
+          "Fast access"
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h45",
+      "template": "image",
+      "narration": "Take a look at this picture. | Notice the details.",
+      "props": {
+        "src": "",
+        "caption": ""
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h46",
+      "template": "code",
+      "narration": "Here is a tiny function. | We define square, | it returns x times x, | and printing square of four gives sixteen.",
+      "props": {
+        "title": "A tiny function",
+        "lang": "python",
+        "code": "def square(x):\n    return x * x\n\nprint(square(4))",
+        "highlights": [
+          "1",
+          "2",
+          "4"
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h47",
+      "template": "equation",
+      "narration": "The area of a circle | is pi times r squared. | For a radius of three, | that is about twenty eight point three.",
+      "props": {
+        "title": "The area of a circle",
+        "lines": [
+          {
+            "tex": "A = \\pi r^2",
+            "note": "r is the radius"
+          },
+          {
+            "tex": "A = \\pi \\cdot 3^2 \\approx 28.3",
+            "note": "for r = 3"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h48",
+      "template": "chart",
+      "narration": "Here is how long each language took. | Python was by far the slowest.",
+      "props": {
+        "title": "Speed comparison",
+        "unit": "ms",
+        "highlightMax": true,
+        "bars": [
+          {
+            "label": "Python",
+            "value": 120
+          },
+          {
+            "label": "Java",
+            "value": 45
+          },
+          {
+            "label": "C",
+            "value": 12
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h49",
+      "template": "bits",
+      "narration": "Here is five in binary. | Shift it left by one, | and you get ten.",
+      "props": {
+        "value": 5,
+        "width": "8",
+        "op": "shl",
+        "operand": 1
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h4a",
+      "template": "matrix",
+      "narration": "Take matrix A. | Multiply it by matrix B, | and each result cell is a row times a column.",
+      "props": {
+        "title": "Matrix multiplication",
+        "a": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "op": "multiply",
+        "b": [
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h4b",
+      "template": "network",
+      "narration": "A neural network is made of layers. | Data flows in from the left, through every layer, to the answer.",
+      "props": {
+        "title": "A small neural network",
+        "layers": [
+          3,
+          5,
+          4,
+          2
+        ],
+        "inputLabel": "Pixels",
+        "outputLabel": "Cat or dog?"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h4c",
+      "template": "attention",
+      "narration": "The word it looks at every other word. | Most of its attention goes to cat.",
+      "props": {
+        "sentence": "The cat sat because it was tired",
+        "focus": "it",
+        "scores": [
+          0,
+          4,
+          1,
+          0,
+          1,
+          0,
+          2
+        ],
+        "showPercent": true
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    },
+    {
+      "id": "smwy0i3h4d",
+      "template": "outro",
+      "narration": "Let us recap. | First takeaway. | Second takeaway. | Thanks for watching!",
+      "props": {
+        "title": "Recap",
+        "items": [
+          "First takeaway",
+          "Second takeaway"
+        ],
+        "thanks": "Thanks for watching!"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.5
+    }
+  ]
+}
