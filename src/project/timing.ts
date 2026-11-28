@@ -1,5 +1,5 @@
 // Narration parsing, voice keys and estimated timing. Pure functions (used in Node and in the browser).
-import type {Project, ProjectScene, SceneTiming, Timings, Word} from './types.ts';
+import type {Project, ProjectScene, SceneTiming, Source, SourceWord, Timings, Word} from './types.ts';
 
 export const FPS = 30;
 export const WIDTH = 1920;
@@ -75,9 +75,82 @@ export const estimateTiming = (scene: ProjectScene, project: Project, fps = FPS)
   return {key: '', durationInFrames, audio: null, cues: cueFrames, words, mouth, manim: null, estimated: true};
 };
 
+// ---------- talking videos ----------
+
+/** A stretch of the source video, in seconds. */
+export type Piece = {from: number; to: number};
+
+/** Words spoken inside a beat's clip. */
+export const wordsInClip = (source: Source | undefined, clip: {start: number; end: number} | undefined): SourceWord[] => {
+  if (!source || !clip) return [];
+  return source.words.filter((w) => (w.start + w.end) / 2 >= clip.start && (w.start + w.end) / 2 < clip.end);
+};
+
+/** The parts of the source a beat keeps. With `cutPauses` set, silences longer than that are removed. */
+export const clipPieces = (scene: ProjectScene, source: Source | undefined, cutPauses = 0): Piece[] => {
+  const clip = scene.clip;
+  if (!clip || clip.end - clip.start < 0.05) return [];
+  if (!cutPauses || !source) return [{from: clip.start, to: clip.end}];
+  const words = wordsInClip(source, clip);
+  if (!words.length) return [{from: clip.start, to: Math.min(clip.end, clip.start + cutPauses)}];
+  const pad = 0.12;
+  const pieces: Piece[] = [];
+  let from = words[0].start - clip.start > cutPauses ? Math.max(clip.start, words[0].start - pad) : clip.start;
+  for (let i = 0; i < words.length - 1; i++) {
+    if (words[i + 1].start - words[i].end > cutPauses) {
+      pieces.push({from, to: words[i].end + pad});
+      from = words[i + 1].start - pad;
+    }
+  }
+  const last = words[words.length - 1];
+  pieces.push({from, to: clip.end - last.end > cutPauses ? Math.min(clip.end, last.end + pad * 2) : clip.end});
+  return pieces.filter((x) => x.to - x.from > 0.05);
+};
+
+export const pieceFrames = (piece: Piece, fps = FPS) => Math.max(1, Math.round((piece.to - piece.from) * fps));
+
+/** Timing of a talking-video beat, from the speaker's real word times. */
+export const talkingTiming = (scene: ProjectScene, project: Project, fps = FPS): SceneTiming => {
+  const pieces = clipPieces(scene, project.source, project.style?.cutPauses ?? 0);
+  const durationInFrames = Math.max(1, pieces.reduce((n, x) => n + pieceFrames(x, fps), 0));
+  // Source time -> frame inside the beat (times inside a cut land on the cut).
+  const toFrame = (t: number) => {
+    let at = 0;
+    for (const x of pieces) {
+      if (t < x.from) return at;
+      if (t <= x.to) return at + Math.round((t - x.from) * fps);
+      at += pieceFrames(x, fps);
+    }
+    return at;
+  };
+  const spoken = wordsInClip(project.source, scene.clip).map((w) => ({start: toFrame(w.start), end: toFrame(w.end)}));
+  const {clean, cues} = parseNarration(scene.narration);
+  const tokens = clean ? clean.split(' ') : [];
+  // The narration is the transcript (maybe corrected); pair its words with the spoken ones by position.
+  const words: Word[] = tokens.map((text, i) => {
+    const j = tokens.length === spoken.length ? i : Math.min(spoken.length - 1, Math.floor((i * spoken.length) / tokens.length));
+    const w = spoken[j];
+    return {text, start: w?.start ?? 0, end: w?.end ?? 0};
+  });
+  const letterToWord: number[] = [];
+  tokens.forEach((token, i) => {
+    for (const c of token) if (isWordChar(c)) letterToWord.push(i);
+  });
+  const cueFrames: Record<string, number> = {};
+  for (const cue of cues) {
+    const w = words[letterToWord[cue.index] ?? tokens.length - 1];
+    cueFrames[cue.name] = w ? w.start : durationInFrames - 1;
+  }
+  return {key: 'talking', durationInFrames, audio: null, cues: cueFrames, words, mouth: [], manim: null};
+};
+
 /** Use the built timing when it still matches the narration, otherwise estimate. */
 export const resolveTimings = (project: Project, built: Timings): Timings => {
   const out: Timings = {};
+  if (project.kind === 'talking') {
+    for (const scene of project.scenes) out[scene.id] = talkingTiming(scene, project);
+    return out;
+  }
   for (const scene of project.scenes) {
     const timing = built[scene.id];
     out[scene.id] = timing && timing.key === voiceKey(scene, project) ? timing : estimateTiming(scene, project);

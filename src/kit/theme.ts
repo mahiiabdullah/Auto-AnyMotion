@@ -47,6 +47,6 @@ export const applyTheme = (name: ThemeName | undefined) => {
 export const ACCENTS = () => [colors.blue, colors.pink, colors.yellow, colors.green, colors.purple];
 
 export const fonts = {
-  body: 'Nunito, sans-serif',
-  mono: '"JetBrains Mono", monospace',
+  body: 'Nunito, "Noto Sans Bengali", "Noto Sans Devanagari", sans-serif',
+  mono: '"JetBrains Mono", "Noto Sans Bengali", "Noto Sans Devanagari", monospace',
 };

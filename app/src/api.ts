@@ -3,6 +3,7 @@ import type {Project, Timings} from '../../src/project/types';
 export type Summary = {
   slug: string; title: string; scenes: number; voiced: number; approved: number; seconds: number; custom: boolean;
   updated: string; status: 'script' | 'voice' | 'ready' | 'draft' | 'final'; thumbnail: string | null; theme: string;
+  kind: 'animated' | 'talking'; language: 'en' | 'bn' | 'hi';
 };
 
 export type Job = {
@@ -25,6 +26,7 @@ export type Settings = {
     hasGeminiKey: boolean; geminiKeyHint: string};
   defaults: {voice: string; character: 'human' | 'robot'; theme: Project['theme']};
   render: {concurrency: number; crf: number};
+  voice: {hfToken: string; speechModel: string; hasHfToken: boolean; hfTokenHint: string};
 };
 
 export type AiStatus = {

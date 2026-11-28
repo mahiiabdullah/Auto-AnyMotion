@@ -138,17 +138,18 @@ export const saveProject = (slug: string, project: Project, {quiet = false} = {}
   return clean;
 };
 
-export const slugify = (title: string) => {
-  const base = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'video';
+export const slugify = (title: string, language?: string) => {
+  const base = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)
+    || (language === 'bn' ? 'bangla-video' : language === 'hi' ? 'hindi-video' : 'video');
   let slug = base;
   for (let i = 2; existsSync(paths.video(slug)) || slug === 'kit-showcase'; i++) slug = `${base}-${i}`;
   return slug;
 };
 
 export const createProject = (project: Project) => {
-  const slug = slugify(project.title);
+  const slug = slugify(project.title, project.language);
   ensureDir(paths.video(slug));
-  if (!project.scenes.length) project.scenes.push(newScene('title', undefined, {title: project.title, subtitle: ''}));
+  if (!project.scenes.length && project.kind !== 'talking') project.scenes.push(newScene('title', undefined, {title: project.title, subtitle: ''}));
   writeJsonAtomic(paths.project(slug), upgradeProject(project));
   emit('projects', {});
   return slug;
@@ -157,7 +158,16 @@ export const createProject = (project: Project) => {
 export const duplicateProject = (slug: string) => {
   const project = loadProject(slug);
   if (isCustom(project)) throw new Error('Videos with hand-coded scenes cannot be duplicated here yet');
-  return createProject({...project, title: `${project.title} (copy)`});
+  const copy = createProject({...project, title: `${project.title} (copy)`});
+  // A talking video needs its recording: copy it and point the copy at it.
+  const media = path.join(paths.video(slug), 'media');
+  if (project.kind === 'talking' && existsSync(media)) {
+    cpSync(media, path.join(paths.video(copy), 'media'), {recursive: true});
+    const fresh = loadProject(copy);
+    if (fresh.source) fresh.source.file = fresh.source.file.replace(`videos/${slug}/`, `videos/${copy}/`);
+    writeJsonAtomic(paths.project(copy), fresh);
+  }
+  return copy;
 };
 
 /** Move a video to videos/.trash, never delete for good. */
@@ -197,12 +207,14 @@ export const summary = (slug: string) => {
   const project = loadProject(slug);
   const built = loadTimings(slug);
   const timings = resolveTimings(project, built);
-  const voiced = project.scenes.filter((s) => built[s.id]?.key === voiceKey(s, project)).length;
+  const talking = project.kind === 'talking';
+  const voiced = talking ? project.scenes.length : project.scenes.filter((s) => built[s.id]?.key === voiceKey(s, project)).length;
   const projectTime = fileInfo(paths.project(slug))?.mtimeMs ?? 0;
   const final = fileInfo(path.join(paths.out(slug), `${slug}.mp4`));
   const draft = fileInfo(path.join(paths.out(slug), `${slug}-draft.mp4`));
   const thumb = fileInfo(path.join(paths.out(slug), 'thumbnail.jpg'));
   let status: Status = voiced === 0 ? 'script' : voiced < project.scenes.length ? 'voice' : 'ready';
+  if (talking && !project.source) status = 'script';
   if (status === 'ready' && draft && draft.mtimeMs >= projectTime) status = 'draft';
   if (status !== 'script' && status !== 'voice' && final && final.mtimeMs >= projectTime) status = 'final';
   return {
@@ -217,6 +229,8 @@ export const summary = (slug: string) => {
     status,
     thumbnail: thumb ? `/out/${slug}/thumbnail.jpg?v=${Math.round(thumb.mtimeMs)}` : null,
     theme: project.theme,
+    kind: project.kind ?? 'animated',
+    language: project.language ?? 'en',
   };
 };
 

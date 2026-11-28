@@ -5,6 +5,8 @@ import {CSS} from '@dnd-kit/utilities';
 import {CircleCheck, Copy, Plus, Trash2} from 'lucide-react';
 import {newScene, newSceneId} from '../../../src/project/catalog';
 import {formatTime} from '../../../src/project/timing';
+import {LAYOUTS} from '../../../src/talking/look';
+import {formatSeconds} from '../api';
 import type {ProjectScene} from '../../../src/project/types';
 import {templateById} from '../../../src/templates/specs';
 import {isStale, wordsOf} from '../narration';
@@ -27,6 +29,8 @@ const Item = ({scene, index, mode}: {scene: ProjectScene; index: number; mode: '
   const stale = isStale(scene, project, built);
   const issues = check?.scenes.find((s) => s.sceneId === scene.id)?.issues.length ?? 0;
   const words = wordsOf(scene.narration).map((w) => w.text).join(' ');
+  const talking = project.kind === 'talking';
+  const layout = LAYOUTS.find((l) => l.id === (scene.layout ?? 'right'));
   return (
     <div ref={setNodeRef} style={{transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 5 : undefined, opacity: isDragging ? 0.85 : 1}}
       className={`scene-item${selected === scene.id ? ' on' : ''}${current === index ? ' playing' : ''}`}
@@ -38,12 +42,14 @@ const Item = ({scene, index, mode}: {scene: ProjectScene; index: number; mode: '
       <span className="n">{index + 1}</span>
       <span className="ic" {...listeners}><Icon name={tpl.icon} size={17} /></span>
       <div className="txt">
-        <div className="t1">{label(scene)}</div>
+        <div className="t1">{talking ? `${layout?.name} · ${tpl.name}` : label(scene)}</div>
         <div className="t2">{words || <i>No narration</i>}</div>
       </div>
       <div className="side">
         <span>{formatTime(timings[scene.id]?.durationInFrames ?? 0)}</span>
-        {mode === 'review' ? (
+        {talking && mode === 'edit' ? (
+          <span className="mono faint" title="Where this beat starts in your video">@{formatSeconds(scene.clip?.start ?? 0)}</span>
+        ) : mode === 'review' ? (
           scene.approved ? <CircleCheck size={14} color="var(--good)" />
             : issues ? <span className="dot" style={{background: 'var(--warn)'}} title={`${issues} pronunciation issue(s)`} /> : <span className="dot" style={{background: 'var(--line-2)'}} />
         ) : (
@@ -62,7 +68,8 @@ const Item = ({scene, index, mode}: {scene: ProjectScene; index: number; mode: '
           }}><Copy size={14} /></button>
           <button className="btn ghost icon small danger" title="Delete" onClick={(e) => {
             e.stopPropagation();
-            if (!confirmAction('Delete this scene? You can undo with Ctrl+Z.')) return;
+            if (!confirmAction(talking ? 'Cut this beat out of the video? Its part of the recording is removed. You can undo with Ctrl+Z.'
+              : 'Delete this scene? You can undo with Ctrl+Z.')) return;
             update((p) => ({...p, scenes: p.scenes.filter((s) => s.id !== scene.id)}));
           }}><Trash2 size={14} /></button>
         </div>
@@ -96,14 +103,15 @@ export const SceneList = ({mode}: {mode: 'edit' | 'review'}) => {
     setTimeout(() => showScene(scene.id), 80);
   };
   const approved = project.scenes.filter((s) => s.approved).length;
+  const talking = project.kind === 'talking';
   return (
     <>
       <div className="panel-head">
-        <h3>Scenes</h3>
+        <h3>{talking ? 'Beats' : 'Scenes'}</h3>
         <span className="pill">{project.scenes.length}</span>
         {mode === 'review' ? <span className="pill good" title="Approved scenes">{approved} approved</span> : null}
         <div className="grow" />
-        {mode === 'edit' ? <button className="btn small primary" onClick={() => setAdding(true)}><Plus size={14} /> Add</button> : null}
+        {mode === 'edit' && !talking ? <button className="btn small primary" onClick={() => setAdding(true)}><Plus size={14} /> Add</button> : null}
       </div>
       <div className="scroll">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -111,7 +119,9 @@ export const SceneList = ({mode}: {mode: 'edit' | 'review'}) => {
             <div className="scenes">
               {project.scenes.map((scene, i) => <Item key={scene.id} scene={scene} index={i} mode={mode} />)}
               {!project.scenes.length ? (
-                <div className="empty" style={{padding: '40px 10px'}}>
+                talking ? (
+                  <div className="empty" style={{padding: '40px 10px'}}><p>Your video is being transcribed and planned. Beats appear here when it is done.</p></div>
+                ) : <div className="empty" style={{padding: '40px 10px'}}>
                   <p>No scenes yet.</p>
                   <button className="btn primary" onClick={() => setAdding(true)}><Plus size={15} /> Add a scene</button>
                 </div>
@@ -120,12 +130,12 @@ export const SceneList = ({mode}: {mode: 'edit' | 'review'}) => {
           </SortableContext>
         </DndContext>
       </div>
-      {mode === 'edit' && project.scenes.length ? (
+      {mode === 'edit' && project.scenes.length && !talking ? (
         <div style={{padding: 10, borderTop: '1px solid var(--line)'}}>
           <button className="btn" style={{width: '100%'}} onClick={() => setAdding(true)}><Plus size={15} /> Add scene after selected</button>
         </div>
       ) : null}
-      {adding ? <TemplatePicker title="Add a scene" onPick={add} onClose={() => setAdding(false)} /> : null}
+      {adding ? <TemplatePicker title="Add a scene" onPick={add} onClose={() => setAdding(false)} kind={project.kind} /> : null}
     </>
   );
 };

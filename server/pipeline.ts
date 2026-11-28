@@ -11,6 +11,7 @@ import {PYTHON, ROOT, ensureDir, p, paths, publicPath} from './paths.ts';
 import {loadSettings} from './settings.ts';
 import {loadData, loadProject, loadTimings, saveTimings, writeRegistry} from './store.ts';
 import {voice} from './voice.ts';
+import {ensureSourceLinked} from './talking.ts';
 import {emit} from './events.ts';
 import {matching} from './align.ts';
 
@@ -52,7 +53,7 @@ export const runData = async (slug: string, signal?: AbortSignal) => {
 
 /** Scenes whose voice is missing or out of date. */
 export const staleScenes = (project: Project, timings: Timings) =>
-  project.scenes.filter((s) => {
+  project.kind === 'talking' ? [] : project.scenes.filter((s) => {
     const t = timings[s.id];
     return !t || t.key !== voiceKey(s, project) || !t.audio || !existsSync(p('public', t.audio));
   });
@@ -115,6 +116,7 @@ export const renderManim = async (slug: string, ctx?: Partial<JobContext>) => {
 /** Everything a render needs: data, voice and math clips, all up to date. */
 export const prepare = async (slug: string, ctx?: Partial<JobContext>) => {
   ctx?.progress?.(0, 'Checking data');
+  if (loadProject(slug).kind === 'talking') ensureSourceLinked(slug);
   await runData(slug, ctx?.signal);
   await voiceScenes(slug, null, {
     signal: ctx?.signal,
@@ -370,7 +372,9 @@ export const checkPronunciation = async (slug: string, ctx: JobContext) => {
     check(ctx.signal);
     ctx.progress(i / voiced.length, `Listening to scene ${project.scenes.indexOf(scene) + 1}${i === 0 ? ' (first run loads the speech model)' : ''}`);
     const t = timings[scene.id];
-    const {words: heard} = await voice.transcribe(p('public', t.audio!));
+    // English uses the small English model; Bengali and Hindi need a multilingual one.
+    const lang = project.language ?? 'en';
+    const {words: heard} = await voice.transcribe(p('public', t.audio!), lang === 'en' ? {} : {model: 'small', language: lang});
     const expected = t.words.map((w) => ({text: w.text, key: norm(w.text), frame: w.start})).filter((w) => w.key);
     const got = heard.map((w) => norm(w.text)).filter(Boolean);
     const issues: {expected: string; heard: string; frame: number}[] = [];

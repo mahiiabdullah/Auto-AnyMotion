@@ -14,6 +14,7 @@ import {SceneContext, type Area, type SceneContextValue} from './scene';
 import {Stage3D} from './Stage3D';
 import {applyTheme, colors, fonts} from './theme';
 import type {SceneInfo} from './types';
+import {TalkingVideo} from '../talking/TalkingVideo';
 
 const PX = 122.3;
 
@@ -122,7 +123,7 @@ const Music = ({project, timings}: {project: Project; timings: Timings}) => {
   );
 };
 
-export const StudioVideo = ({slug, project, timings, data}: VideoProps) => {
+const AnimatedVideo = ({slug, project, timings, data}: VideoProps) => {
   applyTheme(project.theme);
   const ready = useFonts();
   const resolved = useMemo(() => resolveTimings(project, timings ?? {}), [project, timings]);
@@ -159,3 +160,7 @@ export const StudioVideo = ({slug, project, timings, data}: VideoProps) => {
     </AbsoluteFill>
   );
 };
+
+/** The one composition: an animated explainer, or a talking video built on a real speaker. */
+export const StudioVideo = (props: VideoProps) =>
+  props.project.kind === 'talking' ? <TalkingVideo {...props} /> : <AnimatedVideo {...props} />;

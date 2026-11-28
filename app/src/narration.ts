@@ -78,7 +78,9 @@ export const wordTimes = (scene: ProjectScene, project: Project, timing: SceneTi
   });
 };
 
-export const isStale = (scene: ProjectScene, project: Project, built: Timings) => built[scene.id]?.key !== voiceKey(scene, project);
+/** True when a scene's voice must be made again. Talking videos use the speaker's own voice, so never. */
+export const isStale = (scene: ProjectScene, project: Project, built: Timings) =>
+  project.kind !== 'talking' && built[scene.id]?.key !== voiceKey(scene, project);
 
 export const staleIds = (project: Project, built: Timings) => project.scenes.filter((s) => isStale(s, project, built)).map((s) => s.id);
 

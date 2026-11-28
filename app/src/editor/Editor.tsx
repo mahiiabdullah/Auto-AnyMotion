@@ -1,3 +1,4 @@
+import {Video} from 'lucide-react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {PlayerRef} from '@remotion/player';
 import {ArrowLeft, Check, CircleAlert, Download, Eye, Mic, PencilRuler, Redo2, Undo2} from 'lucide-react';
@@ -136,7 +137,9 @@ export const Editor = ({slug, tab}: {slug: string; tab: string}) => {
             <button className="btn ghost icon small" title="Redo (Ctrl+Y)" disabled={!future.length} onClick={redo}><Redo2 size={16} /></button>
           </div>
           <div className="grow" />
-          {stale.length ? (
+          {project.kind === 'talking' ? (
+            <span className="pill accent" title="Built on your recording; the speaker's own voice is used"><Video size={12} /> Talking video</span>
+          ) : stale.length ? (
             <button className="btn small" disabled={voicing} title="Make the real voice for changed scenes"
               onClick={() => void startJob(`/projects/${slug}/voice`)}>
               {voicing ? <Spinner size={14} /> : <Mic size={14} />} {voicing ? 'Voicing…' : `Voice ${stale.length} scene${stale.length === 1 ? '' : 's'}`}

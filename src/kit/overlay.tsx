@@ -163,7 +163,7 @@ export const Captions = () => {
   for (const word of scene.words) {
     group.push(word);
     const length = group.reduce((n, w) => n + w.text.length + 1, 0);
-    if (length > 34 || /[.!?;:]$/.test(word.text)) {
+    if (length > 34 || /[.!?;:।]$/.test(word.text)) {
       groups.push(group);
       group = [];
     }

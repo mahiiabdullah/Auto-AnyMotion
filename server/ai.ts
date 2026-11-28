@@ -2,11 +2,12 @@
 // The AI only fills in forms (JSON). Every answer is checked and repaired before use.
 import {existsSync} from 'node:fs';
 import path from 'node:path';
-import {newScene} from '../src/project/catalog.ts';
+import {languageName, newScene} from '../src/project/catalog.ts';
 import {ROOT} from './paths.ts';
 import {countMarkers} from '../src/project/timing.ts';
-import type {ProjectScene} from '../src/project/types.ts';
-import {TEMPLATES, normalizeProps, templateById} from '../src/templates/specs.ts';
+import type {Language, Layout, Project, ProjectScene} from '../src/project/types.ts';
+import {TEMPLATES, normalizeProps, templateById, templatesFor} from '../src/templates/specs.ts';
+import {FITS_FULL, LAYOUTS} from '../src/talking/look.ts';
 import type {JobContext} from './jobs.ts';
 import {loadSettings, type Settings} from './settings.ts';
 
@@ -107,6 +108,9 @@ export const pickLocalModel = (models: OllamaModel[], s = loadSettings()) => {
 };
 
 const askLocal = async (s: Settings, system: string, user: string, ctx: Partial<JobContext>, expectedChars: number) => {
+  // About 2.5 characters per token covers English; Indic scripts use more tokens, so leave room.
+  const needed = Math.ceil((system.length + user.length + expectedChars) / 2);
+  const numCtx = Math.min(32768, Math.max(8192, Math.ceil(needed / 4096) * 4096));
   const models = await ollamaModels(s);
   if (!models) throw new Error('Ollama is not running. Start Ollama, or choose Gemini in Settings.');
   const model = pickLocalModel(models, s);
@@ -123,7 +127,7 @@ const askLocal = async (s: Settings, system: string, user: string, ctx: Partial<
         stream: true,
         format: 'json',
         ...(think === undefined ? {} : {think}),
-        options: {temperature: 0.6, num_ctx: 8192},
+        options: {temperature: 0.6, num_ctx: numCtx},
         messages: [{role: 'system', content: system}, {role: 'user', content: user}],
       }),
     });
@@ -197,8 +201,8 @@ const parseJson = (text: string) => {
 
 // ---------- prompts ----------
 
-const catalog = () =>
-  TEMPLATES.filter((t) => !t.hidden)
+const catalog = (kind: 'animated' | 'talking' = 'animated') =>
+  templatesFor(kind)
     .map((t) => `- "${t.id}": ${t.description} Reveal steps: ${t.stepNames(t.defaults).join(', ') || 'none'}. Props example: ${JSON.stringify(t.defaults)}`)
     .join('\n');
 
@@ -217,7 +221,12 @@ Rules:
 - "chapter" is a 1 to 4 word chapter name for the scene.
 - Reply with JSON only.`;
 
-const system = () => RULES.replace('{CATALOG}', catalog());
+const languageRule = (lang: Language | undefined) =>
+  !lang || lang === 'en' ? '' : `\n- Write ALL narration and ALL on-screen text in ${languageName(lang)} (${lang === 'bn' ? 'বাংলা' : 'हिन्दी'}), in natural everyday language. Keep code and numbers as they are. JSON keys and template ids stay in English.${lang === 'bn'
+    ? ' Use standard Bangladeshi Bengali (চলিত ভাষা as spoken in Bangladesh). In "narration" only, write English words in Bengali script (পাইথন, গিট, ভ্যারিয়েবল) so the voice can say them; short acronyms like AI or GPU may stay in Latin letters.'
+    : ''}`;
+
+const system = (lang?: Language) => RULES.replace('{CATALOG}', catalog()).replace('- Reply with JSON only.', `- Reply with JSON only.${languageRule(lang)}`);
 
 const SHAPE = `{"title": "...", "scenes": [{"template": "title", "chapter": "Intro", "narration": "...", "props": {...}}]}`;
 
@@ -233,7 +242,7 @@ const cleanNarration = (text: unknown) =>
  */
 export const autoMarkers = (narration: string, steps: number) => {
   if (steps <= 0 || countMarkers(narration) > 0) return narration;
-  const sentences = [...narration.matchAll(/(?:^|[.!?]\s+)(?=\S)/g)].map((m) => m.index + m[0].length);
+  const sentences = [...narration.matchAll(/(?:^|[.!?।]\s+)(?=\S)/g)].map((m) => m.index + m[0].length);
   const clauses = [...narration.matchAll(/[,;:]\s+(?=\S)/g)].map((m) => m.index + m[0].length);
   let spots = sentences.length >= steps ? sentences : [...new Set([...sentences, ...clauses])].sort((a, b) => a - b);
   if (spots.length > steps) {
@@ -248,7 +257,7 @@ export const autoMarkers = (narration: string, steps: number) => {
 const toScenes = (raw: any): ProjectScene[] =>
   (Array.isArray(raw?.scenes) ? raw.scenes : [])
     .map((s: any) => {
-      let tpl = TEMPLATES.some((t) => t.id === s?.template && !t.hidden) ? s.template : 'talk';
+      let tpl = TEMPLATES.some((t) => t.id === s?.template && !t.hidden && !t.kind) ? s.template : 'talk';
       const narration = cleanNarration(s?.narration);
       if (!narration) return null;
       let raw = s?.props && typeof s.props === 'object' ? {...s.props} : {};
@@ -262,16 +271,18 @@ const toScenes = (raw: any): ProjectScene[] =>
         if (Array.isArray(raw[key])) raw[key] = raw[key].map((x: unknown) => String(x).replace(/^\s*(\d+[.)]|[-•*])\s+/, ''));
       }
       const props = normalizeProps(tpl, raw);
+      // A shift by zero changes nothing; just show the number.
+      if (tpl === 'bits' && (props.op === 'shl' || props.op === 'shr') && !props.operand) props.op = 'show';
       const scene = newScene(tpl, autoMarkers(narration, templateById(tpl).steps(props)), props);
       if (s?.chapter) scene.chapter = String(s.chapter).slice(0, 40);
       return scene;
     })
     .filter(Boolean) as ProjectScene[];
 
-export const planFromTopic = async (topic: string, minutes: number, ctx: Partial<JobContext>) => {
+export const planFromTopic = async (topic: string, minutes: number, ctx: Partial<JobContext>, lang: Language = 'en') => {
   const words = Math.round(minutes * 150);
   const scenes = Math.max(4, Math.round((minutes * 60) / 18));
-  const raw = await ask(system(),
+  const raw = await ask(system(lang),
     `Write a complete video about: ${topic}\nLength: about ${minutes} minutes. Write EXACTLY ${scenes} scenes with about ${Math.round(words / scenes)} spoken words each (${words} words in total).\nBe accurate. Use a concrete example with small numbers where it helps.\nReply in this shape: ${SHAPE}`,
     ctx, words * 9);
   const result = toScenes(raw);
@@ -279,9 +290,9 @@ export const planFromTopic = async (topic: string, minutes: number, ctx: Partial
   return {title: String(raw.title || topic).slice(0, 80), scenes: result};
 };
 
-export const planFromScript = async (title: string, script: string, ctx: Partial<JobContext>) => {
+export const planFromScript = async (title: string, script: string, ctx: Partial<JobContext>, lang: Language = 'en') => {
   const words = script.split(/\s+/).length;
-  const raw = await ask(system(),
+  const raw = await ask(system(lang),
     `Split this script into scenes and choose visuals. Keep the author's words for the narration; only remove stage directions. Add "|" markers.\nVideo title: ${title}\nScript:\n"""\n${script}\n"""\nReply in this shape: ${SHAPE}`,
     ctx, words * 10);
   const result = toScenes(raw);
@@ -289,8 +300,8 @@ export const planFromScript = async (title: string, script: string, ctx: Partial
   return {title: String(raw.title || title).slice(0, 80), scenes: result};
 };
 
-export const suggestScene = async (narration: string, instruction: string, ctx: Partial<JobContext>) => {
-  const raw = await ask(system(),
+export const suggestScene = async (narration: string, instruction: string, ctx: Partial<JobContext>, lang: Language = 'en') => {
+  const raw = await ask(system(lang),
     `Choose the best template and props for this ONE scene. Keep the narration words the same, but place "|" markers for the reveal steps.\n${instruction ? `Extra request: ${instruction}\n` : ''}Narration: "${narration.replace(/\|/g, '')}"\nReply in this shape: {"template": "...", "narration": "...", "props": {...}}`,
     ctx, 900);
   const [scene] = toScenes({scenes: [raw]});
@@ -300,20 +311,103 @@ export const suggestScene = async (narration: string, instruction: string, ctx: 
     note: countMarkers(scene.narration) < spec.steps(scene.props) ? 'Some reveal steps have no marker; they will be spaced out automatically.' : ''};
 };
 
+// ---------- talking videos ----------
+
+const TALK_RULES = `You are a video editor. A real person talks to the camera. You decide, beat by beat, where the speaker appears
+and which flat motion graphic appears beside them, timed to their words, like a polished YouTube explainer.
+
+Layouts (where the speaker is):
+${'{LAYOUTS}'}
+
+Graphics (use only these ids; props must match the example's keys and types):
+${'{CATALOG}'}
+
+Rules:
+- Group consecutive transcript sentences into beats of about 5 to 20 seconds. Every sentence belongs to exactly one beat, in order.
+- Start with a "full" beat (speaker full screen, usually with "tv-headline" naming the topic). Mix layouts; use "full" with "tv-none" for personal or emotional moments.
+- With layout "full", use only these graphics: ${[...FITS_FULL].join(', ')}.
+- Graphics must show what the speaker says at that moment: short labels (at most 6 words), concrete icons, no invented facts or numbers.
+- "reveal": for each reveal step of the graphic, the exact word or two from the beat's own sentences where that step should appear, in order.
+- Icons are lucide.dev names such as Bot, Code, Terminal, GitBranch, Database, Brain, Zap, Rocket, Shield, Globe, Layers, Workflow, Users, BookOpen, Wrench.
+- "chapter": 1 to 4 words, only on beats that start a new section.
+- Reply with JSON only.`;
+
+export const talkingSystem = (lang?: Language) =>
+  TALK_RULES.replace('{LAYOUTS}', LAYOUTS.map((l) => `- "${l.id}": ${l.help}`).join('\n')).replace('{CATALOG}', catalog('talking'))
+  + (lang && lang !== 'en'
+    ? `\n- The speaker talks ${languageName(lang)}. Write all on-screen text (headlines, labels, keywords) in ${languageName(lang)}, short and natural; keep technical names (Git, Python, MCP) in English. "reveal" words must be copied exactly from the transcript.`
+    : '');
+
+const TALK_SHAPE = `{"beats": [{"from": 1, "to": 2, "layout": "full", "template": "tv-headline", "props": {...}, "reveal": ["word"], "chapter": "Intro"}]}`;
+
+export type TalkGroup = {from: number; to: number; layout: Layout; template: string; props: Record<string, unknown>; reveal: string[]; chapter?: string};
+
+/** Clean the AI's beats: in order, covering every sentence, valid layouts and graphics. */
+const toGroups = (raw: any, count: number): TalkGroup[] => {
+  const layouts = new Set(LAYOUTS.map((l) => l.id));
+  const ids = new Set(templatesFor('talking').map((t) => t.id));
+  const beats = (Array.isArray(raw?.beats) ? raw.beats : [])
+    .map((b: any) => ({...b, from: Math.round(Number(b?.from)) - 1, to: Math.round(Number(b?.to)) - 1}))
+    .filter((b: any) => Number.isFinite(b.from) && b.from >= 0 && b.from < count)
+    .sort((a: any, b: any) => a.from - b.from);
+  const groups: TalkGroup[] = [];
+  let next = 0;
+  for (const b of beats) {
+    if (b.from < next) continue;
+    const from = groups.length ? b.from : 0;
+    const layout: Layout = layouts.has(b.layout) ? b.layout : 'right';
+    let template = ids.has(b.template) ? b.template : 'tv-none';
+    if (layout === 'full' && !FITS_FULL.has(template)) template = 'tv-none';
+    let props = b.props && typeof b.props === 'object' ? {...b.props} : {};
+    for (const key of ['items', 'leftItems', 'rightItems']) {
+      if (Array.isArray(props[key])) props[key] = props[key].map((x: unknown) => (typeof x === 'string' ? x.replace(/^\s*(\d+[.)]|[-•*])\s+/, '') : x));
+    }
+    props = normalizeProps(template, props);
+    groups.push({from, to: Math.max(from, Math.min(count - 1, Number.isFinite(b.to) ? b.to : from)), layout, template, props,
+      reveal: Array.isArray(b.reveal) ? b.reveal.map(String) : [], ...(b.chapter ? {chapter: String(b.chapter).slice(0, 40)} : {})});
+    next = b.from + 1;
+  }
+  return groups;
+};
+
+/** Plan the beats of a talking video from its transcript. */
+export const planTalking = async (project: Project, ctx: Partial<JobContext>) => {
+  const segs = project.source?.segments ?? [];
+  if (!segs.length) throw new Error('The video has no transcript yet');
+  const lines = segs.map((s, i) => `[${i + 1}] ${s.start.toFixed(1)}s: ${s.text}`).join('\n');
+  const notes = project.context?.trim() ? `\nNotes from the creator (follow them): ${project.context.trim()}` : '';
+  const raw = await ask(talkingSystem(project.language),
+    `Video title: ${project.title}${notes}\nTranscript, one numbered sentence per line (${segs.length} sentences, ${Math.round(project.source!.duration)} seconds):\n${lines}\n\nPlan every beat. "from" and "to" are sentence numbers.\nReply in this shape: ${TALK_SHAPE}`,
+    ctx, 220 * Math.max(4, Math.round(segs.length / 2)));
+  const groups = toGroups(raw, segs.length);
+  if (!groups.length) throw new Error('The AI returned no usable beats. Try again, or edit the beats yourself.');
+  return groups;
+};
+
+/** Pick a layout and graphic for one beat of a talking video. */
+export const suggestBeat = async (narration: string, instruction: string, ctx: Partial<JobContext>, lang: Language = 'en') => {
+  const raw = await ask(talkingSystem(lang),
+    `Choose the layout and graphic for this ONE beat.\n${instruction ? `Extra request: ${instruction}\n` : ''}The speaker says: "${narration.replace(/\|/g, '')}"\nReply in this shape: {"layout": "right", "template": "...", "props": {...}, "reveal": ["word"]}`,
+    ctx, 900);
+  const [group] = toGroups({beats: [{...raw, from: 1, to: 1}]}, 1);
+  if (!group) throw new Error('The AI returned nothing usable. Try again.');
+  return group;
+};
+
 /** Split a script by paragraphs, no AI. */
 export const splitScript = (title: string, script: string): ProjectScene[] => {
   let paragraphs = script.split(/\n\s*\n/).map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
   if (paragraphs.length === 1) {
-    const sentences = paragraphs[0].match(/[^.!?]+[.!?]+["')]?\s*|[^.!?]+$/g) ?? [paragraphs[0]];
+    const sentences = paragraphs[0].match(/[^.!?।]+[.!?।]+["')]?\s*|[^.!?।]+$/g) ?? [paragraphs[0]];
     paragraphs = [];
     for (let i = 0; i < sentences.length; i += 3) paragraphs.push(sentences.slice(i, i + 3).join(' ').trim());
   }
   return paragraphs.map((text, i) => {
     if (i === 0) return newScene('title', `${text}`, {title, subtitle: ''});
-    const sentences = text.match(/[^.!?]+[.!?]+/g)?.map((s) => s.trim()) ?? [text];
+    const sentences = text.match(/[^.!?।]+[.!?।]+/g)?.map((s) => s.trim()) ?? [text];
     // The first sentence usually states the idea; show it as soon as the scene starts.
     const key = sentences.find((s) => s.length <= 110) ?? `${text.slice(0, 100).replace(/\s+\S*$/, '')}…`;
-    return newScene('talk', `| ${text}`, {text: key.replace(/[.!]$/, ''), note: ''});
+    return newScene('talk', `| ${text}`, {text: key.replace(/[.!।]$/, ''), note: ''});
   });
 };
 

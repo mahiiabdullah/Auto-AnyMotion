@@ -4,10 +4,11 @@
 
 # Auto-AnyMotion
 
-**Turn a script into a narrated 3D cartoon explainer video, all on your own PC, for free.**
+**Turn a script into a narrated 3D cartoon explainer, or a talking-head recording into a polished edit, all on your own PC, for free.**
 
 Write or generate a script, pick scene types, and the app makes the voice, animation, captions and final MP4.
-Built for math, science, AI/ML, programming and bit-level computing videos.
+Or drop in a video of yourself talking: it transcribes you and adds layouts and motion graphics timed to your words.
+In English, Bengali (বাংলা) and Hindi (हिन्दी).
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-7c6cff.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4.svg)
@@ -31,7 +32,8 @@ Built for math, science, AI/ML, programming and bit-level computing videos.
 | | |
 | --- | --- |
 | 🖥️ **One desktop app** | Script, edit, review and export without leaving the window. No accounts, no cloud, no watermark. |
-| 🗣️ **Natural voices** | 27 English voices (Kokoro), made on your PC. Voice updates automatically a few seconds after you stop typing. |
+| 🗣️ **Natural voices** | 27 English voices (Kokoro), a Bangladeshi Bengali voice, 10 Bengali and Hindi voices (Indic Parler-TTS) and 4 fast Hindi voices, all made on your PC. |
+| 🎥 **Talking videos** | Upload a recording of someone talking. The app transcribes it (Whisper), the AI plans beats, and the speaker moves between full screen, side card, split and corner circle while icon cards, lists, flows, keywords, big numbers and code appear on their words. |
 | 🎬 **14 animated scene types** | Title, bullets, code walkthrough, equations, charts, bits, matrices, neural networks, attention and more. Fill in a form; the animation is done for you. |
 | 🧑 **Cartoon host** | A 3D person (or robot) who stands beside the content, points and reacts. |
 | 🎯 **Word-level timing** | Click a word in the narration and the next item appears exactly when it is spoken. |
@@ -49,6 +51,10 @@ Built for math, science, AI/ML, programming and bit-level computing videos.
 <tr>
 <td width="50%"><img src="docs/images/review.jpg" alt="Review panel with layout and pronunciation checks"><br><sub><b>Review</b>: automatic checks before you export</sub></td>
 <td width="50%"><img src="docs/images/library.jpg" alt="Library of voices"><br><sub><b>Library</b>: voices, music, images and scene types</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/talking-editor.jpg" alt="Talking-video editor with layout buttons, the speaker in a corner circle and word-timed captions"><br><sub><b>Talking videos</b>: layouts, graphics and captions on a real recording</sub></td>
+<td width="50%"><img src="docs/images/bengali.jpg" alt="A Bengali video frame: 3D bits for the number 5 with Bengali captions"><br><sub><b>বাংলা · हिन्दी</b>: Bengali and Hindi videos with Bangladeshi and Indian voices</sub></td>
 </tr>
 </table>
 
@@ -98,7 +104,17 @@ npm run app
 
 The first time you make a voice, the voice model (about 350 MB) downloads once. After that everything works offline.
 
-### 4. (Optional) Turn on the AI helper
+### 4. (Optional) Bengali and Hindi voices
+
+Kokoro's Hindi voices work out of the box. For Bengali (including **Dhaka**, a voice trained on Bangladeshi Bengali) and more natural Hindi voices:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup-indic.ps1
+```
+
+The Bangladeshi voice works right after this. For the Indic Parler voices, also accept the model's terms at [huggingface.co/ai4bharat/indic-parler-tts](https://huggingface.co/ai4bharat/indic-parler-tts) (free account) and paste a Hugging Face **Read** token in **Settings › Bengali & Hindi voices**. The model (about 3.7 GB) downloads on first use.
+
+### 5. (Optional) Turn on the AI helper
 
 Open **Settings** (gear icon, bottom left):
 
@@ -125,6 +141,14 @@ Finished files are in `out/<video-name>/`: the MP4, `.srt` captions, `chapters.t
 
 > [!TIP]
 > Open the **Template Tour** demo video first. It shows every scene type with working examples.
+
+### Make a talking video
+
+1. **New video › From a talking video.** Drop in your recording (MP4, MOV, WEBM or MKV, up to 15 minutes) and pick its language.
+2. Add **context for the AI** (topic, audience, words to highlight) and, if you read from a script, paste it to fix caption spelling.
+3. The app transcribes the speech, cuts long pauses (optional) and the AI plans every beat.
+4. Edit any beat: **layout** (full screen, card left or right, split, corner circle, graphic only), **graphic** and its text, **reveal points** (click a word), **zoom and framing**, **trim**, **split** at a word, **merge**, or **cut** it out. Ask the AI to redo one beat with a wish like "show the three tools as cards".
+5. **Video settings** controls the whole look: light or dark, brand color, background, top label, logo, captions (style, position, size), frame roundness, border, shadow, transition speed and pause cutting.
 
 ### Keyboard shortcuts
 
@@ -153,6 +177,8 @@ Finished files are in `out/<video-name>/`: the MP4, `.srt` captions, `chapters.t
 | **Neural network** | Layers of neurons with a signal passing through |
 | **Attention** | Words connected by attention weights |
 | **Recap & outro** | Summary and goodbye |
+
+Talking videos have their own flat graphics: **Headline**, **Icon cards**, **List**, **Flow**, **Compare**, **Big number**, **Quote**, **Keywords**, **Code**, **Image** and **Speaker only**.
 
 Results such as matrix products, softmax percentages and bit operations are calculated by the app, so the numbers on screen are always correct.
 
@@ -187,7 +213,7 @@ flowchart LR
 | Backend | Node.js (runs TypeScript directly), Hono, job queue with live progress |
 | Interface | React 19, Vite, Zustand |
 | Animation and rendering | Remotion, React Three Fiber, Three.js (toon style), KaTeX, Shiki |
-| Voice and speech check | Kokoro-82M, faster-whisper |
+| Voice and speech check | Kokoro-82M, Indic Parler-TTS (Bengali, Hindi), faster-whisper (large-v3-turbo for talking videos) |
 | Math clips | Manim Community |
 | AI | Ollama (local) or Google Gemini |
 
@@ -205,8 +231,9 @@ Auto-AnyMotion/
 │   ├── project/         project.json format, timing, voices and themes
 │   ├── templates/       The 14 scene types: form fields, look and math
 │   ├── kit/             Shared parts: host, 3D blocks, captions, themes
+│   ├── talking/         Talking videos: layouts, flat graphics, captions
 │   └── videos/          Code for hand-made scenes
-├── python/              Voice worker (Kokoro + Whisper) and Manim helpers
+├── python/              Voice workers (Kokoro + Whisper, Indic Parler) and Manim helpers
 ├── scripts/             Setup helpers: music, sound effects, icon, shortcuts
 ├── videos/              Your videos, one folder each (project.json is the source of truth)
 ├── public/              Music, images and sound effects used in videos
@@ -297,7 +324,7 @@ Ideas and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The code in this repository is [MIT licensed](LICENSE).
 
-It builds on free projects with their own licenses: Remotion ([Remotion License](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md): free for individuals and companies of up to 3 people), Kokoro (Apache 2.0), Manim (MIT), Electron (MIT), faster-whisper (MIT), Three.js (MIT) and Ollama (MIT). AI model weights have their own terms. The built-in music and sound effects are generated by `scripts/` and are yours to use.
+It builds on free projects with their own licenses: Indic Parler-TTS (Apache 2.0; gated download), the Bangladeshi Bangla VITS voice by Emtiaz Uddin Ahmed (Apache 2.0), Coqui TTS (MPL 2.0), Remotion ([Remotion License](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md): free for individuals and companies of up to 3 people), Kokoro (Apache 2.0), Manim (MIT), Electron (MIT), faster-whisper (MIT), Three.js (MIT) and Ollama (MIT). AI model weights have their own terms. The built-in music and sound effects are generated by `scripts/` and are yours to use.
 
 ## 🙏 Acknowledgements
 

@@ -5,10 +5,10 @@ import path from 'node:path';
 import {getRequestListener} from '@hono/node-server';
 import {Hono} from 'hono';
 import {streamSSE} from 'hono/streaming';
-import {newProject} from '../src/project/catalog.ts';
+import {DEFAULT_STYLE, DEFAULT_VOICE, newProject, voiceLanguage} from '../src/project/catalog.ts';
 import {hash} from '../src/project/timing.ts';
-import type {Project} from '../src/project/types.ts';
-import {aiStatus, planFromScript, planFromTopic, pullModel, splitScript, suggestScene} from './ai.ts';
+import type {Language, Project} from '../src/project/types.ts';
+import {aiStatus, chooseProvider, planFromScript, planFromTopic, planTalking, pullModel, splitScript, suggestBeat, suggestScene} from './ai.ts';
 import {subscribe} from './events.ts';
 import {activeJobs, cancelAll, cancelJob, enqueue, getJob, listJobs} from './jobs.ts';
 import {ROOT, STATE_DIR, ensureDir, insideRoot, p, paths, publicPath} from './paths.ts';
@@ -18,7 +18,8 @@ import {
   assertSlug, createProject, duplicateProject, exportsOf, listHistory, listProjects, loadData, loadProject, loadTimings,
   restoreSnapshot, saveProject, snapshot, summary, trashProject, writeRegistry,
 } from './store.ts';
-import {voice} from './voice.ts';
+import {banglaInstalled, indicInstalled, indicModelCached, voice} from './voice.ts';
+import {beatsFromGroups, ensureSourceLinked, hasOriginal, markReveal, saveSource, simpleBeats, sourceInfo, transcribeSource} from './talking.ts';
 
 const PREFERRED_PORT = Number(process.env.STUDIO_PORT ?? 17470);
 const LOCK = path.join(STATE_DIR, 'server.json');
@@ -83,13 +84,23 @@ app.put('/settings', async (c) => c.json(publicSettings(updateSettings(await c.r
 app.get('/projects', (c) => c.json(listProjects()));
 
 app.post('/projects', async (c) => {
-  const body = await c.req.json<{title?: string; mode: 'blank' | 'script' | 'ai-script' | 'ai-topic'; text?: string; minutes?: number;
-    voice?: string; character?: 'human' | 'robot'; theme?: Project['theme']}>();
+  const body = await c.req.json<{title?: string; mode: 'blank' | 'script' | 'ai-script' | 'ai-topic' | 'talking'; text?: string; minutes?: number;
+    voice?: string; character?: 'human' | 'robot'; theme?: Project['theme']; language?: Language; context?: string; tag?: string;
+    accent?: string; look?: 'light' | 'dark'; cutPauses?: number}>();
   const s = loadSettings();
+  const language: Language = ['en', 'bn', 'hi'].includes(body.language ?? '') ? body.language! : 'en';
   const title = (body.title ?? '').trim() || 'Untitled video';
-  const base = newProject(title, {voice: body.voice ?? s.defaults.voice, character: body.character ?? s.defaults.character,
+  const chosenVoice = body.voice && voiceLanguage(body.voice) === language ? body.voice
+    : language === 'en' ? s.defaults.voice : DEFAULT_VOICE[language];
+  const base = newProject(title, {voice: chosenVoice, character: body.character ?? s.defaults.character,
     theme: body.theme ?? s.defaults.theme});
+  base.language = language;
   const text = (body.text ?? '').trim();
+  if (body.mode === 'talking') {
+    const style = {...DEFAULT_STYLE, tag: (body.tag ?? '').slice(0, 60), accent: /^#[0-9a-f]{6}$/i.test(body.accent ?? '') ? body.accent! : DEFAULT_STYLE.accent,
+      look: body.look === 'dark' ? 'dark' as const : 'light' as const, cutPauses: Math.max(0, Math.min(2, Number(body.cutPauses) || 0))};
+    return c.json({slug: createProject({...base, kind: 'talking', style, context: (body.context ?? '').slice(0, 2000), captions: true, sfx: false})});
+  }
   if (body.mode === 'blank') return c.json({slug: createProject(base)});
   if (body.mode === 'script') {
     if (!text) return c.json({error: 'Paste a script first'}, 400);
@@ -98,8 +109,8 @@ app.post('/projects', async (c) => {
   if (!text) return c.json({error: body.mode === 'ai-topic' ? 'Describe the topic first' : 'Paste a script first'}, 400);
   const job = enqueue({lane: 'work', type: 'ai', slug: null, title: `Planning “${title}” with AI`}, async (ctx) => {
     const plan = body.mode === 'ai-topic'
-      ? await planFromTopic(text, Math.max(1, Math.min(10, body.minutes ?? 3)), ctx)
-      : await planFromScript(title, text, ctx);
+      ? await planFromTopic(text, Math.max(1, Math.min(10, body.minutes ?? 3)), ctx, language)
+      : await planFromScript(title, text, ctx, language);
     const slug = createProject({...base, title: body.title?.trim() || plan.title, scenes: plan.scenes});
     return {slug};
   });
@@ -109,6 +120,7 @@ app.post('/projects', async (c) => {
 app.get('/projects/:slug', (c) => {
   const slug = c.req.param('slug');
   const project = loadProject(slug);
+  if (project.kind === 'talking') ensureSourceLinked(slug);
   return c.json({slug, project, timings: loadTimings(slug), data: loadData(slug), summary: summary(slug), exports: exportsOf(slug),
     stills: listStills(slug), check: loadCheck(slug)});
 });
@@ -188,8 +200,71 @@ app.post('/projects/:slug/thumbnail', (c) => {
 app.post('/projects/:slug/ai/scene', async (c) => {
   const slug = c.req.param('slug');
   const {narration, instruction} = await c.req.json<{narration: string; instruction?: string}>();
+  const project = loadProject(slug);
   return c.json({job: enqueue({lane: 'work', type: 'ai-scene', slug, title: 'AI is choosing visuals'},
-    (ctx) => suggestScene(narration, instruction ?? '', ctx))});
+    async (ctx) => {
+      if (project.kind !== 'talking') return suggestScene(narration, instruction ?? '', ctx, project.language);
+      const beat = await suggestBeat(narration, instruction ?? '', ctx, project.language);
+      const tokens = narration.replace(/\|/g, ' ').split(/\s+/).filter(Boolean);
+      return {layout: beat.layout, template: beat.template, props: beat.props, narration: markReveal(tokens, beat.reveal)};
+    })});
+});
+
+// ---------- talking videos ----------
+
+/** Upload the speaker's video as the raw request body (?name=talk.mp4). */
+app.put('/projects/:slug/source', async (c) => {
+  const slug = c.req.param('slug');
+  assertSlug(slug);
+  const body = c.req.raw.body;
+  if (!body) return c.json({error: 'No video received'}, 400);
+  await saveSource(slug, c.req.query('name') ?? 'video.mp4', body);
+  return c.json({ok: true, source: sourceInfo(slug)});
+});
+
+/** Transcribe the uploaded video (if needed) and plan its beats, with AI or simply. */
+app.post('/projects/:slug/talking/build', async (c) => {
+  const slug = c.req.param('slug');
+  const {script, useAi, retranscribe} = await c.req.json<{script?: string; useAi?: boolean; retranscribe?: boolean}>().catch(() => ({} as never));
+  if (!hasOriginal(slug)) return c.json({error: 'Upload a video first'}, 400);
+  return c.json({job: projectJob(slug, 'talking', 'Preparing the talking video', 'work', async (ctx) => {
+    let project = loadProject(slug);
+    if (!project.source?.words.length || retranscribe) {
+      project = await transcribeSource(slug, {script}, {signal: ctx.signal, progress: (f, m) => ctx.progress(f * 0.7, m)});
+    }
+    if (!project.source?.words.length) throw new Error('No speech was found in this video');
+    let note = '';
+    if (useAi !== false && await chooseProvider()) {
+      try {
+        const groups = await planTalking(project, {signal: ctx.signal, progress: (f, m) => ctx.progress(0.7 + f * 0.28, m)});
+        project.scenes = beatsFromGroups(project, groups);
+      } catch (error) {
+        if (ctx.signal.aborted) throw error;
+        note = `AI planning failed (${(error as Error).message}); made simple beats instead.`;
+        project.scenes = simpleBeats(project);
+      }
+    } else project.scenes = simpleBeats(project);
+    saveProject(slug, project);
+    return {beats: project.scenes.length, note};
+  })});
+});
+
+/** Re-plan an existing talking video with AI (the current version is saved first). */
+app.post('/projects/:slug/talking/plan', async (c) => {
+  const slug = c.req.param('slug');
+  return c.json({job: projectJob(slug, 'talking-plan', 'AI is planning the edit', 'work', async (ctx) => {
+    const project = loadProject(slug);
+    if (!project.source?.segments.length) throw new Error('Transcribe the video first');
+    snapshot(slug, 'Before AI re-plan', project);
+    project.scenes = beatsFromGroups(project, await planTalking(project, ctx));
+    saveProject(slug, project);
+    return {beats: project.scenes.length};
+  })});
+});
+
+app.get('/voice/status', (c) => {
+  const s = loadSettings();
+  return c.json({indicInstalled: indicInstalled(), indicModelCached: indicModelCached(), hasHfToken: Boolean(s.voice.hfToken), banglaInstalled: banglaInstalled()});
 });
 
 app.post('/projects/:slug/open', async (c) => {
@@ -207,8 +282,10 @@ app.post('/projects/:slug/open', async (c) => {
 
 app.post('/voice/preview', async (c) => {
   const {voice: id, text, speed} = await c.req.json<{voice: string; text: string; speed?: number}>();
-  if (!/^[a-z]{2}_[a-z]+$/.test(id)) return c.json({error: 'Unknown voice'}, 400);
-  const sample = (text || 'Hi! I will be your narrator for this video.').slice(0, 400);
+  if (!/^[a-z]{2}_[a-z]+$/.test(id) && !/^(indic|bd):(bn|hi):[A-Za-z]+$/.test(id)) return c.json({error: 'Unknown voice'}, 400);
+  const lang = voiceLanguage(id);
+  const sample = (text || (lang === 'bn' ? 'নমস্কার! আমি এই ভিডিওর ধারাভাষ্যকার।' : lang === 'hi' ? 'नमस्ते! मैं इस वीडियो का सूत्रधार हूँ।'
+    : 'Hi! I will be your narrator for this video.')).slice(0, 400);
   const name = `${hash(`${id}|${speed ?? 1}|${sample}`)}.wav`;
   const file = path.join(ensureDir(p('public', 'cache', 'voices')), name);
   if (!existsSync(file)) await voice.preview({text: sample, voice: id, speed: speed ?? 1, out: file});
@@ -231,13 +308,14 @@ app.post('/ai/pull', async (c) => {
 const TYPES: Record<string, string> = {
   '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.srt': 'text/plain; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.wav': 'audio/wav',
+  '.webm': 'video/webm', '.mov': 'video/quicktime', '.m4v': 'video/mp4', '.mkv': 'video/x-matroska', '.mp3': 'audio/mpeg',
 };
 
-/** Files under out/, with Range support so videos can seek. */
-const serveOut = (req: http.IncomingMessage, res: http.ServerResponse) => {
-  const rel = decodeURIComponent(new URL(req.url!, 'http://x').pathname.replace(/^\/out\//, ''));
-  const file = path.join(p('out'), rel);
-  if (!insideRoot(file) || !file.startsWith(p('out')) || !existsSync(file) || !statSync(file).isFile()) {
+/** Serve a file from `dir` with Range support (seeking in video and audio). */
+const serveFile = (req: http.IncomingMessage, res: http.ServerResponse, prefix: string, dir: string) => {
+  const rel = decodeURIComponent(new URL(req.url!, 'http://x').pathname.slice(prefix.length));
+  const file = path.join(dir, rel);
+  if (!insideRoot(file) || !file.startsWith(dir) || !existsSync(file) || !statSync(file).isFile()) {
     res.statusCode = 404;
     return res.end('Not found');
   }
@@ -310,7 +388,10 @@ const main = async () => {
     }
     const url = req.url ?? '/';
     if (url.startsWith('/api/')) return void api(req, res);
-    if (url.startsWith('/out/')) return serveOut(req, res);
+    if (url.startsWith('/out/')) return serveFile(req, res, '/out/', p('out'));
+    // Files the app makes while running (voices, recordings, previews): Vite only knows public files from startup.
+    if (url.startsWith('/videos/')) return serveFile(req, res, '/videos/', p('public', 'videos'));
+    if (url.startsWith('/cache/')) return serveFile(req, res, '/cache/', p('public', 'cache'));
     if (!vite) {
       res.statusCode = 503;
       return res.end('Starting…');

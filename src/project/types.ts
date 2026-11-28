@@ -5,6 +5,47 @@ export type HostMood = 'auto' | Mood;
 export type HostSide = 'auto' | 'left' | 'right' | 'hidden';
 export type Character = 'human' | 'robot';
 export type ThemeName = 'midnight' | 'daylight' | 'chalkboard' | 'sunset';
+export type Language = 'en' | 'bn' | 'hi';
+/** 'animated': narrated by a voice with a cartoon host. 'talking': built on a video of a real person talking. */
+export type VideoKind = 'animated' | 'talking';
+
+/** Where the speaker appears in a talking-video beat. */
+export type Layout = 'full' | 'right' | 'left' | 'circle' | 'split' | 'hidden';
+
+/** The look of a talking video. Every option is editable in Video settings. */
+export type TalkStyle = {
+  look: 'light' | 'dark';
+  accent: string;
+  background: 'dots' | 'grid' | 'plain' | 'glow';
+  /** Small label at the top left, e.g. "AGENTIC CODING / INTRO". Empty hides it. */
+  tag: string;
+  /** Library image shown in a corner, or null. */
+  logo: string | null;
+  logoCorner: 'top-right' | 'bottom-right' | 'top-left';
+  frame: {radius: number; border: number; shadow: boolean};
+  captions: {on: boolean; style: 'box' | 'outline' | 'highlight'; position: 'bottom' | 'top'; size: number};
+  /** Seconds the speaker takes to move between layouts. */
+  transition: number;
+  /** Cut pauses longer than this many seconds (0 = keep every pause). */
+  cutPauses: number;
+  /** Slow zoom on full-screen beats. */
+  breathe: boolean;
+};
+
+/** One spoken word in the source video, in seconds. */
+export type SourceWord = {text: string; start: number; end: number};
+
+export type Source = {
+  /** Path inside public/, e.g. videos/<slug>/source.mp4 */
+  file: string;
+  name: string;
+  duration: number;
+  width: number;
+  height: number;
+  words: SourceWord[];
+  /** Sentences from the transcriber, in seconds. */
+  segments: {start: number; end: number; text: string}[];
+};
 
 export type ProjectScene = {
   id: string;
@@ -21,6 +62,12 @@ export type ProjectScene = {
   approved?: boolean;
   /** Custom scenes only: Manim class in videos/<slug>/math.py drawn under this scene. */
   manim?: string;
+  /** Talking videos: the part of the source video this beat plays, in seconds. */
+  clip?: {start: number; end: number};
+  /** Talking videos: where the speaker is. */
+  layout?: Layout;
+  /** Talking videos: speaker zoom (1 = fit) and the point to keep in view (0..1). */
+  camera?: {zoom: number; x: number; y: number; push: boolean};
 };
 
 export type Project = {
@@ -34,6 +81,13 @@ export type Project = {
   sfx: boolean;
   music: {track: string | null; volume: number};
   scenes: ProjectScene[];
+  language?: Language;
+  kind?: VideoKind;
+  /** Talking videos only. */
+  source?: Source;
+  style?: TalkStyle;
+  /** Notes for the AI: topic, audience, words to stress. */
+  context?: string;
 };
 
 export type Word = {text: string; start: number; end: number};

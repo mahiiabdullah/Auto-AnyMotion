@@ -6,6 +6,8 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const p = (...parts: string[]) => path.join(ROOT, ...parts);
 
 export const PYTHON = process.platform === 'win32' ? p('.venv', 'Scripts', 'python.exe') : p('.venv', 'bin', 'python');
+export const BANGLA_PYTHON = process.platform === 'win32' ? p('.venv-bangla', 'Scripts', 'python.exe') : p('.venv-bangla', 'bin', 'python');
+export const INDIC_PYTHON = process.platform === 'win32' ? p('.venv-indic', 'Scripts', 'python.exe') : p('.venv-indic', 'bin', 'python');
 export const STATE_DIR = p('.studio');
 
 export const paths = {
@@ -17,6 +19,9 @@ export const paths = {
   timings: (slug: string) => p('public', 'videos', slug, 'timings.json'),
   data: (slug: string) => p('public', 'videos', slug, 'data.json'),
   out: (slug: string) => p('out', slug),
+  /** The original talking video (kept with the project), and the copy the renderer reads. */
+  sourceOriginal: (slug: string, ext: string) => p('videos', slug, 'media', `source${ext}`),
+  sourcePublic: (slug: string, ext: string) => p('public', 'videos', slug, `source${ext}`),
   trash: () => p('videos', '.trash'),
   library: (kind: 'images' | 'music') => p('public', 'library', kind),
 };

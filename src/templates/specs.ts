@@ -16,7 +16,7 @@ export type Field = Base & (
   | {type: 'toggle'}
 );
 
-export type Category = 'Basics' | 'Code & Math' | 'AI & ML';
+export type Category = 'Basics' | 'Code & Math' | 'AI & ML' | 'Talking video';
 
 export type TemplateSpec = {
   id: string;
@@ -35,6 +35,8 @@ export type TemplateSpec = {
   stepNames: (props: any) => string[];
   host: {side: 'left' | 'right'; scale: number; mood: 'idle' | 'happy'};
   hidden?: boolean;
+  /** 'talking': a flat graphic drawn beside a real speaker (talking videos only). */
+  kind?: 'talking';
 };
 
 const LANGS = ['python', 'javascript', 'cpp', 'c', 'rust'].map((value) => ({value, label: value}));
@@ -312,6 +314,120 @@ export const TEMPLATES: TemplateSpec[] = [
     hidden: true,
   },
 ];
+
+// ---------- talking videos: flat graphics beside a real speaker ----------
+
+const tv = (spec: Omit<TemplateSpec, 'category' | 'narration' | 'host' | 'kind'>): TemplateSpec =>
+  ({...spec, category: 'Talking video', narration: '', host: {side: 'left', scale: 1, mood: 'idle'}, kind: 'talking'});
+
+const rowsOf = (p: any) => list(p.items);
+
+export const TALKING_TEMPLATES: TemplateSpec[] = [
+  tv({
+    id: 'tv-none', name: 'Speaker only', icon: 'User', description: 'Just the speaker, no graphic. Good for personal moments.',
+    fields: [], defaults: {}, steps: () => 0, stepNames: () => [],
+  }),
+  tv({
+    id: 'tv-headline', name: 'Headline', icon: 'Type',
+    description: 'A big headline. Wrap words in *stars* to color them. Optional small label above and subtitle below.',
+    fields: [
+      {key: 'kicker', label: 'Small label above', type: 'text'},
+      {key: 'title', label: 'Headline', type: 'text', help: 'Wrap words in *stars* to color them'},
+      {key: 'subtitle', label: 'Subtitle', type: 'text', help: 'Appears at the first reveal point'},
+    ],
+    defaults: {kicker: '', title: 'Everything starts with *one idea*', subtitle: ''},
+    steps: (p) => (p.subtitle ? 1 : 0), stepNames: (p) => (p.subtitle ? ['Subtitle'] : []),
+  }),
+  tv({
+    id: 'tv-cards', name: 'Icon cards', icon: 'LayoutGrid',
+    description: 'A grid of 2 to 6 cards, each with an icon and a short label; one card per reveal step.',
+    fields: [
+      {key: 'heading', label: 'Heading', type: 'text'},
+      {key: 'items', label: 'Cards', type: 'rows', max: 6, columns: [{key: 'icon', label: 'Icon', type: 'text'}, {key: 'text', label: 'Label', type: 'text'}]},
+    ],
+    defaults: {heading: 'What you will learn', items: [{icon: 'Zap', text: 'Build apps fast'}, {icon: 'Layers', text: 'New features'},
+      {icon: 'Wallet', text: 'Lower costs'}, {icon: 'Workflow', text: 'Better workflows'}]},
+    steps: (p) => rowsOf(p).length, stepNames: (p) => rowsOf(p).map((x: any, i) => x?.text || `Card ${i + 1}`),
+  }),
+  tv({
+    id: 'tv-list', name: 'List', icon: 'ListChecks', description: 'A heading and a list; one item per reveal step.',
+    fields: [
+      {key: 'heading', label: 'Heading', type: 'text'},
+      {key: 'items', label: 'Items', type: 'list', max: 7},
+      {key: 'marker', label: 'Item marker', type: 'select', options: [{value: 'number', label: 'Numbers'}, {value: 'check', label: 'Check marks'}, {value: 'dot', label: 'Dots'}]},
+    ],
+    defaults: {heading: 'Three things to remember', items: ['Start small', 'Ship often', 'Measure everything'], marker: 'number'},
+    steps: (p) => rowsOf(p).length, stepNames: (p) => rowsOf(p).map((x: any, i) => String(x) || `Item ${i + 1}`),
+  }),
+  tv({
+    id: 'tv-flow', name: 'Flow', icon: 'Workflow', description: 'Boxes joined by arrows (2 to 5 steps); one box per reveal step.',
+    fields: [
+      {key: 'heading', label: 'Heading', type: 'text'},
+      {key: 'items', label: 'Steps', type: 'rows', max: 5, columns: [{key: 'icon', label: 'Icon', type: 'text'}, {key: 'text', label: 'Label', type: 'text'}]},
+    ],
+    defaults: {heading: 'How it works', items: [{icon: 'MessageSquare', text: 'You ask'}, {icon: 'Bot', text: 'Agent plans'}, {icon: 'GitBranch', text: 'Code changes'}]},
+    steps: (p) => rowsOf(p).length, stepNames: (p) => rowsOf(p).map((x: any, i) => x?.text || `Step ${i + 1}`),
+  }),
+  tv({
+    id: 'tv-compare', name: 'Compare', icon: 'Columns2', description: 'Two columns side by side, e.g. before and after.',
+    fields: [
+      {key: 'heading', label: 'Heading', type: 'text'},
+      {key: 'leftTitle', label: 'Left title', type: 'text'},
+      {key: 'leftItems', label: 'Left points', type: 'list', max: 5},
+      {key: 'rightTitle', label: 'Right title', type: 'text'},
+      {key: 'rightItems', label: 'Right points', type: 'list', max: 5},
+    ],
+    defaults: {heading: '', leftTitle: 'Before', leftItems: ['Copy and paste', 'Slow fixes'], rightTitle: 'After', rightItems: ['Agent does it', 'Minutes, not hours']},
+    steps: () => 2, stepNames: () => ['Left column', 'Right column'],
+  }),
+  tv({
+    id: 'tv-stat', name: 'Big number', icon: 'TrendingUp', description: 'One big number that counts up, with a label.',
+    fields: [
+      {key: 'value', label: 'Number', type: 'number'},
+      {key: 'decimals', label: 'Decimals', type: 'number', min: 0, max: 3},
+      {key: 'prefix', label: 'Before the number', type: 'text', help: 'e.g. $'},
+      {key: 'suffix', label: 'After the number', type: 'text', help: 'e.g. % or x'},
+      {key: 'label', label: 'Label', type: 'text'},
+    ],
+    defaults: {value: 10, decimals: 0, prefix: '', suffix: 'x', label: 'faster than before'},
+    steps: () => 1, stepNames: () => ['Label'],
+  }),
+  tv({
+    id: 'tv-quote', name: 'Quote', icon: 'Quote', description: 'A large quote or key sentence, with an optional source.',
+    fields: [{key: 'text', label: 'Quote', type: 'longtext'}, {key: 'author', label: 'Source', type: 'text'}],
+    defaults: {text: 'The best way to learn is to build.', author: ''},
+    steps: (p) => (p.author ? 1 : 0), stepNames: (p) => (p.author ? ['Source'] : []),
+  }),
+  tv({
+    id: 'tv-chips', name: 'Keywords', icon: 'Tags', description: 'Keywords that pop in as pills, one per reveal step.',
+    fields: [{key: 'heading', label: 'Heading', type: 'text'}, {key: 'items', label: 'Keywords', type: 'list', max: 8}],
+    defaults: {heading: 'Tools we will use', items: ['Git', 'MCP', 'Skills', 'Agents']},
+    steps: (p) => rowsOf(p).length, stepNames: (p) => rowsOf(p).map((x: any, i) => String(x) || `Keyword ${i + 1}`),
+  }),
+  tv({
+    id: 'tv-code', name: 'Code', icon: 'Code2', description: 'A code snippet in a window. Highlight lines at the reveal point.',
+    fields: [
+      {key: 'title', label: 'File name', type: 'text'},
+      {key: 'language', label: 'Language', type: 'select', options: [...LANGS, {value: 'bash', label: 'bash'}, {value: 'typescript', label: 'typescript'}]},
+      {key: 'code', label: 'Code', type: 'code'},
+      {key: 'highlight', label: 'Highlight lines', type: 'text', help: 'e.g. 2-3, shown at the reveal point'},
+    ],
+    defaults: {title: 'hello.py', language: 'python', code: 'def greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("world"))', highlight: ''},
+    steps: (p) => (p.highlight ? 1 : 0), stepNames: (p) => (p.highlight ? ['Highlight'] : []),
+  }),
+  tv({
+    id: 'tv-image', name: 'Image', icon: 'Image', description: 'A picture from your library in a card, with a caption.',
+    fields: [{key: 'src', label: 'Image', type: 'image'}, {key: 'caption', label: 'Caption', type: 'text'}],
+    defaults: {src: '', caption: ''},
+    steps: (p) => (p.caption ? 1 : 0), stepNames: (p) => (p.caption ? ['Caption'] : []),
+  }),
+];
+
+TEMPLATES.push(...TALKING_TEMPLATES);
+
+/** Scene types offered for a kind of video. */
+export const templatesFor = (kind: 'animated' | 'talking' | undefined) =>
+  TEMPLATES.filter((t) => !t.hidden && (kind === 'talking' ? t.kind === 'talking' : !t.kind));
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id) ?? TEMPLATES.find((t) => t.id === 'talk')!;
 

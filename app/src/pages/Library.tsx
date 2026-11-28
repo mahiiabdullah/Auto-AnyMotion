@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Music, Pause, Play, Upload} from 'lucide-react';
-import {VOICES} from '../../../src/project/catalog';
+import {LANGUAGES, VOICES} from '../../../src/project/catalog';
+import type {Language} from '../../../src/project/types';
 import {TEMPLATES} from '../../../src/templates/specs';
 import {api, type LibraryFile} from '../api';
 import {toast, useApp} from '../state';
@@ -9,27 +10,40 @@ import {usePreview} from './VoicePicker';
 
 type Tab = 'voices' | 'music' | 'images' | 'templates';
 
-const SAMPLE = 'Hi! Today we will learn how a neural network turns numbers into a decision. It is easier than it sounds.';
+const SAMPLES: Record<Language, string> = {
+  en: 'Hi! Today we will learn how a neural network turns numbers into a decision. It is easier than it sounds.',
+  bn: 'নমস্কার! আজ আমরা শিখব কীভাবে একটি নিউরাল নেটওয়ার্ক সংখ্যা থেকে সিদ্ধান্ত নেয়। শুনতে যতটা কঠিন, আসলে ততটা নয়।',
+  hi: 'नमस्ते! आज हम सीखेंगे कि एक न्यूरल नेटवर्क संख्याओं से फ़ैसला कैसे लेता है। यह जितना मुश्किल लगता है, उतना है नहीं।',
+};
 
 const Voices = () => {
   const {state, play} = usePreview();
   const settings = useApp((s) => s.settings);
   const save = useApp((s) => s.saveSettings);
+  const [lang, setLang] = useState<Language>('en');
+  const mine = VOICES.filter((v) => v.lang === lang);
   return (
     <>
+      <Segmented value={lang} onChange={setLang} options={LANGUAGES.map((l) => ({value: l.id, label: l.id === 'en' ? l.name : `${l.native} · ${l.name}`}))} />
+      {lang !== 'en' ? (
+        <p className="help">{lang === 'bn' ? 'Dhaka speaks Bangladeshi Bengali. ' : ''}Natural voices use Indic Parler-TTS (set it up in Settings › Bengali &amp; Hindi voices; each sample takes several seconds on this PC).
+          {lang === 'hi' ? ' The Kokoro Hindi voices are fast and need no setup.' : ''}</p>
+      ) : null}
       {(['male', 'female'] as const).map((g) => (
         <div key={g}>
           <div className="cat">{g === 'male' ? 'Male voices' : 'Female voices'}</div>
           <div className="lib-grid">
-            {VOICES.filter((v) => v.gender === g).map((v) => {
+            {mine.filter((v) => v.gender === g).map((v) => {
               const isDefault = settings?.defaults.voice === v.id;
               return (
                 <div key={v.id} className="lib-row">
-                  <button className="btn icon" onClick={() => void play(v.id, SAMPLE)} title="Listen">
+                  <button className="btn icon" onClick={() => void play(v.id, SAMPLES[lang])} title="Listen">
                     {state?.voice === v.id ? (state.phase === 'loading' ? <Spinner /> : <Pause size={16} />) : <Play size={16} />}
                   </button>
-                  <div className="grow"><div style={{fontWeight: 700}}>{v.name}</div><div className="help" style={{margin: 0}}>{v.accent} English</div></div>
-                  {isDefault ? <span className="pill good">Default</span> : (
+                  <div className="grow"><div style={{fontWeight: 700}}>{v.name}</div>
+                    <div className="help" style={{margin: 0}}>{lang === 'en' ? `${v.accent} English` : v.engine === 'bangla' ? 'Bangladeshi accent · fast'
+                      : v.engine === 'indic' ? `${v.accent} · natural` : 'Hindi · fast (Kokoro)'}</div></div>
+                  {lang !== 'en' ? null : isDefault ? <span className="pill good">Default</span> : (
                     <button className="btn small ghost" onClick={() => void save({defaults: {voice: v.id}}).then(() => toast(`${v.name} is now the default voice`, 'success'))}>Make default</button>
                   )}
                 </div>

@@ -1,6 +1,8 @@
 # Installed
 node_modules/
 .venv/
+.venv-indic/
+.venv-bangla/
 __pycache__/
 *.pyc
 
@@ -17,6 +19,8 @@ desktop/node-path.txt
 videos/.trash/
 videos/*/.history/
 videos/*/*.old.json
+# Talking-video recordings (large, personal)
+videos/*/media/
 
 # Editors and OS
 .vscode/

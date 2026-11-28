@@ -133,3 +133,88 @@ def scene(pipe, narration, voice, speed, tail, fps, out_path):
         "words": [{"text": w["text"], "start": to_frame(w["start"]), "end": to_frame(w["end"])} for w in words_from(tokens)],
         "mouth": [round(float(v), 2) for v in env],
     }
+
+
+# ---------- other languages: voice each part between markers separately ----------
+
+SENTENCE = re.compile(r"(?<=[.!?।॥])\s+")
+
+
+def split_parts(narration):
+    """[(cue names that fire at this part, text)] split at the markers."""
+    parts, names, last, pipes = [], [], 0, 0
+    for m in CUE.finditer(narration):
+        text = re.sub(r"\s+", " ", narration[last:m.start()]).strip()
+        if text:
+            parts.append((names, text))
+            names = []
+        if m.group(1):
+            names.append(m.group(1))
+        else:
+            pipes += 1
+            names.append(f"c{pipes}")
+        last = m.end()
+    text = re.sub(r"\s+", " ", narration[last:]).strip()
+    if text or names:
+        parts.append((names, text))
+    return parts
+
+
+def trim(audio, sr, pad=0.04):
+    """Remove silence at both ends."""
+    if not len(audio):
+        return audio
+    loud = np.where(np.abs(audio) > 0.02 * (np.max(np.abs(audio)) + 1e-9))[0]
+    if not len(loud):
+        return audio[:0]
+    a = max(0, loud[0] - int(pad * sr))
+    b = min(len(audio), loud[-1] + int(pad * sr))
+    return audio[a:b]
+
+
+def scene_parts(synth_text, sr, narration, tail, fps, out_path):
+    """Like scene(), for engines without word timings: each marker part is voiced on its own,
+    so reveal points land exactly where a part starts. Word times inside a part are spread by length."""
+    chunks, cues, words = [], {}, []
+    t = 0.0
+    for names, text in split_parts(narration):
+        for name in names:
+            cues[name] = t
+        sentences = [s for s in SENTENCE.split(text) if s.strip()]
+        for k, sentence in enumerate(sentences):
+            audio = trim(np.asarray(synth_text(sentence), dtype=np.float32), sr)
+            length = len(audio) / sr
+            tokens = sentence.split()
+            weights = [sum(c.isalnum() for c in w) + 1 for w in tokens]
+            total = float(sum(weights)) or 1.0
+            at = t
+            for w, weight in zip(tokens, weights):
+                span = length * weight / total
+                words.append({"text": w, "start": at, "end": at + span * 0.9})
+                at += span
+            chunks.append(audio)
+            t += length
+            gap = 0.32 if re.search(r"[.!?।॥]$", sentence) or k < len(sentences) - 1 else 0.12
+            chunks.append(np.zeros(int(gap * sr), dtype=np.float32))
+            t += gap
+    speech = np.concatenate(chunks) if chunks else np.zeros(int(0.2 * sr), dtype=np.float32)
+    speech_end = len(speech) / sr
+    frames = max(fps, int(np.ceil((LEAD + speech_end + tail) * fps)))
+    full = np.zeros(int(round(frames / fps * sr)), dtype=np.float32)
+    start = int(LEAD * sr)
+    full[start:start + len(speech)] = speech[: len(full) - start]
+    full = level(full, pyln.Meter(sr))
+    sf.write(out_path, full, sr)
+    step = sr / fps
+    env = np.array([np.sqrt(np.mean(full[int(i * step):int((i + 1) * step)] ** 2) + 1e-12) for i in range(frames)])
+    env = np.clip(env / (np.percentile(env, 95) + 1e-9), 0, 1)
+
+    def to_frame(seconds):
+        return int(round((seconds + LEAD) * fps))
+
+    return {
+        "durationInFrames": frames,
+        "cues": {k: to_frame(v) for k, v in cues.items()},
+        "words": [{"text": w["text"], "start": to_frame(w["start"]), "end": to_frame(w["end"])} for w in words],
+        "mouth": [round(float(v), 2) for v in env],
+    }

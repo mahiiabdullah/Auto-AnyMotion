@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {CircleCheck, CircleAlert, Download, ExternalLink, Eye, EyeOff, RefreshCw, Sparkles} from 'lucide-react';
 import {startJob, toast, useApp, waitForJob} from '../state';
+import {api} from '../api';
 import {Field, Progress, Segmented, Spinner, ThemePicker} from '../ui';
 import {VoicePicker} from './VoicePicker';
 
@@ -10,6 +11,55 @@ const SUGGESTED = [
   {name: 'gemma3:12b', note: '12B, about 8 GB. Strong writer, slower; close other apps first'},
   {name: 'qwen3.5:4b', note: '4B, 3.3 GB. Fastest (under 1 minute) but writes shorter, simpler scripts'},
 ];
+
+/** Bengali and Hindi voices: engine install status and the Hugging Face token for the gated model. */
+const IndicVoices = () => {
+  const {settings, saveSettings} = useApp();
+  const [status, setStatus] = useState<{indicInstalled: boolean; indicModelCached: boolean; hasHfToken: boolean; banglaInstalled: boolean} | null>(null);
+  const [token, setToken] = useState('');
+  const load = () => void api.get<typeof status>('/voice/status').then(setStatus).catch(() => {});
+  useEffect(load, []);
+  if (!settings) return null;
+  const ok = (good: boolean, text: string) => (
+    <div className="row" style={{gap: 8, margin: '4px 0'}}>{good ? <CircleCheck size={16} color="var(--good)" /> : <CircleAlert size={16} color="var(--warn)" />}{text}</div>
+  );
+  return (
+    <div className="section">
+      <h2>Bengali &amp; Hindi voices</h2>
+      <div className="sub">Dhaka: a Bangladeshi Bengali voice (free, Apache 2.0). More Bengali and Hindi voices by AI4Bharat Indic Parler-TTS (free, Apache 2.0). All run on this PC; Kokoro's fast Hindi voices need no setup.</div>
+      <div className="banner" style={{marginBottom: 14, display: 'block'}}>
+        {ok(Boolean(status?.banglaInstalled), status?.banglaInstalled ? 'Bangladeshi Bengali voice (Dhaka) installed: no token needed' : 'Bangladeshi Bengali voice not installed')}
+        {ok(Boolean(status?.indicInstalled), status?.indicInstalled ? 'Indic Parler engine installed' : 'Indic Parler engine not installed')}
+        {ok(Boolean(status?.hasHfToken || status?.indicModelCached), status?.indicModelCached ? 'Voice model downloaded' : status?.hasHfToken ? 'Token saved: the model (3.7 GB) downloads on first use' : 'Hugging Face token needed for the first download')}
+      </div>
+      {!status?.indicInstalled || !status?.banglaInstalled ? (
+        <>
+          <p className="help" style={{marginTop: 0}}><b>Step 1.</b> In PowerShell, in the app folder, run once (large download):</p>
+          <pre className="code-box" style={{userSelect: 'all'}}>powershell -ExecutionPolicy Bypass -File scripts\setup-indic.ps1</pre>
+        </>
+      ) : null}
+      {!status?.indicModelCached ? (
+        <>
+          <p className="help"><b>{status?.indicInstalled ? 'Step 1' : 'Step 2'}.</b> For the Indic Parler voices only: sign in at huggingface.co, open <b>huggingface.co/ai4bharat/indic-parler-tts</b> and accept its terms (free).</p>
+          <p className="help"><b>{status?.indicInstalled ? 'Step 2' : 'Step 3'}.</b> Create a <b>Read</b> token at huggingface.co/settings/tokens and paste it here:</p>
+          <div className="row">
+            <input className="input" type="password" value={token} placeholder={settings.voice.hasHfToken ? `Saved (${settings.voice.hfTokenHint})` : 'hf_…'}
+              onChange={(e) => setToken(e.target.value)} />
+            <button className="btn primary" disabled={!token.trim()} onClick={async () => {
+              await saveSettings({voice: {hfToken: token.trim()}});
+              setToken('');
+              toast('Token saved on this PC', 'success');
+              load();
+            }}>Save</button>
+            {settings.voice.hasHfToken ? <button className="btn ghost" onClick={async () => { await saveSettings({voice: {clearHfToken: true}}); load(); }}>Remove</button> : null}
+          </div>
+          <p className="help">The token is stored only in .studio/settings.json on this PC and is used only to download the model.</p>
+        </>
+      ) : null}
+      <button className="btn small" style={{marginTop: 8}} onClick={load}><RefreshCw size={14} /> Check again</button>
+    </div>
+  );
+};
 
 export const Settings = () => {
   const {settings, ai, saveSettings, loadAi} = useApp();
@@ -122,6 +172,19 @@ export const Settings = () => {
             </>
           )}
         </div>
+      </div>
+
+      <IndicVoices />
+
+      <div className="section">
+        <h2>Speech recognition (talking videos)</h2>
+        <div className="sub">Turns the speaker's words into timed text for captions and graphics. Runs on this PC.</div>
+        <Field label="Speech model" help="Downloads once the first time it is used.">
+          <Segmented value={settings.voice.speechModel} onChange={(v) => void saveSettings({voice: {speechModel: v}})} options={[
+            {value: 'large-v3-turbo', label: 'Accurate (1.6 GB)'}, {value: 'medium', label: 'Balanced (1.5 GB)'}, {value: 'small', label: 'Fast (0.5 GB)'},
+          ]} />
+        </Field>
+        <p className="help">Accurate is best for Bengali and Hindi. A 5-minute video takes roughly 2 to 5 minutes to transcribe with it.</p>
       </div>
 
       <div className="section">

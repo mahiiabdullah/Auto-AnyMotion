@@ -1,15 +1,36 @@
 // Voices, themes and defaults offered in the app.
-import type {Character, Project, ProjectScene, ThemeName} from './types.ts';
+import type {Character, Language, Project, ProjectScene, TalkStyle, ThemeName} from './types.ts';
 import {templateById} from '../templates/specs.ts';
 
-export type Voice = {id: string; name: string; gender: 'male' | 'female'; accent: 'American' | 'British'};
+/**
+ * engine 'kokoro': built in, fast. engine 'indic': AI4Bharat Indic Parler-TTS (Bengali and Hindi).
+ * engine 'bangla': a Bangladeshi Bengali VITS voice. Both extra engines install with scripts/setup-indic.ps1.
+ */
+export type Engine = 'kokoro' | 'indic' | 'bangla';
+export type Voice = {id: string; name: string; gender: 'male' | 'female'; accent: string; lang: Language; engine: Engine};
+
+export const LANGUAGES: {id: Language; name: string; native: string}[] = [
+  {id: 'en', name: 'English', native: 'English'},
+  {id: 'bn', name: 'Bengali', native: 'বাংলা'},
+  {id: 'hi', name: 'Hindi', native: 'हिन्दी'},
+];
+
+export const languageName = (id: Language | undefined) => LANGUAGES.find((l) => l.id === (id ?? 'en'))!.name;
 
 const v = (id: string, gender: Voice['gender']): Voice => ({
   id,
   name: id.slice(3, 4).toUpperCase() + id.slice(4),
   gender,
-  accent: id.startsWith('a') ? 'American' : 'British',
+  accent: id.startsWith('a') ? 'American' : id.startsWith('b') ? 'British' : 'Hindi (fast)',
+  lang: id.startsWith('h') ? 'hi' : 'en',
+  engine: 'kokoro',
 });
+
+const indic = (lang: 'bn' | 'hi', name: string, gender: Voice['gender']): Voice =>
+  ({id: `indic:${lang}:${name}`, name, gender, accent: lang === 'bn' ? 'Bengali (India)' : 'Hindi', lang, engine: 'indic'});
+
+export const engineOf = (id: string): Engine => (id.startsWith('indic:') ? 'indic' : id.startsWith('bd:') ? 'bangla' : 'kokoro');
+export const isIndicVoice = (id: string) => engineOf(id) === 'indic';
 
 export const VOICES: Voice[] = [
   ...['am_michael', 'am_fenrir', 'am_puck', 'am_echo', 'am_eric', 'am_liam', 'am_onyx', 'am_adam'].map((id) => v(id, 'male')),
@@ -17,7 +38,40 @@ export const VOICES: Voice[] = [
   ...['af_heart', 'af_bella', 'af_nicole', 'af_sarah', 'af_nova', 'af_sky', 'af_aoede', 'af_kore', 'af_alloy', 'af_jessica', 'af_river']
     .map((id) => v(id, 'female')),
   ...['bf_emma', 'bf_isabella', 'bf_alice', 'bf_lily'].map((id) => v(id, 'female')),
+  // Bangladeshi Bengali: EMTIAZZ/bangladeshi-bangla-tts-vits (Apache 2.0), trained for Bangladeshi pronunciation.
+  {id: 'bd:bn:Dhaka', name: 'Dhaka', gender: 'female', accent: 'Bangladeshi', lang: 'bn', engine: 'bangla'},
+  // Bengali and Hindi voices recommended on the Indic Parler-TTS model card.
+  indic('bn', 'Arjun', 'male'), indic('bn', 'Tapan', 'male'), indic('bn', 'Arnav', 'male'),
+  indic('bn', 'Aditi', 'female'), indic('bn', 'Rashmi', 'female'), indic('bn', 'Riya', 'female'),
+  indic('hi', 'Rohit', 'male'), indic('hi', 'Aman', 'male'), indic('hi', 'Divya', 'female'), indic('hi', 'Rani', 'female'),
+  // Kokoro's Hindi voices: no extra install, faster, a little less natural.
+  ...['hm_omega', 'hm_psi'].map((id) => v(id, 'male')),
+  ...['hf_alpha', 'hf_beta'].map((id) => v(id, 'female')),
 ];
+
+export const voiceById = (id: string) => VOICES.find((x) => x.id === id);
+
+/** The voice a new video in this language starts with. */
+export const DEFAULT_VOICE: Record<Language, string> = {en: 'am_michael', bn: 'bd:bn:Dhaka', hi: 'indic:hi:Rohit'};
+
+export const voiceLanguage = (id: string): Language => voiceById(id)?.lang ?? 'en';
+
+export const DEFAULT_STYLE: TalkStyle = {
+  look: 'light',
+  accent: '#7C5CFF',
+  background: 'dots',
+  tag: '',
+  logo: null,
+  logoCorner: 'bottom-right',
+  frame: {radius: 28, border: 0, shadow: true},
+  captions: {on: true, style: 'highlight', position: 'bottom', size: 44},
+  transition: 0.6,
+  cutPauses: 0,
+  breathe: true,
+};
+
+export const ACCENT_COLORS = ['#7C5CFF', '#E5484D', '#2B8FE4', '#12A594', '#F5A81C', '#E5466F', '#111827'];
+
 
 export const THEMES: {id: ThemeName; name: string; swatch: string[]}[] = [
   {id: 'midnight', name: 'Midnight', swatch: ['#1B1F4B', '#4CC9F0', '#F72585', '#FFD166']},
@@ -64,6 +118,12 @@ export const upgradeProject = (raw: Partial<Project> & {scenes?: Partial<Project
     ...raw,
     version: 1,
     music: {...base.music, ...(raw.music ?? {})},
+    language: raw.language ?? 'en',
+    kind: raw.kind ?? 'animated',
+    ...(raw.kind === 'talking' ? {
+      style: {...DEFAULT_STYLE, ...(raw.style ?? {}), frame: {...DEFAULT_STYLE.frame, ...(raw.style?.frame ?? {})},
+        captions: {...DEFAULT_STYLE.captions, ...(raw.style?.captions ?? {})}},
+    } : {}),
     scenes: (raw.scenes ?? []).map((s) => ({
       id: s.id ?? newSceneId(),
       template: s.template ?? 'talk',
@@ -75,6 +135,9 @@ export const upgradeProject = (raw: Partial<Project> & {scenes?: Partial<Project
       ...(s.notes ? {notes: s.notes} : {}),
       ...(s.approved ? {approved: true} : {}),
       ...(s.manim ? {manim: s.manim} : {}),
+      ...(s.clip ? {clip: {start: Number(s.clip.start) || 0, end: Number(s.clip.end) || 0}} : {}),
+      ...(s.layout ? {layout: s.layout} : {}),
+      ...(s.camera ? {camera: {zoom: s.camera.zoom ?? 1, x: s.camera.x ?? 0.5, y: s.camera.y ?? 0.4, push: Boolean(s.camera.push)}} : {}),
     })),
   };
 };

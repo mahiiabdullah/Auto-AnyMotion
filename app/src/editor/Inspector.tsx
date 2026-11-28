@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {ArrowDown, ArrowUp, Copy, FolderOpen, History, Mic, MoreHorizontal, Play, RotateCcw, Save, Sparkles, Trash2, Wand2} from 'lucide-react';
-import {newSceneId} from '../../../src/project/catalog';
+import {LANGUAGES, newSceneId} from '../../../src/project/catalog';
 import {countMarkers, formatTime, stepFrames} from '../../../src/project/timing';
 import type {HostMood, HostSide, Project, ProjectScene} from '../../../src/project/types';
 import {normalizeProps, templateById} from '../../../src/templates/specs';
@@ -13,6 +13,7 @@ import {Field, Icon, Menu, Segmented, Spinner, ThemePicker, Toggle, confirmActio
 import {useCtx} from './context';
 import {FieldInput} from './Fields';
 import {TemplatePicker} from './TemplatePicker';
+import {TalkingBeatInspector, TalkingVideoSettings} from './TalkingInspector';
 
 const MOODS: {value: HostMood; label: string}[] = [
   {value: 'auto', label: 'Auto'}, {value: 'idle', label: 'Calm'}, {value: 'happy', label: 'Happy'},
@@ -225,7 +226,7 @@ const SceneInspector = ({slug, scene, index}: {slug: string; scene: ProjectScene
           <input className="input" value={scene.chapter ?? ''} placeholder={index === 0 ? 'Intro' : 'Optional'} onChange={(e) => change((s) => void (s.chapter = e.target.value), `chap-${scene.id}`)} />
         </Field>
       </div>
-      {picking ? <TemplatePicker title="Change the scene type" current={scene.template} onPick={switchTemplate} onClose={() => setPicking(false)} /> : null}
+      {picking ? <TemplatePicker title="Change the scene type" current={scene.template} onPick={switchTemplate} onClose={() => setPicking(false)} kind={project.kind} /> : null}
     </div>
   );
 };
@@ -277,8 +278,12 @@ const VideoSettings = ({slug}: {slug: string}) => {
   }, group);
   return (
     <div className="insp">
+      <Field label="Language" help="Narration language. Pick a matching voice below; AI writes new scenes in this language.">
+        <Segmented value={project.language ?? 'en'} onChange={(v) => set((p) => void (p.language = v))}
+          options={LANGUAGES.map((l) => ({value: l.id, label: l.id === 'en' ? l.name : l.native}))} />
+      </Field>
       <Field label="Narrator voice" help="Changing the voice re-voices every scene.">
-        <VoicePicker value={project.voice} speed={project.speed} onChange={(v) => set((p) => void (p.voice = v))} />
+        <VoicePicker value={project.voice} speed={project.speed} language={project.language ?? 'en'} onChange={(v) => set((p) => void (p.voice = v))} />
       </Field>
       <Field label={`Speaking speed: ${project.speed.toFixed(2)}×`}>
         <input type="range" min={0.7} max={1.3} step={0.05} value={project.speed} onChange={(e) => set((p) => void (p.speed = Number(e.target.value)), 'speed')} />
@@ -324,12 +329,16 @@ export const Inspector = ({slug}: {slug: string}) => {
   return (
     <>
       <div className="panel-head">
-        <Segmented value={tab} onChange={setTab} options={[{value: 'scene', label: 'Scene'}, {value: 'video', label: 'Video settings'}]} />
+        <Segmented value={tab} onChange={setTab} options={[{value: 'scene', label: project.kind === 'talking' ? 'Beat' : 'Scene'}, {value: 'video', label: 'Video settings'}]} />
       </div>
       <div className="scroll">
-        {tab === 'video' ? <VideoSettings slug={slug} />
-          : scene ? <SceneInspector key={scene.id} slug={slug} scene={scene} index={index} />
-          : <div className="empty"><p>Select a scene on the left.</p></div>}
+        {tab === 'video' ? (project.kind === 'talking'
+          ? <TalkingVideoSettings slug={slug} versions={<div className="group"><div className="gh"><History size={15} /> Versions</div><VersionHistory slug={slug} /></div>} />
+          : <VideoSettings slug={slug} />)
+          : scene ? (project.kind === 'talking'
+            ? <TalkingBeatInspector key={scene.id} slug={slug} scene={scene} index={index} />
+            : <SceneInspector key={scene.id} slug={slug} scene={scene} index={index} />)
+          : <div className="empty"><p>Select a {project.kind === 'talking' ? 'beat' : 'scene'} on the left.</p></div>}
       </div>
     </>
   );
