@@ -7,7 +7,7 @@ import {templateById} from '../templates/specs.ts';
  * engine 'bangla': a Bangladeshi Bengali VITS voice. Both extra engines install with scripts/setup-indic.ps1.
  */
 export type Engine = 'kokoro' | 'indic' | 'bangla';
-export type Voice = {id: string; name: string; gender: 'male' | 'female'; accent: string; lang: Language; engine: Engine};
+export type Voice = {id: string; name: string; gender: 'male' | 'female' | 'unknown'; accent: string; lang: Language; engine: Engine};
 
 export const LANGUAGES: {id: Language; name: string; native: string}[] = [
   {id: 'en', name: 'English', native: 'English'},
@@ -29,7 +29,8 @@ const v = (id: string, gender: Voice['gender']): Voice => ({
 const indic = (lang: 'bn' | 'hi', name: string, gender: Voice['gender']): Voice =>
   ({id: `indic:${lang}:${name}`, name, gender, accent: lang === 'bn' ? 'Bengali (India)' : 'Hindi', lang, engine: 'indic'});
 
-export const engineOf = (id: string): Engine => (id.startsWith('indic:') ? 'indic' : id.startsWith('bd:') ? 'bangla' : 'kokoro');
+export const engineOf = (id: string): Engine =>
+  id.startsWith('indic:') ? 'indic' : id.startsWith('bd:') || id.startsWith('piper:') ? 'bangla' : 'kokoro';
 export const isIndicVoice = (id: string) => engineOf(id) === 'indic';
 
 export const VOICES: Voice[] = [
@@ -40,6 +41,11 @@ export const VOICES: Voice[] = [
   ...['bf_emma', 'bf_isabella', 'bf_alice', 'bf_lily'].map((id) => v(id, 'female')),
   // Bangladeshi Bengali: EMTIAZZ/bangladeshi-bangla-tts-vits (Apache 2.0), trained for Bangladeshi pronunciation.
   {id: 'bd:bn:Dhaka', name: 'Dhaka', gender: 'female', accent: 'Bangladeshi', lang: 'bn', engine: 'bangla'},
+  // Piper bn_BD (MIT model, Google's Bangladeshi recordings, OpenSLR 37): the 8 Bangladeshi speakers that pronounced
+  // our test text best (speaker 15 "rm" is CMU's Indian Bengali, so it is left out). Karnaphuli first: the most
+  // natural pitch movement with good pronunciation. Named after rivers; the model does not say who is male or female.
+  ...([[5, 'Karnaphuli'], [10, 'Meghna'], [2, 'Jamuna'], [1, 'Teesta'], [8, 'Surma'], [0, 'Rupsha'], [3, 'Madhumati'], [6, 'Padma']] as const)
+    .map(([n, name]): Voice => ({id: `piper:bn:${n}`, name, gender: 'unknown', accent: 'Bangladeshi', lang: 'bn', engine: 'bangla'})),
   // Bengali and Hindi voices recommended on the Indic Parler-TTS model card.
   indic('bn', 'Arjun', 'male'), indic('bn', 'Tapan', 'male'), indic('bn', 'Arnav', 'male'),
   indic('bn', 'Aditi', 'female'), indic('bn', 'Rashmi', 'female'), indic('bn', 'Riya', 'female'),
@@ -52,7 +58,7 @@ export const VOICES: Voice[] = [
 export const voiceById = (id: string) => VOICES.find((x) => x.id === id);
 
 /** The voice a new video in this language starts with. */
-export const DEFAULT_VOICE: Record<Language, string> = {en: 'am_michael', bn: 'bd:bn:Dhaka', hi: 'indic:hi:Rohit'};
+export const DEFAULT_VOICE: Record<Language, string> = {en: 'am_michael', bn: 'piper:bn:5', hi: 'indic:hi:Rohit'};
 
 export const voiceLanguage = (id: string): Language => voiceById(id)?.lang ?? 'en';
 

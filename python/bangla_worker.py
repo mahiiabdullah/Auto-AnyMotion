@@ -64,7 +64,32 @@ def normalize(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
-def synth(text, speed):
+PIPER = "bn/bn_BD/google/medium/bn_BD-google-medium"
+
+
+def load_piper():
+    """Piper bn_BD (rhasspy/piper-voices, MIT; 16 speakers from Google's Bangladeshi Bengali recordings)."""
+    if "piper" not in state:
+        from huggingface_hub import hf_hub_download
+        from piper import PiperVoice
+        voice_file = hf_hub_download("rhasspy/piper-voices", f"{PIPER}.onnx")
+        state["piper"] = PiperVoice.load(voice_file, config_path=hf_hub_download("rhasspy/piper-voices", f"{PIPER}.onnx.json"))
+    return state["piper"]
+
+
+def synth_piper(text, speaker, speed):
+    from piper import SynthesisConfig
+    voice = load_piper()
+    config = SynthesisConfig(speaker_id=speaker, length_scale=1 / max(0.5, speed))
+    chunks = [np.frombuffer(c.audio_int16_bytes, dtype=np.int16) for c in voice.synthesize(normalize(text), syn_config=config)]
+    wav = np.concatenate(chunks).astype(np.float32) / 32768 if chunks else np.zeros(1000, dtype=np.float32)
+    # Piper speaks at 22,050 Hz like the VITS voice, so both share one sample rate.
+    return wav
+
+
+def synth(text, speed, voice_id="bd:bn:Dhaka"):
+    if voice_id.startswith("piper:"):
+        return synth_piper(text, int(voice_id.split(":")[-1]), speed)
     s = load()
     wav = np.asarray(s["tts"].tts(normalize(text)), dtype=np.float32)
     if abs(speed - 1) > 0.02:
@@ -74,6 +99,10 @@ def synth(text, speed):
     return wav
 
 
+def rate(voice_id):
+    return load_piper().config.sample_rate if voice_id.startswith("piper:") else load()["sr"]
+
+
 def handle(req):
     cmd = req["cmd"]
     if cmd == "ping":
@@ -81,14 +110,15 @@ def handle(req):
     if cmd == "scene":
         os.makedirs(os.path.dirname(req["out"]), exist_ok=True)
         speed = float(req.get("speed", 1))
-        return voice.scene_parts(lambda text: synth(text, speed), load()["sr"], req["narration"],
+        return voice.scene_parts(lambda text: synth(text, speed, req["voice"]), rate(req["voice"]), req["narration"],
                                  float(req.get("tail", 0.5)), int(req.get("fps", 30)), req["out"])
     if cmd == "preview":
         os.makedirs(os.path.dirname(req["out"]), exist_ok=True)
         clean, _ = voice.parse(req["text"])
-        audio = voice.trim(synth(clean or "নমস্কার", float(req.get("speed", 1))), load()["sr"])
-        sf.write(req["out"], audio, load()["sr"])
-        return {"seconds": len(audio) / load()["sr"]}
+        sr = rate(req["voice"])
+        audio = voice.trim(synth(clean or "নমস্কার", float(req.get("speed", 1)), req["voice"]), sr)
+        sf.write(req["out"], audio, sr)
+        return {"seconds": len(audio) / sr}
     raise ValueError(f"unknown command {cmd}")
 
 

@@ -172,17 +172,20 @@ def trim(audio, sr, pad=0.04):
     return audio[a:b]
 
 
-def scene_parts(synth_text, sr, narration, tail, fps, out_path):
+def scene_parts(synth_text, sr, narration, tail, fps, out_path, synth_many=None):
     """Like scene(), for engines without word timings: each marker part is voiced on its own,
-    so reveal points land exactly where a part starts. Word times inside a part are spread by length."""
+    so reveal points land exactly where a part starts. Word times inside a part are spread by length.
+    `synth_many(list of sentences) -> list of audio` lets an engine voice all sentences in batches (much faster)."""
+    parts = [(names, [x for x in SENTENCE.split(text) if x.strip()]) for names, text in split_parts(narration)]
+    every = [sentence for _, sentences in parts for sentence in sentences]
+    voiced = iter(synth_many(every) if synth_many and every else [synth_text(x) for x in every])
     chunks, cues, words = [], {}, []
     t = 0.0
-    for names, text in split_parts(narration):
+    for names, sentences in parts:
         for name in names:
             cues[name] = t
-        sentences = [s for s in SENTENCE.split(text) if s.strip()]
         for k, sentence in enumerate(sentences):
-            audio = trim(np.asarray(synth_text(sentence), dtype=np.float32), sr)
+            audio = trim(np.asarray(next(voiced), dtype=np.float32), sr)
             length = len(audio) / sr
             tokens = sentence.split()
             weights = [sum(c.isalnum() for c in w) + 1 for w in tokens]

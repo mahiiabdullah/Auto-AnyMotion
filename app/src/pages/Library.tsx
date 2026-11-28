@@ -29,9 +29,9 @@ const Voices = () => {
         <p className="help">{lang === 'bn' ? 'Dhaka speaks Bangladeshi Bengali. ' : ''}Natural voices use Indic Parler-TTS (set it up in Settings › Bengali &amp; Hindi voices; each sample takes several seconds on this PC).
           {lang === 'hi' ? ' The Kokoro Hindi voices are fast and need no setup.' : ''}</p>
       ) : null}
-      {(['male', 'female'] as const).map((g) => (
+      {(['male', 'female', 'unknown'] as const).filter((g) => mine.some((v) => v.gender === g)).map((g) => (
         <div key={g}>
-          <div className="cat">{g === 'male' ? 'Male voices' : 'Female voices'}</div>
+          <div className="cat">{g === 'male' ? 'Male voices' : g === 'female' ? 'Female voices' : 'Bangladeshi speakers (Piper): listen to choose'}</div>
           <div className="lib-grid">
             {mine.filter((v) => v.gender === g).map((v) => {
               const isDefault = settings?.defaults.voice === v.id;
@@ -41,7 +41,8 @@ const Voices = () => {
                     {state?.voice === v.id ? (state.phase === 'loading' ? <Spinner /> : <Pause size={16} />) : <Play size={16} />}
                   </button>
                   <div className="grow"><div style={{fontWeight: 700}}>{v.name}</div>
-                    <div className="help" style={{margin: 0}}>{lang === 'en' ? `${v.accent} English` : v.engine === 'bangla' ? 'Bangladeshi accent · fast'
+                    <div className="help" style={{margin: 0}}>{lang === 'en' ? `${v.accent} English` : v.id.startsWith('piper:') ? 'Bangladeshi · very fast'
+                      : v.engine === 'bangla' ? 'Bangladeshi accent · fast'
                       : v.engine === 'indic' ? `${v.accent} · natural` : 'Hindi · fast (Kokoro)'}</div></div>
                   {lang !== 'en' ? null : isDefault ? <span className="pill good">Default</span> : (
                     <button className="btn small ghost" onClick={() => void save({defaults: {voice: v.id}}).then(() => toast(`${v.name} is now the default voice`, 'success'))}>Make default</button>

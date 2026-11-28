@@ -37,9 +37,10 @@ if (-not (Test-Path .venv-bangla)) {
 }
 Write-Host '== Installing the Bangladeshi Bengali voice' -ForegroundColor Cyan
 .\.venv-bangla\Scripts\python -m pip install --upgrade pip
-.\.venv-bangla\Scripts\python -m pip install torch==2.8.0 torchaudio==2.8.0 coqui-tts six soundfile pyloudnorm "bangla>=0.0.2" bnnumerizer bnunicodenormalizer
+.\.venv-bangla\Scripts\python -m pip install torch==2.8.0 torchaudio==2.8.0 coqui-tts six soundfile pyloudnorm "bangla>=0.0.2" bnnumerizer bnunicodenormalizer "piper-tts>=1.5"
 if ($LASTEXITCODE -ne 0) { throw 'Install failed' }
 .\.venv-bangla\Scripts\python -c "from huggingface_hub import hf_hub_download as d; d('EMTIAZZ/bangladeshi-bangla-tts-vits', 'pytorch_model.pth'); d('EMTIAZZ/bangladeshi-bangla-tts-vits', 'config.json'); print('Bangladeshi voice ready')"
+.\.venv-bangla\Scripts\python -c "from huggingface_hub import hf_hub_download as d; p='bn/bn_BD/google/medium/bn_BD-google-medium'; d('rhasspy/piper-voices', p + '.onnx'); d('rhasspy/piper-voices', p + '.onnx.json'); print('Piper Bangladeshi speakers ready')"
 
 Write-Host ''
 Write-Host 'Done. Next: accept the terms at https://huggingface.co/ai4bharat/indic-parler-tts' -ForegroundColor Green

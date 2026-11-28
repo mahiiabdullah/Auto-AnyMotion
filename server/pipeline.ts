@@ -374,7 +374,7 @@ export const checkPronunciation = async (slug: string, ctx: JobContext) => {
     const t = timings[scene.id];
     // English uses the small English model; Bengali and Hindi need a multilingual one.
     const lang = project.language ?? 'en';
-    const {words: heard} = await voice.transcribe(p('public', t.audio!), lang === 'en' ? {} : {model: 'small', language: lang});
+    const {words: heard} = await voice.transcribe(p('public', t.audio!), lang === 'en' ? {} : {model: loadSettings().voice.speechModel, language: lang});
     const expected = t.words.map((w) => ({text: w.text, key: norm(w.text), frame: w.start})).filter((w) => w.key);
     const got = heard.map((w) => norm(w.text)).filter(Boolean);
     const issues: {expected: string; heard: string; frame: number}[] = [];

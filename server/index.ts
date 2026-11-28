@@ -18,7 +18,7 @@ import {
   assertSlug, createProject, duplicateProject, exportsOf, listHistory, listProjects, loadData, loadProject, loadTimings,
   restoreSnapshot, saveProject, snapshot, summary, trashProject, writeRegistry,
 } from './store.ts';
-import {banglaInstalled, indicInstalled, indicModelCached, voice} from './voice.ts';
+import {banglaInstalled, cliLogin, indicInstalled, indicModelCached, voice} from './voice.ts';
 import {beatsFromGroups, ensureSourceLinked, hasOriginal, markReveal, saveSource, simpleBeats, sourceInfo, transcribeSource} from './talking.ts';
 
 const PREFERRED_PORT = Number(process.env.STUDIO_PORT ?? 17470);
@@ -264,7 +264,7 @@ app.post('/projects/:slug/talking/plan', async (c) => {
 
 app.get('/voice/status', (c) => {
   const s = loadSettings();
-  return c.json({indicInstalled: indicInstalled(), indicModelCached: indicModelCached(), hasHfToken: Boolean(s.voice.hfToken), banglaInstalled: banglaInstalled()});
+  return c.json({indicInstalled: indicInstalled(), indicModelCached: indicModelCached(), hasHfToken: Boolean(s.voice.hfToken) || cliLogin(), banglaInstalled: banglaInstalled()});
 });
 
 app.post('/projects/:slug/open', async (c) => {
@@ -282,7 +282,7 @@ app.post('/projects/:slug/open', async (c) => {
 
 app.post('/voice/preview', async (c) => {
   const {voice: id, text, speed} = await c.req.json<{voice: string; text: string; speed?: number}>();
-  if (!/^[a-z]{2}_[a-z]+$/.test(id) && !/^(indic|bd):(bn|hi):[A-Za-z]+$/.test(id)) return c.json({error: 'Unknown voice'}, 400);
+  if (!/^[a-z]{2}_[a-z]+$/.test(id) && !/^(indic|bd):(bn|hi):[A-Za-z]+$/.test(id) && !/^piper:bn:\d{1,2}$/.test(id)) return c.json({error: 'Unknown voice'}, 400);
   const lang = voiceLanguage(id);
   const sample = (text || (lang === 'bn' ? 'নমস্কার! আমি এই ভিডিওর ধারাভাষ্যকার।' : lang === 'hi' ? 'नमस्ते! मैं इस वीडियो का सूत्रधार हूँ।'
     : 'Hi! I will be your narrator for this video.')).slice(0, 400);

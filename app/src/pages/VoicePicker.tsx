@@ -34,10 +34,11 @@ export const VoicePicker = ({value, onChange, speed = 1, language = 'en'}: {
   const {state, play} = usePreview();
   const mine = VOICES.filter((v) => v.lang === language);
   const engine = (e: 'kokoro' | 'indic' | 'bangla') =>
-    language === 'en' ? '' : e === 'bangla' ? ' · Bangladeshi' : e === 'indic' ? ' · natural (Indic Parler)' : ' · fast (Kokoro)';
+    language === 'en' ? '' : e === 'bangla' ? ' · Bangladeshi accent, fast' : e === 'indic' ? ' · natural, expressive (Indic Parler)' : ' · fast (Kokoro)';
   const groups = (['bangla', 'indic', 'kokoro'] as const).flatMap((e) => [
     {label: `Male voices${engine(e)}`, voices: mine.filter((v) => v.gender === 'male' && v.engine === e)},
     {label: `Female voices${engine(e)}`, voices: mine.filter((v) => v.gender === 'female' && v.engine === e)},
+    {label: `Bangladeshi speakers (Piper, very fast)`, voices: mine.filter((v) => v.gender === 'unknown' && v.engine === e)},
   ]).filter((g) => g.voices.length);
   const known = mine.some((v) => v.id === value);
   return (

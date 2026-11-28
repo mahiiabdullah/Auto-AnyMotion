@@ -20,6 +20,8 @@ const modelsCached = () =>
 export const indicInstalled = () => existsSync(INDIC_PYTHON);
 export const indicModelCached = () => existsSync(path.join(hubDir(), 'models--ai4bharat--indic-parler-tts'));
 export const banglaInstalled = () => existsSync(BANGLA_PYTHON);
+/** A login made with `hf auth login` (the libraries use it automatically when no token is set in Settings). */
+export const cliLogin = () => existsSync(path.join(process.env.HF_HOME ?? path.join(os.homedir(), '.cache', 'huggingface'), 'token'));
 const banglaModelCached = () => existsSync(path.join(hubDir(), 'models--EMTIAZZ--bangladeshi-bangla-tts-vits'));
 
 class Worker {
@@ -147,7 +149,7 @@ const engineFor = (voiceId: string) => {
   if (!indicInstalled()) {
     throw new Error('Bengali/Hindi voices are not installed yet. Run scripts\\setup-indic.ps1 once (see Settings), or pick a Kokoro Hindi voice.');
   }
-  if (!loadSettings().voice.hfToken && !indicModelCached()) {
+  if (!loadSettings().voice.hfToken && !indicModelCached() && !cliLogin()) {
     throw new Error('Add your Hugging Face token in Settings to download the Bengali/Hindi voice model.');
   }
   return indic;
