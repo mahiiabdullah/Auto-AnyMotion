@@ -4,7 +4,7 @@ import {DEFAULT_SETTINGS} from '../src/project/catalog.ts';
 import type {Character, ThemeName} from '../src/project/types.ts';
 import {STATE_DIR, ensureDir} from './paths.ts';
 
-export type AiProvider = 'auto' | 'gemini' | 'local' | 'off';
+export type AiProvider = 'auto' | 'puku' | 'gemini' | 'local' | 'off';
 
 export type Settings = {
   ai: {
@@ -13,6 +13,9 @@ export type Settings = {
     geminiModel: string;
     ollamaUrl: string;
     ollamaModel: string;
+    /** Puku AI (puku.sh): Anthropic-compatible API, key sent as x-api-key. Never sent to the window. */
+    pukuKey: string;
+    pukuModel: string;
   };
   defaults: {voice: string; character: Character; theme: ThemeName};
   render: {concurrency: number; crf: number};
@@ -27,7 +30,7 @@ export type Settings = {
 const FILE = path.join(STATE_DIR, 'settings.json');
 
 const DEFAULTS: Settings = {
-  ai: {provider: 'auto', geminiKey: '', geminiModel: '', ollamaUrl: 'http://127.0.0.1:11434', ollamaModel: ''},
+  ai: {provider: 'auto', geminiKey: '', geminiModel: '', ollamaUrl: 'http://127.0.0.1:11434', ollamaModel: '', pukuKey: '', pukuModel: 'puku-ai-2.8'},
   defaults: {...DEFAULT_SETTINGS},
   render: {concurrency: 4, crf: 18},
   voice: {hfToken: '', speechModel: 'large-v3-turbo'},
@@ -58,7 +61,8 @@ export const saveSettings = (next: Settings) => {
 /** Settings safe to send to the window: the API key is never sent back. */
 export const publicSettings = (s: Settings) => ({
   ...s,
-  ai: {...s.ai, geminiKey: '', hasGeminiKey: Boolean(s.ai.geminiKey), geminiKeyHint: s.ai.geminiKey ? `…${s.ai.geminiKey.slice(-4)}` : ''},
+  ai: {...s.ai, geminiKey: '', hasGeminiKey: Boolean(s.ai.geminiKey), geminiKeyHint: s.ai.geminiKey ? `…${s.ai.geminiKey.slice(-4)}` : '',
+    pukuKey: '', hasPukuKey: Boolean(s.ai.pukuKey), pukuKeyHint: s.ai.pukuKey ? `…${s.ai.pukuKey.slice(-4)}` : ''},
   voice: {...s.voice, hfToken: '', hasHfToken: Boolean(s.voice.hfToken), hfTokenHint: s.voice.hfToken ? `…${s.voice.hfToken.slice(-4)}` : ''},
 });
 
@@ -78,6 +82,12 @@ export const updateSettings = (patch: any) => {
   next.voice = {hfToken: next.voice.hfToken, speechModel: next.voice.speechModel};
   if (patch.ai && (patch.ai.geminiKey === '' || patch.ai.geminiKey === undefined)) next.ai.geminiKey = current.ai.geminiKey;
   if (patch.ai?.clearGeminiKey) next.ai.geminiKey = '';
+  if (patch.ai && !patch.ai.pukuKey) next.ai.pukuKey = current.ai.pukuKey;
+  if (patch.ai?.clearPukuKey) next.ai.pukuKey = '';
+  next.ai.pukuKey = String(next.ai.pukuKey ?? '').trim();
+  delete (next.ai as any).clearPukuKey;
+  delete (next.ai as any).hasPukuKey;
+  delete (next.ai as any).pukuKeyHint;
   delete (next.ai as any).clearGeminiKey;
   delete (next.ai as any).hasGeminiKey;
   delete (next.ai as any).geminiKeyHint;

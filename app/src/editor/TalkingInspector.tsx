@@ -4,7 +4,7 @@ import {Combine, MoreHorizontal, Play, RefreshCw, Scissors, Sparkles, Trash2, Wa
 import {ACCENT_COLORS, DEFAULT_STYLE, languageName, newSceneId} from '../../../src/project/catalog';
 import {countMarkers, formatTime, stepFrames, wordsInClip} from '../../../src/project/timing';
 import type {Layout, Project, ProjectScene, TalkStyle} from '../../../src/project/types';
-import {FITS_FULL, LAYOUTS} from '../../../src/talking/look';
+import {FITS_FULL, LAYOUTS, PRESETS} from '../../../src/talking/look';
 import {normalizeProps, templateById} from '../../../src/templates/specs';
 import {api, formatSeconds, type LibraryFile} from '../api';
 import {navigate} from '../App';
@@ -94,7 +94,10 @@ export const TalkingBeatInspector = ({slug, scene, index}: {slug: string; scene:
   const words = wordsOf(scene.narration);
   const marked = markedWords(scene.narration);
   const layout: Layout = scene.layout ?? 'right';
-  const cam = scene.camera ?? {zoom: 1, x: 0.5, y: 0.4, push: false};
+  const cam = scene.camera ?? {zoom: 1, x: 0.5, y: 0.4, push: false, auto: true};
+  const autoFrame = !scene.camera || Boolean(scene.camera.auto);
+  // Moving a framing slider switches this beat to manual framing.
+  const setCam = (patch: Partial<typeof cam>) => change((s) => void (s.camera = {...cam, auto: false, ...patch}), `cam-${scene.id}`);
   const clip = scene.clip ?? {start: 0, end: 0};
   const duration = project.source?.duration ?? 0;
   const next = project.scenes[index + 1];
@@ -248,14 +251,16 @@ export const TalkingBeatInspector = ({slug, scene, index}: {slug: string; scene:
 
       <div className="group">
         <div className="gh"><Icon name="Camera" size={15} /> Speaker framing</div>
-        <Field label={`Zoom: ${cam.zoom.toFixed(2)}×`} help="Punch in on the speaker's face.">
-          <input type="range" min={1} max={2.2} step={0.05} value={cam.zoom} onChange={(e) => change((s) => void (s.camera = {...cam, zoom: Number(e.target.value)}), `cam-${scene.id}`)} />
+        <Toggle on={autoFrame} onChange={(v) => change((s) => void (s.camera = {...cam, auto: v}))}
+          label={project.source?.faces?.length ? 'Auto-frame the face (centred and sized for this layout)' : 'Auto-frame the face (rebuild the video to find faces)'} />
+        <Field label={`Zoom: ${autoFrame ? 'auto' : `${cam.zoom.toFixed(2)}×`}`} help="Punch in on the speaker's face.">
+          <input type="range" min={1} max={2.2} step={0.05} value={cam.zoom} onChange={(e) => setCam({zoom: Number(e.target.value)})} />
         </Field>
         <Field label="Keep in view (left ↔ right)">
-          <input type="range" min={0} max={1} step={0.01} value={cam.x} onChange={(e) => change((s) => void (s.camera = {...cam, x: Number(e.target.value)}), `cam-${scene.id}`)} />
+          <input type="range" min={0} max={1} step={0.01} value={cam.x} onChange={(e) => setCam({x: Number(e.target.value)})} />
         </Field>
         <Field label="Keep in view (top ↔ bottom)">
-          <input type="range" min={0} max={1} step={0.01} value={cam.y} onChange={(e) => change((s) => void (s.camera = {...cam, y: Number(e.target.value)}), `cam-${scene.id}`)} />
+          <input type="range" min={0} max={1} step={0.01} value={cam.y} onChange={(e) => setCam({y: Number(e.target.value)})} />
         </Field>
         <Toggle on={cam.push} onChange={(v) => change((s) => void (s.camera = {...cam, push: v}))} label="Slow push-in during this beat" />
       </div>
@@ -291,8 +296,12 @@ export const TalkingVideoSettings = ({slug, versions}: {slug: string; versions: 
   const update = useEditor((s) => s.update);
   const ai = useApp((s) => s.ai);
   const [images, setImages] = useState<LibraryFile[]>([]);
+  const [music, setMusic] = useState<LibraryFile[]>([]);
   const [planning, setPlanning] = useState(false);
-  useEffect(() => void api.get<{images: LibraryFile[]}>('/library').then((l) => setImages(l.images)), []);
+  useEffect(() => void api.get<{images: LibraryFile[]; music: LibraryFile[]}>('/library').then((l) => {
+    setImages(l.images);
+    setMusic(l.music);
+  }), []);
   const style: TalkStyle = {...DEFAULT_STYLE, ...project.style};
   const set = (fn: (st: TalkStyle, p: Project) => void, group?: string) => update((p) => {
     p.style = {...DEFAULT_STYLE, ...p.style};
@@ -323,9 +332,22 @@ export const TalkingVideoSettings = ({slug, versions}: {slug: string; versions: 
     <div className="insp">
       <div className="group">
         <div className="gh"><Icon name="Palette" size={15} /> Look</div>
-        <Field label="Theme">
-          <Segmented value={style.look} onChange={(v) => set((st) => void (st.look = v))} options={[{value: 'light', label: 'Light'}, {value: 'dark', label: 'Dark'}]} />
+        <Field label="Design style" help="Colors, card style and a slowly moving background.">
+          <div className="preset-grid">
+            {PRESETS.map((d) => (
+              <button key={d.id} type="button" className={`preset-btn${(style.preset ?? 'clean') === d.id ? ' on' : ''}`} title={d.help}
+                onClick={() => set((st) => {
+                  st.preset = d.id;
+                  st.look = ['midnight', 'neon', 'blueprint'].includes(d.id) ? 'dark' : 'light';
+                  st.accent = d.accent;
+                })}>
+                <span className="sw">{d.swatch.map((c) => <i key={c} style={{background: c}} />)}</span>
+                <span>{d.name}</span>
+              </button>
+            ))}
+          </div>
         </Field>
+        <Toggle on={style.varyBackground !== false} onChange={(v) => set((st) => void (st.varyBackground = v))} label="Change background colors from beat to beat" />
         <Field label="Brand color">
           <div className="row" style={{gap: 6, flexWrap: 'wrap'}}>
             {ACCENT_COLORS.map((c) => (
@@ -335,10 +357,6 @@ export const TalkingVideoSettings = ({slug, versions}: {slug: string; versions: 
             <input type="color" value={style.accent} title="Any color" onChange={(e) => set((st) => void (st.accent = e.target.value), 'accent')}
               style={{width: 34, height: 28, border: 'none', background: 'none', cursor: 'pointer'}} />
           </div>
-        </Field>
-        <Field label="Background">
-          <Segmented value={style.background} onChange={(v) => set((st) => void (st.background = v))}
-            options={[{value: 'dots', label: 'Dots'}, {value: 'grid', label: 'Grid'}, {value: 'glow', label: 'Glow'}, {value: 'plain', label: 'Plain'}]} />
         </Field>
         <Field label="Top label" help="Use “/” to color the second part, e.g. AGENTIC CODING / INTRO. Empty hides it.">
           <input className="input" value={style.tag} onChange={(e) => set((st) => void (st.tag = e.target.value), 'tag')} placeholder="Series / Episode" />
@@ -389,6 +407,28 @@ export const TalkingVideoSettings = ({slug, versions}: {slug: string; versions: 
           <input type="range" min={0} max={1.5} step={0.1} value={style.transition} onChange={(e) => set((st) => void (st.transition = Number(e.target.value)), 'transition')} />
         </Field>
         <Toggle on={style.breathe} onChange={(v) => set((st) => void (st.breathe = v))} label="Slow zoom on full-screen beats" />
+      </div>
+
+      <div className="group">
+        <div className="gh"><Icon name="Clapperboard" size={15} /> Editing</div>
+        <div className="field col">
+          <Toggle on={style.cleanVoice} onChange={(v) => set((st) => void (st.cleanVoice = v))} label="Clean up the voice (less noise, even volume, YouTube loudness)" />
+          <Toggle on={style.jumpZooms} onChange={(v) => set((st) => void (st.jumpZooms = v))} label="Jump-zoom cuts between sentences (full-screen beats)" />
+          <Toggle on={style.keywordPops} onChange={(v) => set((st) => void (st.keywordPops = v))} label="Pop up key terms as they are said (beats without a graphic)" />
+          <Toggle on={project.sfx} onChange={(v) => set((_st, p) => void (p.sfx = v))} label="Sound effects on graphics and layout changes" />
+          <Toggle on={style.progressBar} onChange={(v) => set((st) => void (st.progressBar = v))} label="Progress bar along the top" />
+        </div>
+        <Field label="Background music" help="Dips automatically while the speaker talks. Add your own tracks in the Library.">
+          <select className="select" value={project.music.track ?? ''} onChange={(e) => set((_st, p) => void (p.music.track = e.target.value || null))}>
+            <option value="">No music</option>
+            {music.map((m) => <option key={m.path} value={m.path}>{m.name}{m.builtin ? ' (built-in)' : ''}</option>)}
+          </select>
+        </Field>
+        {project.music.track ? (
+          <Field label={`Music volume: ${Math.round(project.music.volume * 100)}%`}>
+            <input type="range" min={0.02} max={0.3} step={0.01} value={project.music.volume} onChange={(e) => set((_st, p) => void (p.music.volume = Number(e.target.value)), 'music-vol')} />
+          </Field>
+        ) : null}
       </div>
 
       <div className="group">

@@ -94,8 +94,10 @@ export const clipPieces = (scene: ProjectScene, source: Source | undefined, cutP
   const words = wordsInClip(source, clip);
   if (!words.length) return [{from: clip.start, to: Math.min(clip.end, clip.start + cutPauses)}];
   const pad = 0.12;
+  // Keep a little more room before a beat's first word: layout changes happen there, before the voice starts.
+  const lead = 0.4;
   const pieces: Piece[] = [];
-  let from = words[0].start - clip.start > cutPauses ? Math.max(clip.start, words[0].start - pad) : clip.start;
+  let from = words[0].start - clip.start > cutPauses ? Math.max(clip.start, words[0].start - lead) : clip.start;
   for (let i = 0; i < words.length - 1; i++) {
     if (words[i + 1].start - words[i].end > cutPauses) {
       pieces.push({from, to: words[i].end + pad});
@@ -109,20 +111,22 @@ export const clipPieces = (scene: ProjectScene, source: Source | undefined, cutP
 
 export const pieceFrames = (piece: Piece, fps = FPS) => Math.max(1, Math.round((piece.to - piece.from) * fps));
 
+/** Source time (seconds) -> frame inside a beat; times inside a cut land on the cut. */
+export const beatFrameOf = (pieces: Piece[], fps = FPS) => (t: number) => {
+  let at = 0;
+  for (const x of pieces) {
+    if (t < x.from) return at;
+    if (t <= x.to) return at + Math.round((t - x.from) * fps);
+    at += pieceFrames(x, fps);
+  }
+  return at;
+};
+
 /** Timing of a talking-video beat, from the speaker's real word times. */
 export const talkingTiming = (scene: ProjectScene, project: Project, fps = FPS): SceneTiming => {
   const pieces = clipPieces(scene, project.source, project.style?.cutPauses ?? 0);
   const durationInFrames = Math.max(1, pieces.reduce((n, x) => n + pieceFrames(x, fps), 0));
-  // Source time -> frame inside the beat (times inside a cut land on the cut).
-  const toFrame = (t: number) => {
-    let at = 0;
-    for (const x of pieces) {
-      if (t < x.from) return at;
-      if (t <= x.to) return at + Math.round((t - x.from) * fps);
-      at += pieceFrames(x, fps);
-    }
-    return at;
-  };
+  const toFrame = beatFrameOf(pieces, fps);
   const spoken = wordsInClip(project.source, scene.clip).map((w) => ({start: toFrame(w.start), end: toFrame(w.end)}));
   const {clean, cues} = parseNarration(scene.narration);
   const tokens = clean ? clean.split(' ') : [];

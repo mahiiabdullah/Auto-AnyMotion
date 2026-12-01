@@ -29,3 +29,6 @@ videos/*/media/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# Converted speech models (made on first use)
+models/

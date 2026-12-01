@@ -170,6 +170,12 @@ export const voice = {
       const m = /^progress ([\d.]+) ([\d.]+)/.exec(line);
       if (m && onProgress) onProgress(Number(m[1]), Number(m[2]));
     }),
+  /** Where the speaker's face is, about once a second. */
+  faces: (file: string) => kokoro.call<{faces: {t: number; x: number; y: number; h: number}[]}>({cmd: 'faces', path: file, step: 1}),
+  /** Silences in the voice, [start, end] in seconds. */
+  pauses: (file: string) => kokoro.call<{pauses: [number, number][]}>({cmd: 'pauses', path: file}),
+  /** Noise removed, even volume, -16 LUFS, written as a WAV. */
+  enhance: (file: string, out: string) => kokoro.call<{seconds: number}>({cmd: 'enhance', path: file, out}),
   probe: (file: string) => kokoro.call<{duration: number; width: number; height: number; codec: string; audio: boolean}>({cmd: 'probe', path: file}),
   stop: () => {
     kokoro.stop();

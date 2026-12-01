@@ -423,6 +423,98 @@ export const TALKING_TEMPLATES: TemplateSpec[] = [
   }),
 ];
 
+// More talking-video graphics.
+TALKING_TEMPLATES.push(
+  tv({
+    id: 'tv-terminal', name: 'Terminal', icon: 'SquareTerminal',
+    description: 'A terminal window. Lines starting with "$ " are typed out as commands, one per reveal step; other lines are output.',
+    fields: [
+      {key: 'title', label: 'Window title', type: 'text'},
+      {key: 'lines', label: 'Lines', type: 'list', max: 12, help: 'Start a line with "$ " to type it as a command'},
+    ],
+    defaults: {title: 'bash', lines: ['$ git init', 'Initialized empty Git repository', '$ git add .', '$ git commit -m "first commit"', '[main 1a2b3c] first commit']},
+    steps: (p) => rowsOf({items: p.lines}).filter((l: any) => String(l).startsWith('$ ')).length,
+    stepNames: (p) => rowsOf({items: p.lines}).filter((l: any) => String(l).startsWith('$ ')).map((l: any) => String(l).slice(2)),
+  }),
+  tv({
+    id: 'tv-checklist', name: 'Checklist', icon: 'ListTodo',
+    description: 'A to-do list whose items get ticked one by one, at each reveal step.',
+    fields: [{key: 'heading', label: 'Heading', type: 'text'}, {key: 'items', label: 'Items', type: 'list', max: 7}],
+    defaults: {heading: 'Before you start', items: ['Install Python', 'Set up VS Code', 'Create a GitHub account']},
+    steps: (p) => rowsOf(p).length, stepNames: (p) => rowsOf(p).map((x: any, i) => `Tick: ${String(x) || i + 1}`),
+  }),
+  tv({
+    id: 'tv-timeline', name: 'Timeline', icon: 'GitCommitHorizontal',
+    description: 'Points on a line (dates, versions or stages), one per reveal step.',
+    fields: [
+      {key: 'heading', label: 'Heading', type: 'text'},
+      {key: 'items', label: 'Points', type: 'rows', max: 6, columns: [{key: 'label', label: 'Date or stage', type: 'text'}, {key: 'text', label: 'What happened', type: 'text'}]},
+    ],
+    defaults: {heading: 'How AI coding grew', items: [{label: '2021', text: 'Autocomplete'}, {label: '2023', text: 'Chat assistants'}, {label: '2025', text: 'Coding agents'}]},
+    steps: (p) => rowsOf(p).length, stepNames: (p) => rowsOf(p).map((x: any, i) => x?.label || `Point ${i + 1}`),
+  }),
+  tv({
+    id: 'tv-bars', name: 'Bar chart', icon: 'ChartBar',
+    description: 'Horizontal bars that grow and count up, one per reveal step. Give real numbers only.',
+    fields: [
+      {key: 'heading', label: 'Heading', type: 'text'},
+      {key: 'items', label: 'Bars', type: 'rows', max: 6, columns: [{key: 'label', label: 'Label', type: 'text'}, {key: 'value', label: 'Value', type: 'number'}]},
+      {key: 'suffix', label: 'After each number', type: 'text', help: 'e.g. % or ms'},
+    ],
+    defaults: {heading: 'Time to fix a bug', items: [{label: 'By hand', value: 45}, {label: 'With search', value: 20}, {label: 'With an agent', value: 5}], suffix: ' min'},
+    steps: (p) => rowsOf(p).length, stepNames: (p) => rowsOf(p).map((x: any, i) => x?.label || `Bar ${i + 1}`),
+  }),
+  tv({
+    id: 'tv-browser', name: 'Browser', icon: 'AppWindow',
+    description: 'A browser window with an address, a page title and points that appear one per reveal step.',
+    fields: [
+      {key: 'url', label: 'Address', type: 'text'},
+      {key: 'title', label: 'Page title', type: 'text'},
+      {key: 'items', label: 'Page points', type: 'list', max: 5},
+    ],
+    defaults: {url: 'codeforces.com', title: 'Problemset', items: ['Thousands of problems', 'Weekly contests', 'Ratings to track progress']},
+    steps: (p) => rowsOf(p).length, stepNames: (p) => rowsOf(p).map((x: any, i) => String(x) || `Point ${i + 1}`),
+  }),
+  tv({
+    id: 'tv-steps', name: 'Step tracker', icon: 'ListOrdered',
+    description: 'Numbered steps on a progress line; each reveal step fills the line to the next one.',
+    fields: [{key: 'heading', label: 'Heading', type: 'text'}, {key: 'items', label: 'Steps', type: 'list', max: 6}],
+    defaults: {heading: 'Your roadmap', items: ['Learn C++', 'Solve 100 problems', 'Join contests', 'Interview ready']},
+    steps: (p) => rowsOf(p).length, stepNames: (p) => rowsOf(p).map((x: any, i) => String(x) || `Step ${i + 1}`),
+  }),
+  tv({
+    id: 'tv-emoji', name: 'Big reaction', icon: 'Smile',
+    description: 'A big bouncing icon with a short label, for emphasis (e.g. Rocket "Super fast!").',
+    fields: [{key: 'icon', label: 'Icon', type: 'text', help: 'Icon name from lucide.dev, e.g. Rocket, PartyPopper, Lightbulb, Heart, Flame'}, {key: 'label', label: 'Label', type: 'text'}],
+    defaults: {icon: 'Lightbulb', label: 'Here is the trick!'},
+    steps: () => 0, stepNames: () => [],
+  }),
+  tv({
+    id: 'tv-name', name: 'Name tag', icon: 'IdCard',
+    description: 'A lower-third name tag: who is speaking and their role. Best on a full-screen beat at the start.',
+    fields: [{key: 'name', label: 'Name', type: 'text'}, {key: 'role', label: 'Role', type: 'text'}],
+    defaults: {name: 'Your Name', role: 'Software Engineer'},
+    steps: () => 0, stepNames: () => [],
+  }),
+  tv({
+    id: 'tv-versus', name: 'Versus', icon: 'Swords',
+    description: 'Two things face to face with a VS badge; left at the first reveal step, right at the second.',
+    fields: [
+      {key: 'leftIcon', label: 'Left icon', type: 'text'}, {key: 'leftTitle', label: 'Left', type: 'text'}, {key: 'leftNote', label: 'Left note', type: 'text'},
+      {key: 'rightIcon', label: 'Right icon', type: 'text'}, {key: 'rightTitle', label: 'Right', type: 'text'}, {key: 'rightNote', label: 'Right note', type: 'text'},
+    ],
+    defaults: {leftIcon: 'Keyboard', leftTitle: 'Coding by hand', leftNote: 'Slow but you learn', rightIcon: 'Bot', rightTitle: 'AI agent', rightNote: 'Fast but check it'},
+    steps: () => 2, stepNames: () => ['Left side', 'Right side'],
+  }),
+  tv({
+    id: 'tv-endcard', name: 'End screen', icon: 'BellRing',
+    description: 'Closing card with a subscribe button that gets pressed, and a bell. Use "Graphic only" or "Corner circle" layout.',
+    fields: [{key: 'title', label: 'Title', type: 'text'}, {key: 'subtitle', label: 'Subtitle', type: 'text'}, {key: 'button', label: 'Button', type: 'text'}],
+    defaults: {title: 'Thanks for watching!', subtitle: 'New videos every week', button: 'Subscribe'},
+    steps: () => 1, stepNames: () => ['Press the button'],
+  }),
+);
+
 TEMPLATES.push(...TALKING_TEMPLATES);
 
 /** Scene types offered for a kind of video. */

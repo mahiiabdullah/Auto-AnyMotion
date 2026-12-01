@@ -63,7 +63,7 @@ const Heading = ({text, size = 54}: {text: string; size?: number}) => {
 const Card = ({children, style}: {children: ReactNode; style?: React.CSSProperties}) => {
   const {look} = useLook();
   return (
-    <div style={{background: look.panel, border: `2px solid ${look.line}`, borderRadius: 26, boxShadow: look.shadow, ...style}}>
+    <div style={{background: look.panel, border: `${look.border}px solid ${look.line}`, borderRadius: 26, boxShadow: look.shadow, ...style}}>
       {children}
     </div>
   );

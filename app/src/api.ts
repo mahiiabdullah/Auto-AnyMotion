@@ -22,15 +22,16 @@ export type ProjectPayload = {
 };
 
 export type Settings = {
-  ai: {provider: 'auto' | 'gemini' | 'local' | 'off'; geminiKey: string; geminiModel: string; ollamaUrl: string; ollamaModel: string;
-    hasGeminiKey: boolean; geminiKeyHint: string};
+  ai: {provider: 'auto' | 'puku' | 'gemini' | 'local' | 'off'; geminiKey: string; geminiModel: string; ollamaUrl: string; ollamaModel: string;
+    hasGeminiKey: boolean; geminiKeyHint: string; pukuKey: string; pukuModel: string; hasPukuKey: boolean; pukuKeyHint: string};
   defaults: {voice: string; character: 'human' | 'robot'; theme: Project['theme']};
   render: {concurrency: number; crf: number};
   voice: {hfToken: string; speechModel: string; hasHfToken: boolean; hfTokenHint: string};
 };
 
 export type AiStatus = {
-  provider: string; active: 'gemini' | 'local' | null;
+  provider: string; active: 'puku' | 'gemini' | 'local' | null;
+  puku: {configured: boolean; model: string; models: string[]};
   gemini: {configured: boolean; model: string};
   local: {running: boolean; models: {name: string; gb: number}[]; model: string | null};
 };

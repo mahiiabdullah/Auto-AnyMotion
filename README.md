@@ -33,11 +33,16 @@ In English, Bengali (বাংলা) and Hindi (हिन्दी).
 | --- | --- |
 | 🖥️ **One desktop app** | Script, edit, review and export without leaving the window. No accounts, no cloud, no watermark. |
 | 🗣️ **Natural voices** | 27 English voices (Kokoro), 9 Bangladeshi Bengali voices (Piper bn_BD and a VITS voice), 10 expressive Bengali and Hindi voices (Indic Parler-TTS) and 4 fast Hindi voices, all made on your PC. |
-| 🎥 **Talking videos** | Upload a recording of someone talking. The app transcribes it (Whisper), the AI plans beats, and the speaker moves between full screen, side card, split and corner circle while icon cards, lists, flows, keywords, big numbers and code appear on their words. |
+| 🎥 **Talking videos** | Upload a recording of yourself talking. The app transcribes it, the AI plans beats, and you move between full screen, side card, split and corner circle while 21 kinds of motion graphics appear on your words. |
+| 🎯 **Edits on your voice** | Word times are snapped to the real pauses in your audio; beats change inside your pauses and each graphic item appears on the word where you say it. |
+| 🙂 **Face-aware framing** | Your face is found in every shot and kept centred in cards and circles; on full-screen beats the card goes beside your face, never over it. |
+| 🎙️ **Studio voice clean-up** | Noise and hum removed, volume evened out, YouTube loudness (−16 LUFS), plus jump-zoom cuts, pause cutting, keyword pops, sound effects and music that dips under speech. |
+| 🎨 **6 design styles** | Clean, Midnight, Neon, Paper, Gradient and Blueprint, each with its own moving background that can shift color from beat to beat. |
+| 🇧🇩 **Bangla + English** | Bangladeshi Bengali speech recognition (Bengali.AI's Whisper); English terms mixed into Bengali or Hindi are written in English letters. |
 | 🎬 **14 animated scene types** | Title, bullets, code walkthrough, equations, charts, bits, matrices, neural networks, attention and more. Fill in a form; the animation is done for you. |
 | 🧑 **Cartoon host** | A 3D person (or robot) who stands beside the content, points and reacts. |
 | 🎯 **Word-level timing** | Click a word in the narration and the next item appears exactly when it is spoken. |
-| 🤖 **AI helper, optional** | Write a whole video from a topic, or split your script into scenes. Local (Ollama, private) or Google Gemini (free key). |
+| 🤖 **AI helper, optional** | Write a whole video from a topic, split your script into scenes, or plan a talking-video edit. Puku AI, Google Gemini (free key) or a local model (Ollama, private). |
 | 🔍 **Built-in review** | Layout scan, pronunciation check with speech recognition, still frames, notes and per-scene approval. |
 | 📦 **Ready to upload** | 1080p 30 fps MP4, captions (`.srt`), YouTube chapters and a thumbnail. |
 | ↩️ **Safe editing** | Autosave, undo/redo, named versions and a trash folder. |
@@ -57,6 +62,12 @@ In English, Bengali (বাংলা) and Hindi (हिन्दी).
 <td width="50%"><img src="docs/images/bengali.jpg" alt="A Bengali video frame: 3D bits for the number 5 with Bengali captions"><br><sub><b>বাংলা · हिन्दी</b>: Bengali and Hindi videos with Bangladeshi and Indian voices</sub></td>
 </tr>
 </table>
+
+### 🎨 Design styles for talking videos
+
+<img src="docs/images/design-styles.jpg" width="900" alt="The same icon-card graphic in six design styles: Clean, Midnight, Neon, Paper, Gradient and Blueprint">
+
+<sub>The same graphic in all six styles. Each background moves slowly, and can change color at every beat.</sub>
 
 ## 🚀 Quick start
 
@@ -144,11 +155,14 @@ Finished files are in `out/<video-name>/`: the MP4, `.srt` captions, `chapters.t
 
 ### Make a talking video
 
-1. **New video › From a talking video.** Drop in your recording (MP4, MOV, WEBM or MKV, up to 15 minutes) and pick its language.
+1. **New video › From a talking video.** Drop in your recording (MP4, MOV, WEBM or MKV, up to 15 minutes) and pick its language. Bengali uses [Bengali.AI's Whisper](https://huggingface.co/bengaliAI/tugstugi_bengaliai-asr_whisper-medium), trained on Bangladeshi speech; English words mixed into Bengali or Hindi are written in English letters (the AI suggests them, and only sound-alike swaps are accepted).
 2. Add **context for the AI** (topic, audience, words to highlight) and, if you read from a script, paste it to fix caption spelling.
 3. The app transcribes the speech, cuts long pauses (optional) and the AI plans every beat.
-4. Edit any beat: **layout** (full screen, card left or right, split, corner circle, graphic only), **graphic** and its text, **reveal points** (click a word), **zoom and framing**, **trim**, **split** at a word, **merge**, or **cut** it out. Ask the AI to redo one beat with a wish like "show the three tools as cards".
-5. **Video settings** controls the whole look: light or dark, brand color, background, top label, logo, captions (style, position, size), frame roundness, border, shadow, transition speed and pause cutting.
+4. The app finds the speaker's face (so every card, circle and zoom keeps it centred) and cleans up the voice (less noise, even volume, YouTube loudness). Full-screen beats get jump-zoom cuts between sentences, key terms pop up as they are said, graphics get soft sound effects, and optional background music dips under speech.
+5. Edit any beat: **layout** (full screen, card left or right, split, corner circle, graphic only), **graphic** and its text, **reveal points** (click a word), **zoom and framing**, **trim**, **split** at a word, **merge**, or **cut** it out. Ask the AI to redo one beat with a wish like "show the three tools as cards".
+6. **Timing follows the voice:** word times are snapped to the real pauses in the audio, beats change inside your pauses, and each graphic item appears on the word where you say it.
+7. **Design styles:** Clean, Midnight, Neon, Paper, Gradient and Blueprint, each with its own moving background; the background can shift color from beat to beat. On full-screen beats, the card is placed beside your face, never over it.
+8. **Video settings** controls the whole look and the editing switches: design style, brand color, background colors per beat, top label, logo, captions (style, position, size), frame roundness, border, shadow, transition speed, pause cutting, voice clean-up, jump zooms, keyword pops, sound effects, music and progress bar.
 
 ### Keyboard shortcuts
 
@@ -178,7 +192,7 @@ Finished files are in `out/<video-name>/`: the MP4, `.srt` captions, `chapters.t
 | **Attention** | Words connected by attention weights |
 | **Recap & outro** | Summary and goodbye |
 
-Talking videos have their own flat graphics: **Headline**, **Icon cards**, **List**, **Flow**, **Compare**, **Big number**, **Quote**, **Keywords**, **Code**, **Image** and **Speaker only**.
+Talking videos have their own flat graphics: **Headline**, **Icon cards**, **List**, **Flow**, **Compare**, **Big number**, **Quote**, **Keywords**, **Code**, **Image**, **Terminal** (typed commands), **Checklist**, **Timeline**, **Bar chart**, **Browser**, **Step tracker**, **Big reaction**, **Name tag**, **Versus**, **End screen** and **Speaker only**.
 
 Results such as matrix products, softmax percentages and bit operations are calculated by the app, so the numbers on screen are always correct.
 
@@ -189,7 +203,8 @@ Results such as matrix products, softmax percentages and bit operations are calc
 | **Local**: Qwen 3.5 (9.7B) | ✅ Offline | About 3 min on a Ryzen 9 CPU | Good, follows the requested length |
 | **Local**: Qwen 3.5 4B | ✅ Offline | Under 1 min | Shorter scripts |
 | **Gemini** (free key) | ❌ Sent to Google | Seconds | Best |
-| **Auto** | | | Gemini if a key is set, otherwise local; falls back to local if Gemini fails |
+| **Puku AI** (puku.sh, paid plans from $1/month) | ❌ Sent to Puku | Seconds (planned a 70 s talking video in 6 s) | Excellent, including Bengali |
+| **Auto** | | | Puku if a key is set, then Gemini, then local; falls back to the next one if an AI fails |
 
 The AI only fills in forms. Everything it writes is checked and can be edited, and you can make whole videos without any AI.
 

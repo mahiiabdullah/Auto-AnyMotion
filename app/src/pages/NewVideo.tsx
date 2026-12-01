@@ -1,7 +1,8 @@
 import {useEffect, useRef, useState} from 'react';
 import {FileText, Lightbulb, Sparkles, Square, Upload, Video, Wand2} from 'lucide-react';
 import {ACCENT_COLORS, DEFAULT_VOICE, LANGUAGES, VOICES} from '../../../src/project/catalog';
-import type {Language} from '../../../src/project/types';
+import type {DesignPreset, Language} from '../../../src/project/types';
+import {PRESETS} from '../../../src/talking/look';
 import {api, type Job} from '../api';
 import {navigate} from '../App';
 import {toast, useApp, waitForJob} from '../state';
@@ -49,6 +50,7 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
   const [context, setContext] = useState('');
   const [tag, setTag] = useState('');
   const [look, setLook] = useState<'light' | 'dark'>('light');
+  const [preset, setPreset] = useState<DesignPreset>('clean');
   const [accent, setAccent] = useState(ACCENT_COLORS[0]);
   const [cutPauses, setCutPauses] = useState(true);
   const [useAi, setUseAi] = useState(aiReady);
@@ -84,7 +86,7 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
   const createTalking = async () => {
     if (!file) return;
     const {slug} = await api.post<{slug: string}>('/projects', {
-      title: title.trim() || file.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' '), mode: 'talking', language, context, tag, look, accent,
+      title: title.trim() || file.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' '), mode: 'talking', language, context, tag, look, accent, preset,
       cutPauses: cutPauses ? 0.6 : 0,
     });
     setUploading(0);
@@ -167,7 +169,7 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
               );
             })}
           </div>
-          <Field label="Language" help={talking ? 'The language the speaker talks in.' : 'Narration, on-screen text and voice.'}>
+          <Field label="Language" help={talking ? 'The main language the speaker talks in. Bengali or Hindi with English words mixed in is fine: English terms are written in English letters.' : 'Narration, on-screen text and voice.'}>
             <Segmented value={language} onChange={pickLanguage} options={LANGUAGES.map((l) => ({value: l.id, label: l.id === 'en' ? l.name : `${l.native} · ${l.name}`}))} />
           </Field>
           {talking ? (
@@ -199,8 +201,15 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
                 <Field label="Top label" help="e.g. AGENTIC CODING / INTRO. Empty hides it.">
                   <input className="input" style={{width: 280}} value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Series / Episode" />
                 </Field>
-                <Field label="Look">
-                  <Segmented value={look} onChange={setLook} options={[{value: 'light', label: 'Light'}, {value: 'dark', label: 'Dark'}]} />
+                <Field label="Design style">
+                  <select className="select" style={{width: 220}} value={preset} onChange={(e) => {
+                    const d = PRESETS.find((x) => x.id === e.target.value)!;
+                    setPreset(d.id);
+                    setAccent(d.accent);
+                    setLook(['midnight', 'neon', 'blueprint'].includes(d.id) ? 'dark' : 'light');
+                  }}>
+                    {PRESETS.map((d) => <option key={d.id} value={d.id}>{d.name}: {d.help}</option>)}
+                  </select>
                 </Field>
                 <Field label="Brand color">
                   <div className="row" style={{gap: 6}}>

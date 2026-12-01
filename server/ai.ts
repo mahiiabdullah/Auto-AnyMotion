@@ -14,7 +14,7 @@ import {loadSettings, type Settings} from './settings.ts';
 export type PlanScene = {template: string; narration: string; props: Record<string, unknown>; chapter?: string};
 export type Plan = {title: string; scenes: PlanScene[]};
 
-type Provider = 'gemini' | 'local';
+type Provider = 'puku' | 'gemini' | 'local';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -26,6 +26,46 @@ const timeout = (ms: number, signal?: AbortSignal) => {
 };
 
 // ---------- providers ----------
+
+const PUKU = 'https://api-cli.puku.sh/v1';
+
+/** Puku AI: Anthropic Messages API format. Puku caps every model at 8192 output tokens. */
+const askPuku = async (s: Settings, system: string, user: string, ctx: Partial<JobContext>, temperature = 0.7) => {
+  const model = s.ai.pukuModel || 'puku-ai-2.8';
+  ctx.progress?.(0.15, `Asking Puku AI (${model})…`);
+  const t = timeout(240_000, ctx.signal);
+  try {
+    const res = await fetch(`${PUKU}/messages`, {
+      method: 'POST',
+      signal: t.signal,
+      headers: {'content-type': 'application/json', 'x-api-key': s.ai.pukuKey, 'anthropic-version': '2023-06-01'},
+      body: JSON.stringify({model, max_tokens: 8192, temperature, system: `${system}\nReply with one JSON object only, no other text.`,
+        messages: [{role: 'user', content: user}]}),
+    });
+    if (res.status === 401 || res.status === 403) throw new Error('Puku rejected the API key. Check it in Settings.');
+    if (res.status === 429) throw new Error('Puku usage limit reached for now.');
+    if (!res.ok) throw new Error(`Puku error ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const body = (await res.json()) as {content?: {type: string; text?: string}[]};
+    return (body.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('');
+  } finally {
+    t.done();
+  }
+};
+
+const pukuModels = async (s: Settings) => {
+  if (!s.ai.pukuKey) return null;
+  const t = timeout(8000);
+  try {
+    const res = await fetch(`${PUKU}/models`, {headers: {'x-api-key': s.ai.pukuKey, 'anthropic-version': '2023-06-01'}, signal: t.signal});
+    if (!res.ok) return null;
+    const body = (await res.json()) as {data?: {id: string}[]};
+    return (body.data ?? []).map((m) => m.id);
+  } catch {
+    return null;
+  } finally {
+    t.done();
+  }
+};
 
 let geminiModelCache: {key: string; model: string} | null = null;
 
@@ -50,7 +90,7 @@ const pickGeminiModel = async (s: Settings) => {
   return model;
 };
 
-const askGemini = async (s: Settings, system: string, user: string, ctx: Partial<JobContext>) => {
+const askGemini = async (s: Settings, system: string, user: string, ctx: Partial<JobContext>, temperature = 0.7) => {
   const model = await pickGeminiModel(s);
   ctx.progress?.(0.15, `Asking Gemini (${model})…`);
   const t = timeout(120_000, ctx.signal);
@@ -62,7 +102,7 @@ const askGemini = async (s: Settings, system: string, user: string, ctx: Partial
       body: JSON.stringify({
         systemInstruction: {parts: [{text: system}]},
         contents: [{role: 'user', parts: [{text: user}]}],
-        generationConfig: {responseMimeType: 'application/json', temperature: 0.7},
+        generationConfig: {responseMimeType: 'application/json', temperature},
       }),
     });
     const body = (await res.json()) as any;
@@ -107,7 +147,7 @@ export const pickLocalModel = (models: OllamaModel[], s = loadSettings()) => {
   return fits.sort((a, b) => b.size - a.size)[0]?.name ?? models[0]?.name ?? null;
 };
 
-const askLocal = async (s: Settings, system: string, user: string, ctx: Partial<JobContext>, expectedChars: number) => {
+const askLocal = async (s: Settings, system: string, user: string, ctx: Partial<JobContext>, expectedChars: number, temperature = 0.6) => {
   // About 2.5 characters per token covers English; Indic scripts use more tokens, so leave room.
   const needed = Math.ceil((system.length + user.length + expectedChars) / 2);
   const numCtx = Math.min(32768, Math.max(8192, Math.ceil(needed / 4096) * 4096));
@@ -127,7 +167,7 @@ const askLocal = async (s: Settings, system: string, user: string, ctx: Partial<
         stream: true,
         format: 'json',
         ...(think === undefined ? {} : {think}),
-        options: {temperature: 0.6, num_ctx: numCtx},
+        options: {temperature, num_ctx: numCtx},
         messages: [{role: 'system', content: system}, {role: 'user', content: user}],
       }),
     });
@@ -161,28 +201,42 @@ const askLocal = async (s: Settings, system: string, user: string, ctx: Partial<
 export const chooseProvider = async (s = loadSettings()): Promise<Provider | null> => {
   const mode = s.ai.provider;
   if (mode === 'off') return null;
+  if (mode === 'puku') return s.ai.pukuKey ? 'puku' : null;
   if (mode === 'gemini') return s.ai.geminiKey ? 'gemini' : null;
   if (mode === 'local') return (await ollamaModels(s))?.length ? 'local' : null;
+  if (s.ai.pukuKey) return 'puku';
   if (s.ai.geminiKey) return 'gemini';
   return (await ollamaModels(s))?.length ? 'local' : null;
 };
 
-const ask = async (system: string, user: string, ctx: Partial<JobContext>, expectedChars: number) => {
+/** `temperature`: low for exact lookups (fixing transcripts), higher for writing. */
+const ask = async (system: string, user: string, ctx: Partial<JobContext>, expectedChars: number, temperature?: number) => {
   const s = loadSettings();
   const provider = await chooseProvider(s);
-  if (!provider) throw new Error('No AI is available. Add a free Gemini key or install a local model in Settings.');
+  if (!provider) throw new Error('No AI is available. Add a Puku or Gemini key, or install a local model, in Settings.');
   let text: string;
-  if (provider === 'gemini') {
+  if (provider === 'puku') {
     try {
-      text = await askGemini(s, system, user, ctx);
+      text = await askPuku(s, system, user, ctx, temperature);
+    } catch (error) {
+      // Auto mode falls back to Gemini, then the local model, when Puku is offline or over its limit.
+      if (s.ai.provider !== 'auto' || ctx.signal?.aborted) throw error;
+      ctx.progress?.(0.1, `Puku failed (${(error as Error).message}); trying another AI`);
+      if (s.ai.geminiKey) text = await askGemini(s, system, user, ctx, temperature);
+      else if ((await ollamaModels(s))?.length) text = await askLocal(s, system, user, ctx, expectedChars, temperature);
+      else throw error;
+    }
+  } else if (provider === 'gemini') {
+    try {
+      text = await askGemini(s, system, user, ctx, temperature);
     } catch (error) {
       // Auto mode falls back to the local model when Gemini is offline or over its limit.
       if (s.ai.provider !== 'auto' || ctx.signal?.aborted || !(await ollamaModels(s))?.length) throw error;
       ctx.progress?.(0.1, `Gemini failed (${(error as Error).message}); using the local model`);
-      text = await askLocal(s, system, user, ctx, expectedChars);
+      text = await askLocal(s, system, user, ctx, expectedChars, temperature);
     }
   } else {
-    text = await askLocal(s, system, user, ctx, expectedChars);
+    text = await askLocal(s, system, user, ctx, expectedChars, temperature);
   }
   return parseJson(text);
 };
@@ -327,8 +381,14 @@ Rules:
 - Start with a "full" beat (speaker full screen, usually with "tv-headline" naming the topic). Mix layouts; use "full" with "tv-none" for personal or emotional moments.
 - With layout "full", use only these graphics: ${[...FITS_FULL].join(', ')}.
 - Graphics must show what the speaker says at that moment: short labels (at most 6 words), concrete icons, no invented facts or numbers.
+- Every item of a beat's graphic must be said DURING that beat's sentences; if the speaker lists more items later, end the beat after them (raise "to").
 - "reveal": for each reveal step of the graphic, the exact word or two from the beat's own sentences where that step should appear, in order.
 - Icons are lucide.dev names such as Bot, Code, Terminal, GitBranch, Database, Brain, Zap, Rocket, Shield, Globe, Layers, Workflow, Users, BookOpen, Wrench.
+- Pick the graphic that fits what is said: "tv-terminal" for commands, "tv-checklist" for things to do, "tv-steps" for a roadmap,
+  "tv-timeline" for history or versions, "tv-bars" only when the speaker says real numbers, "tv-versus" for A against B,
+  "tv-browser" when a website is named, "tv-emoji" for a strong moment (surprise, tip, warning). Vary the graphics; never repeat one twice in a row.
+- If the notes give the speaker's name, use "tv-name" on the first full-screen beat. If the speaker ends by thanking or asking to subscribe,
+  end with "tv-endcard" in the "hidden" layout.
 - "chapter": 1 to 4 words, only on beats that start a new section.
 - Reply with JSON only.`;
 
@@ -394,6 +454,49 @@ export const suggestBeat = async (narration: string, instruction: string, ctx: P
   return group;
 };
 
+// ---------- mixed-language speech ----------
+
+export type WordFix = {line: number; from: string; to: string};
+
+/**
+ * Speakers mix English into Bengali or Hindi ("আজকে Git repository create করব"). Speech recognition writes those
+ * English words in Bengali or Devanagari letters. The AI points out each one (and obvious mishearings of technical
+ * terms) as an exact span to replace, so the words keep their timing.
+ */
+export const findEnglishWords = async (lines: string[], lang: Language, context: string, ctx: Partial<JobContext>) => {
+  const script = lang === 'bn' ? 'Bengali' : 'Devanagari';
+  const system = `You fix speech-recognition transcripts of a ${languageName(lang)} speaker who mixes in English words, as people in ${lang === 'bn' ? 'Bangladesh' : 'India'} do in tech talks.
+The transcript writes English words in ${script} letters. Find them and give their normal English spelling.
+Rules:
+- "from" must be copied EXACTLY from that line: one or more consecutive words.
+- "to" is the English spelling (e.g. "সি প্লাস প্লাস" -> "C++", "কোড ফোর্সেস" -> "Codeforces", "লজিক্যাল থিঙ্কিং" -> "logical thinking", "গুগল" -> "Google").
+- Also fix clear mishearings of technical terms when the context makes them obvious (e.g. "লিড কোড" -> "LeetCode").
+- ALWAYS convert names of tools, products, companies, programming languages and technical terms (Git, GitHub, Python, React, API,
+  version control, repository, commit, open source, framework). Everyday loanwords like কম্পিউটার, মোবাইল, ইন্টারনেট may stay.
+- Do NOT translate ${languageName(lang)} words, and do not change anything else.
+- Reply with JSON only: {"fixes": [{"line": 1, "from": "...", "to": "..."}]}`;
+  const notes = context.trim() ? `Context from the creator: ${context.trim()}\n` : '';
+  const out: WordFix[] = [];
+  // Small batches keep each answer short and reliable.
+  for (let i = 0; i < lines.length; i += 12) {
+    const chunk = lines.slice(i, i + 12);
+    ctx.progress?.(i / Math.max(1, lines.length), `Finding English words (${i + chunk.length} of ${lines.length} sentences)`);
+    const prompt = `${notes}Transcript lines:\n${chunk.map((l, k) => `[${i + k + 1}] ${l}`).join('\n')}`;
+    // An exact lookup, so almost no randomness; one retry if the answer is not usable JSON.
+    const raw = await ask(system, prompt, ctx, 60 * chunk.length, 0.1).catch((error) => {
+      console.error('English-word check failed once, retrying:', (error as Error).message);
+      return ask(system, prompt, ctx, 60 * chunk.length, 0.1);
+    });
+    for (const f of Array.isArray(raw?.fixes) ? raw.fixes : []) {
+      const line = Math.round(Number(f?.line)) - 1;
+      const from = String(f?.from ?? '').trim();
+      const to = String(f?.to ?? '').trim();
+      if (line >= 0 && line < lines.length && from && to && from !== to && /[A-Za-z0-9+#]/.test(to)) out.push({line, from, to});
+    }
+  }
+  return out;
+};
+
 /** Split a script by paragraphs, no AI. */
 export const splitScript = (title: string, script: string): ProjectScene[] => {
   let paragraphs = script.split(/\n\s*\n/).map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
@@ -443,6 +546,7 @@ export const aiStatus = async () => {
   return {
     provider: s.ai.provider,
     active: await chooseProvider(s),
+    puku: {configured: Boolean(s.ai.pukuKey), model: s.ai.pukuModel || 'puku-ai-2.8', models: (await pukuModels(s)) ?? []},
     gemini: {configured: Boolean(s.ai.geminiKey), model: s.ai.geminiModel || geminiModelCache?.model || ''},
     local: {running: models !== null, models: models?.map((m) => ({name: m.name, gb: Math.round(m.size / 1e8) / 10})) ?? [],
       model: models ? pickLocalModel(models, s) : null},

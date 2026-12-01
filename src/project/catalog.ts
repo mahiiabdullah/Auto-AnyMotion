@@ -74,6 +74,12 @@ export const DEFAULT_STYLE: TalkStyle = {
   transition: 0.6,
   cutPauses: 0,
   breathe: true,
+  cleanVoice: true,
+  jumpZooms: true,
+  keywordPops: true,
+  progressBar: false,
+  preset: 'clean',
+  varyBackground: true,
 };
 
 export const ACCENT_COLORS = ['#7C5CFF', '#E5484D', '#2B8FE4', '#12A594', '#F5A81C', '#E5466F', '#111827'];
@@ -128,6 +134,8 @@ export const upgradeProject = (raw: Partial<Project> & {scenes?: Partial<Project
     kind: raw.kind ?? 'animated',
     ...(raw.kind === 'talking' ? {
       style: {...DEFAULT_STYLE, ...(raw.style ?? {}), frame: {...DEFAULT_STYLE.frame, ...(raw.style?.frame ?? {})},
+        // Videos from before design styles: a dark look becomes Midnight.
+        preset: raw.style?.preset ?? (raw.style?.look === 'dark' ? 'midnight' : 'clean'),
         captions: {...DEFAULT_STYLE.captions, ...(raw.style?.captions ?? {})}},
     } : {}),
     scenes: (raw.scenes ?? []).map((s) => ({
@@ -143,7 +151,8 @@ export const upgradeProject = (raw: Partial<Project> & {scenes?: Partial<Project
       ...(s.manim ? {manim: s.manim} : {}),
       ...(s.clip ? {clip: {start: Number(s.clip.start) || 0, end: Number(s.clip.end) || 0}} : {}),
       ...(s.layout ? {layout: s.layout} : {}),
-      ...(s.camera ? {camera: {zoom: s.camera.zoom ?? 1, x: s.camera.x ?? 0.5, y: s.camera.y ?? 0.4, push: Boolean(s.camera.push)}} : {}),
+      ...(s.camera ? {camera: {zoom: s.camera.zoom ?? 1, x: s.camera.x ?? 0.5, y: s.camera.y ?? 0.4, push: Boolean(s.camera.push),
+        auto: s.camera.auto ?? false}} : {}),
     })),
   };
 };

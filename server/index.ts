@@ -7,7 +7,7 @@ import {Hono} from 'hono';
 import {streamSSE} from 'hono/streaming';
 import {DEFAULT_STYLE, DEFAULT_VOICE, newProject, voiceLanguage} from '../src/project/catalog.ts';
 import {hash} from '../src/project/timing.ts';
-import type {Language, Project} from '../src/project/types.ts';
+import type {DesignPreset, Language, Project} from '../src/project/types.ts';
 import {aiStatus, chooseProvider, planFromScript, planFromTopic, planTalking, pullModel, splitScript, suggestBeat, suggestScene} from './ai.ts';
 import {subscribe} from './events.ts';
 import {activeJobs, cancelAll, cancelJob, enqueue, getJob, listJobs} from './jobs.ts';
@@ -19,7 +19,7 @@ import {
   restoreSnapshot, saveProject, snapshot, summary, trashProject, writeRegistry,
 } from './store.ts';
 import {banglaInstalled, cliLogin, indicInstalled, indicModelCached, voice} from './voice.ts';
-import {beatsFromGroups, ensureSourceLinked, hasOriginal, markReveal, saveSource, simpleBeats, sourceInfo, transcribeSource} from './talking.ts';
+import {analyzeSource, beatsFromGroups, ensureSourceLinked, hasOriginal, markReveal, needsAnalysis, saveSource, simpleBeats, sourceInfo, transcribeSource} from './talking.ts';
 
 const PREFERRED_PORT = Number(process.env.STUDIO_PORT ?? 17470);
 const LOCK = path.join(STATE_DIR, 'server.json');
@@ -86,7 +86,7 @@ app.get('/projects', (c) => c.json(listProjects()));
 app.post('/projects', async (c) => {
   const body = await c.req.json<{title?: string; mode: 'blank' | 'script' | 'ai-script' | 'ai-topic' | 'talking'; text?: string; minutes?: number;
     voice?: string; character?: 'human' | 'robot'; theme?: Project['theme']; language?: Language; context?: string; tag?: string;
-    accent?: string; look?: 'light' | 'dark'; cutPauses?: number}>();
+    accent?: string; look?: 'light' | 'dark'; cutPauses?: number; preset?: string}>();
   const s = loadSettings();
   const language: Language = ['en', 'bn', 'hi'].includes(body.language ?? '') ? body.language! : 'en';
   const title = (body.title ?? '').trim() || 'Untitled video';
@@ -98,8 +98,9 @@ app.post('/projects', async (c) => {
   const text = (body.text ?? '').trim();
   if (body.mode === 'talking') {
     const style = {...DEFAULT_STYLE, tag: (body.tag ?? '').slice(0, 60), accent: /^#[0-9a-f]{6}$/i.test(body.accent ?? '') ? body.accent! : DEFAULT_STYLE.accent,
-      look: body.look === 'dark' ? 'dark' as const : 'light' as const, cutPauses: Math.max(0, Math.min(2, Number(body.cutPauses) || 0))};
-    return c.json({slug: createProject({...base, kind: 'talking', style, context: (body.context ?? '').slice(0, 2000), captions: true, sfx: false})});
+      look: body.look === 'dark' ? 'dark' as const : 'light' as const, cutPauses: Math.max(0, Math.min(2, Number(body.cutPauses) || 0)),
+      preset: (['clean', 'midnight', 'neon', 'paper', 'gradient', 'blueprint'].includes(body.preset ?? '') ? body.preset : 'clean') as DesignPreset};
+    return c.json({slug: createProject({...base, kind: 'talking', style, context: (body.context ?? '').slice(0, 2000), captions: true, sfx: true})});
   }
   if (body.mode === 'blank') return c.json({slug: createProject(base)});
   if (body.mode === 'script') {
@@ -233,6 +234,10 @@ app.post('/projects/:slug/talking/build', async (c) => {
       project = await transcribeSource(slug, {script}, {signal: ctx.signal, progress: (f, m) => ctx.progress(f * 0.7, m)});
     }
     if (!project.source?.words.length) throw new Error('No speech was found in this video');
+    if (retranscribe || needsAnalysis(project)) {  // face track, clean voice, exact pauses (before planning: beats use them)
+      await analyzeSource(slug, {signal: ctx.signal, progress: (f, m) => ctx.progress(0.7 + f * 0.05, m)});
+      project = loadProject(slug);
+    }
     let note = '';
     if (useAi !== false && await chooseProvider()) {
       try {

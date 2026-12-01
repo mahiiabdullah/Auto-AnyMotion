@@ -12,6 +12,39 @@ const SUGGESTED = [
   {name: 'qwen3.5:4b', note: '4B, 3.3 GB. Fastest (under 1 minute) but writes shorter, simpler scripts'},
 ];
 
+/** Puku AI key and model. */
+const PukuKey = () => {
+  const {settings, ai, saveSettings, loadAi} = useApp();
+  const [key, setKey] = useState('');
+  if (!settings) return null;
+  const models = ai?.puku.models.length ? ai.puku.models : ['puku-ai-2.8', 'puku-ai-2.7'];
+  return (
+    <div className="group" style={{marginTop: 18}}>
+      <div className="gh">Puku AI</div>
+      <p className="muted" style={{marginTop: 0}}>Strong at Bengali and English. Needs internet and a Puku plan; your prompts are sent to Puku.
+        {' '}<a href="https://puku.sh/pricing" target="_blank" rel="noreferrer">Plans <ExternalLink size={12} /></a></p>
+      <div className="row">
+        <input className="input" type="password" value={key} onChange={(e) => setKey(e.target.value)}
+          placeholder={settings.ai.hasPukuKey ? `Key saved (${settings.ai.pukuKeyHint}). Paste a new one to replace it.` : 'Paste your Puku API key (pk_live_…)'} />
+        <button className="btn primary" disabled={!key.trim()} onClick={async () => {
+          await saveSettings({ai: {pukuKey: key.trim()}});
+          setKey('');
+          toast('Puku key saved', 'success');
+          void loadAi();
+        }}>Save key</button>
+        {settings.ai.hasPukuKey ? <button className="btn danger" onClick={() => void saveSettings({ai: {clearPukuKey: true}}).then(() => loadAi())}>Remove</button> : null}
+      </div>
+      {settings.ai.hasPukuKey ? (
+        <Field label="Model">
+          <select className="select" value={settings.ai.pukuModel || 'puku-ai-2.8'} onChange={(e) => void saveSettings({ai: {pukuModel: e.target.value}}).then(() => loadAi())}>
+            {models.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+        </Field>
+      ) : null}
+    </div>
+  );
+};
+
 /** Bengali and Hindi voices: engine install status and the Hugging Face token for the gated model. */
 const IndicVoices = () => {
   const {settings, saveSettings} = useApp();
@@ -93,9 +126,10 @@ export const Settings = () => {
         <div className="banner" style={{marginBottom: 16}}>
           {ai?.active ? <CircleCheck color="var(--good)" /> : <CircleAlert color="var(--warn)" />}
           <div className="grow">
-            {ai?.active === 'gemini' ? <>Using <b>Google Gemini</b>{ai.gemini.model ? ` (${ai.gemini.model})` : ''}.</>
+            {ai?.active === 'puku' ? <>Using <b>Puku AI</b> ({ai.puku.model}).</>
+              : ai?.active === 'gemini' ? <>Using <b>Google Gemini</b>{ai.gemini.model ? ` (${ai.gemini.model})` : ''}.</>
               : ai?.active === 'local' ? <>Using the local model <b>{ai.local.model}</b> on this PC.</>
-              : <>No AI is set up yet. Add a free Gemini key or install a local model below.</>}
+              : <>No AI is set up yet. Add a Puku or Gemini key, or install a local model below.</>}
           </div>
           <button className="btn small" disabled={checking} onClick={async () => {
             setChecking(true);
@@ -103,11 +137,13 @@ export const Settings = () => {
             setChecking(false);
           }}>{checking ? <Spinner size={14} /> : <RefreshCw size={14} />} Check</button>
         </div>
-        <Field label="Which AI to use" help="Auto uses Gemini when a key is set and falls back to the local model if Gemini is offline or over its free limit.">
+        <Field label="Which AI to use" help="Auto uses Puku when its key is set, then Gemini, then the local model; it falls back to the next one if an AI is offline or over its limit.">
           <Segmented value={settings.ai.provider} onChange={(v) => void saveSettings({ai: {provider: v}})} options={[
-            {value: 'auto', label: 'Auto'}, {value: 'gemini', label: 'Gemini only'}, {value: 'local', label: 'Local only'}, {value: 'off', label: 'Off'},
+            {value: 'auto', label: 'Auto'}, {value: 'puku', label: 'Puku only'}, {value: 'gemini', label: 'Gemini only'}, {value: 'local', label: 'Local only'}, {value: 'off', label: 'Off'},
           ]} />
         </Field>
+
+        <PukuKey />
 
         <div className="group" style={{marginTop: 18}}>
           <div className="gh">Google Gemini (free tier)</div>

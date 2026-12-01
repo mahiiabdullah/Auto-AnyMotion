@@ -12,6 +12,9 @@ export type VideoKind = 'animated' | 'talking';
 /** Where the speaker appears in a talking-video beat. */
 export type Layout = 'full' | 'right' | 'left' | 'circle' | 'split' | 'hidden';
 
+/** Design styles for talking videos: colors, card style and moving background. */
+export type DesignPreset = 'clean' | 'midnight' | 'neon' | 'paper' | 'gradient' | 'blueprint';
+
 /** The look of a talking video. Every option is editable in Video settings. */
 export type TalkStyle = {
   look: 'light' | 'dark';
@@ -30,7 +33,22 @@ export type TalkStyle = {
   cutPauses: number;
   /** Slow zoom on full-screen beats. */
   breathe: boolean;
+  /** Use the cleaned-up voice (noise removed, even volume, -16 LUFS). */
+  cleanVoice: boolean;
+  /** Punch-in zoom cuts between sentences on full-screen beats. */
+  jumpZooms: boolean;
+  /** Key terms (English words, names, numbers) pop up on screen as they are said. */
+  keywordPops: boolean;
+  /** Thin progress bar along the top. */
+  progressBar: boolean;
+  /** Design style; `look` and `background` are kept for older videos. */
+  preset?: DesignPreset;
+  /** Background shifts colors from beat to beat. */
+  varyBackground?: boolean;
 };
+
+/** Where the speaker's face is at time t (fractions of the frame). */
+export type FacePoint = {t: number; x: number; y: number; h: number};
 
 /** One spoken word in the source video, in seconds. */
 export type SourceWord = {text: string; start: number; end: number};
@@ -45,6 +63,12 @@ export type Source = {
   words: SourceWord[];
   /** Sentences from the transcriber, in seconds. */
   segments: {start: number; end: number; text: string}[];
+  /** Face positions, for automatic framing. */
+  faces?: FacePoint[];
+  /** Path inside public/ of the cleaned-up voice track. */
+  cleanAudio?: string | null;
+  /** Silences in the voice [start, end] in seconds: where speech really stops and starts. */
+  pauses?: [number, number][];
 };
 
 export type ProjectScene = {
@@ -67,7 +91,7 @@ export type ProjectScene = {
   /** Talking videos: where the speaker is. */
   layout?: Layout;
   /** Talking videos: speaker zoom (1 = fit) and the point to keep in view (0..1). */
-  camera?: {zoom: number; x: number; y: number; push: boolean};
+  camera?: {zoom: number; x: number; y: number; push: boolean; auto?: boolean};
 };
 
 export type Project = {

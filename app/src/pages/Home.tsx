@@ -60,7 +60,7 @@ export const Home = () => {
         <div className="grow" />
         {ai ? (
           <span className={`pill ${ai.active ? 'good' : 'warn'}`} title="AI helper" style={{cursor: 'pointer'}} onClick={() => navigate('#/settings')}>
-            <Sparkles size={13} /> {ai.active === 'gemini' ? 'AI: Gemini' : ai.active === 'local' ? `AI: ${ai.local.model} (local)` : 'AI: not set up'}
+            <Sparkles size={13} /> {ai.active === 'puku' ? `AI: Puku (${ai.puku.model})` : ai.active === 'gemini' ? 'AI: Gemini' : ai.active === 'local' ? `AI: ${ai.local.model} (local)` : 'AI: not set up'}
           </span>
         ) : null}
         <div className="row" style={{position: 'relative'}}>

@@ -35,6 +35,27 @@ def pipeline(voice_id):
     return pipes[lang]
 
 
+BANGLA_ASR_REPO = "bengaliAI/tugstugi_bengaliai-asr_whisper-medium"
+BANGLA_ASR_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models", "bengaliai-whisper-medium-ct2")
+
+
+def bangla_asr():
+    """Bengali.AI's Whisper medium, fine-tuned on Bangladeshi speech (Apache 2.0).
+    Converted once to the CTranslate2 format faster-whisper reads, then kept in models/."""
+    path = os.path.abspath(BANGLA_ASR_DIR)
+    if os.path.exists(os.path.join(path, "model.bin")) and os.path.exists(os.path.join(path, "tokenizer.json")):
+        return path
+    import huggingface_hub.constants as hub
+    os.environ.pop("HF_HUB_OFFLINE", None)
+    hub.HF_HUB_OFFLINE = False
+    log("Downloading and converting the Bengali speech model (once, about 1.5 GB)")
+    from ctranslate2.converters import TransformersConverter
+    from transformers import AutoTokenizer
+    TransformersConverter(BANGLA_ASR_REPO, copy_files=["preprocessor_config.json"]).convert(path, quantization="int8", force=True)
+    AutoTokenizer.from_pretrained(BANGLA_ASR_REPO).save_pretrained(path)
+    return path
+
+
 def handle(req):
     cmd = req["cmd"]
     if cmd == "ping":
@@ -56,19 +77,29 @@ def handle(req):
         return {"seconds": len(audio) / voice.SR}
     if cmd == "transcribe":
         name = req.get("model") or "base.en"
+        bangla = name == "bengali"
         if name not in whispers:
-            from faster_whisper import WhisperModel
-            whispers[name] = WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 8)
+            from faster_whisper import BatchedInferencePipeline, WhisperModel
+            path = bangla_asr() if bangla else name
+            model = WhisperModel(path, device="cpu", compute_type="int8", cpu_threads=min(12, os.cpu_count() or 8))
+            # Fine-tuned Bengali Whisper has no timing tokens: decode short pause-split chunks in batches instead.
+            whispers[name] = BatchedInferencePipeline(model) if bangla else model
         long = name != "base.en"
-        segments, info = whispers[name].transcribe(
-            req["path"], word_timestamps=True, beam_size=5, language=req.get("language") or "en",
-            initial_prompt=req.get("prompt") or None, vad_filter=long, condition_on_previous_text=not long)
+        if bangla:
+            # 12-second chunks: Bengali needs many tokens, and 30-second chunks hit Whisper's output limit.
+            segments, info = whispers[name].transcribe(
+                req["path"], language="bn", batch_size=8, word_timestamps=True, without_timestamps=True,
+                temperature=0, beam_size=1, chunk_length=12)
+        else:
+            segments, info = whispers[name].transcribe(
+                req["path"], word_timestamps=True, beam_size=5, language=req.get("language") or "en",
+                initial_prompt=req.get("prompt") or None, vad_filter=long, condition_on_previous_text=not long)
         words, sentences = [], []
         for seg in segments:
             # Whisper invents words ("you", "Thanks.") over silence or music; skip segments it is unsure of.
-            if long and (seg.no_speech_prob > 0.5 and seg.avg_logprob < -0.7 or seg.compression_ratio > 2.6):
+            if long and not bangla and (seg.no_speech_prob > 0.5 and seg.avg_logprob < -0.7 or seg.compression_ratio > 2.6):
                 continue
-            seg_words =[{"text": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3), "p": round(w.probability, 3)}
+            seg_words = [{"text": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3), "p": round(w.probability, 3)}
                          for w in (seg.words or []) if w.word.strip()]
             words += seg_words
             if seg_words:
@@ -76,6 +107,15 @@ def handle(req):
             if long:
                 log(f"progress {seg.end:.1f} {info.duration:.1f}")
         return {"words": words, "segments": sentences, "duration": info.duration}
+    if cmd == "faces":
+        import media
+        return media.faces(req["path"], float(req.get("step", 1.0)), log)
+    if cmd == "pauses":
+        import media
+        return media.pauses(req["path"])
+    if cmd == "enhance":
+        import media
+        return media.enhance(req["path"], req["out"], log)
     if cmd == "probe":
         import av
         with av.open(req["path"]) as box:
