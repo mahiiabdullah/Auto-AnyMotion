@@ -392,7 +392,7 @@ export const spellConsistently = (words: SourceWord[], context: string): SourceW
   if ([...terms.values()].length >= 2) {
     for (const t of ['Git', 'GitHub', 'GitLab', 'Python', 'JavaScript', 'TypeScript', 'Java', 'React', 'Node', 'Linux', 'Docker',
       'VS Code', 'Visual Studio', 'C++', 'API', 'LeetCode', 'Codeforces', 'HackerRank', 'AtCoder', 'Google', 'Meta', 'Microsoft',
-      'ChatGPT', 'Claude', 'Kubernetes', 'MongoDB', 'MySQL', 'Firebase', 'Flutter', 'Django', 'Laravel', 'Tailwind', 'Next.js']) add(t);
+      'ChatGPT', 'Kubernetes', 'MongoDB', 'MySQL', 'Firebase', 'Flutter', 'Django', 'Laravel', 'Tailwind', 'Next.js']) add(t);
   }
   // Short common English words would match too easily.
   const usable = [...terms.values()].filter((t) => !/^(and|the|or|of|to|in|on|so|it|is|a|an|for|with)$/i.test(t));

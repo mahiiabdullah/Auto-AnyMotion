@@ -311,7 +311,7 @@ See `videos/self-attention` for a full example.
 1. Add the spec (form fields, defaults, reveal steps) in [`src/templates/specs.ts`](src/templates/specs.ts).
 2. Add the component in [`src/templates/components.tsx`](src/templates/components.tsx) and register it in `TEMPLATE_COMPONENTS`.
 
-The form, AI helper and review tools pick it up automatically. Rules every scene follows (animation from the frame number, theme colors, no network assets) are listed in [`CLAUDE.md`](CLAUDE.md).
+The form, AI helper and review tools pick it up automatically. Rules every scene follows (animation from the frame number, theme colors, no network assets) are listed in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## 🩺 Troubleshooting
 

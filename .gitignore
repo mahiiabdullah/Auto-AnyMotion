@@ -28,7 +28,10 @@ videos/*/media/
 .idea/
 .DS_Store
 Thumbs.db
-.claude/settings.local.json
+# Local AI assistant files (kept on this PC, not in the repo)
+.claude/
+CLAUDE.md
+skills-lock.json
 
 # Converted speech models (made on first use)
 models/
