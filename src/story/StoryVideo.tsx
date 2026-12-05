@@ -10,6 +10,8 @@ import {Music} from '../kit/Video';
 import {resolveTimings, stepFrames} from '../project/timing.ts';
 import type {ProjectScene, VideoProps} from '../project/types.ts';
 import {normalizeProps, templateById} from '../templates/specs.ts';
+import {Beats, beatEffects, beatFrames, type Beat} from './beats';
+import {StoryBoard, boardEffects, type BoardItem} from './board';
 import {Grain, Vignette} from './fx';
 import {StoryChart, StoryCompare, StoryEnd, StoryHeadline, StoryMap, StoryObject, StoryPhone, StoryQuote, StoryStat, StoryTimeline, StoryTitle} from './graphics';
 import {storyOf} from './options.ts';
@@ -19,7 +21,7 @@ import {StoryCaptions, STORY_FONT} from './ui';
 export const STORY_COMPONENTS: Record<string, FC> = {
   'st-shot': StoryShot, 'st-phone': StoryPhone, 'st-object': StoryObject, 'st-headline': StoryHeadline, 'st-title': StoryTitle,
   'st-end': StoryEnd, 'st-map': StoryMap, 'st-chart': StoryChart, 'st-timeline': StoryTimeline, 'st-quote': StoryQuote,
-  'st-stat': StoryStat, 'st-compare': StoryCompare,
+  'st-stat': StoryStat, 'st-compare': StoryCompare, 'st-board': StoryBoard,
 };
 
 /** Ambience files in public/sfx/story/ (made by scripts/sfx.py). */
@@ -87,7 +89,7 @@ const ambienceOf = (spec: ProjectScene, p: Record<string, any>, genre: string) =
     if (p.weather === 'rain' || p.weather === 'storm') return 'rain';
     if (p.set === 'battlefield') return 'war';
     if (p.set === 'harbor') return 'sea';
-    if (p.time === 'night' && ['village-home', 'bamboo-path', 'field', 'graveyard'].includes(p.set)) return 'night';
+    if (p.time === 'night' && ['village-home', 'bamboo-path', 'field', 'graveyard', 'hills'].includes(p.set)) return 'night';
   }
   if (genre === 'horror' && spec.template !== 'st-end') return 'drone';
   return 'none';
@@ -117,6 +119,14 @@ const Captions = ({keywords, style, accent}: {keywords: string[]; style: 'box' |
 
 const FilmGrain = () => <Grain frame={useCurrentFrame()} opacity={0.07} />;
 
+/** The video's last frames fade to black, so it ends instead of stopping. */
+const EndFade = () => {
+  const frame = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const opacity = interpolate(frame, [durationInFrames - 20, durationInFrames - 1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return opacity > 0 ? <AbsoluteFill style={{background: '#000', opacity}} /> : null;
+};
+
 export const StoryVideo = ({project, timings, data}: VideoProps) => {
   applyTheme(project.theme);
   const ready = useFonts();
@@ -133,8 +143,11 @@ export const StoryVideo = ({project, timings, data}: VideoProps) => {
       const tpl = templateById(spec.template);
       const props = normalizeProps(spec.template, spec.props) as Record<string, any>;
       const steps = stepFrames(timing, tpl.steps(props));
-      const item = {spec, timing, props, steps, start, ambience: ambienceOf(spec, props, story.genre),
-        effects: project.sfx === false ? [] : sceneEffects(spec.template, props, steps, timing.durationInFrames, story.genre)};
+      const beats = (Array.isArray(props.beats) ? props.beats : []) as Beat[];
+      const beatFx = [...beatEffects(beats, beatFrames(beats, timing.words, timing.durationInFrames)),
+        ...(spec.template === 'st-board' && Array.isArray(props.items) ? boardEffects(props.items as BoardItem[], timing.words, timing.durationInFrames) : [])];
+      const item = {spec, timing, props, steps, start, beats, ambience: ambienceOf(spec, props, story.genre),
+        effects: project.sfx === false ? [] : [...sceneEffects(spec.template, props, steps, timing.durationInFrames, story.genre), ...beatFx] as Fx[]};
       start += timing.durationInFrames;
       return item;
     });
@@ -163,7 +176,7 @@ export const StoryVideo = ({project, timings, data}: VideoProps) => {
         </Sequence>
       ))}
       <Series>
-        {scenes.map(({spec, timing, props, steps, effects}) => {
+        {scenes.map(({spec, timing, props, steps, effects, beats}) => {
           const info: SceneInfo = {id: spec.id, ...timing, manim: timing.manim ?? null};
           const value: SceneContextValue = {scene: info, data, spec, project, props, area, steps};
           const Template = STORY_COMPONENTS[spec.template];
@@ -180,6 +193,7 @@ export const StoryVideo = ({project, timings, data}: VideoProps) => {
                 <Cut length={timing.durationInFrames} soft={soft}>
                   {Template ? <Template /> : <Missing text={`Not a story scene: "${spec.template}"`} />}
                 </Cut>
+                <Beats beats={beats} words={timing.words} duration={timing.durationInFrames} />
                 {story.grain ? <FilmGrain /> : null}
                 <Vignette strength={soft ? 0.5 : 0.28} />
                 {captions ? <Captions keywords={keywords} style={story.captions === 'plain' ? 'plain' : 'box'} accent={story.accent} /> : null}
@@ -188,6 +202,7 @@ export const StoryVideo = ({project, timings, data}: VideoProps) => {
           );
         })}
       </Series>
+      <EndFade />
     </AbsoluteFill>
   );
 };

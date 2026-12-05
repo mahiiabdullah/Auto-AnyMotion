@@ -200,13 +200,13 @@ export const StoryShot = () => {
             </g>
           </svg>
         )}
-        <TimeTint time={p.time} grade={p.grade} lit={lit || marker} />
+        <TimeTint time={p.time} grade={p.grade} lit={lit || marker} set={p.set} />
         {p.weather === 'rain' && (outdoor || true) ? <Rain frame={frame} /> : null}
         {p.weather === 'storm' ? <><Rain frame={frame} heavy /><Lightning frame={frame} /></> : null}
         {p.weather === 'fog' ? <Fog frame={frame} /> : null}
         {p.weather === 'dust' ? <Dust frame={frame} /> : null}
         {p.light !== 'none' ? <Light kind={p.light} frame={frame} /> : null}
-        {night && !lit && p.light === 'none' ? <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,10,0.55) 100%)'}} /> : null}
+        {night && !lit && p.light === 'none' && p.set !== 'hills' ? <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,10,0.55) 100%)'}} /> : null}
       </AbsoluteFill>
       <TapeLabel text={p.label} />
       {p.bubble && bubbleAt !== null ? (

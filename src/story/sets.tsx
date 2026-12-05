@@ -738,6 +738,56 @@ const harbor = ({time, frame}: SetProps) => (
   </g>
 );
 
+/** Hill tracts: layered ridges fading into fog, flat-topped trees on the near ridge, a road along the floor. */
+const HILL_TONES: Record<Time, string[]> = {
+  night: ['#16392F', '#1D4A3B', '#255A47', '#163A2E', '#0E271F'],
+  dusk: ['#5B4A6E', '#4C4566', '#3E4A5C', '#2F3D46', '#202B30'],
+  day: ['#9CC4B4', '#7EAE95', '#5F9877', '#477E5C', '#33654A'],
+};
+
+const ridge = (y: number, amp: number, seed: number) => {
+  const pts = Array.from({length: 18}, (_, i) => {
+    const x = -2100 + i * 250;
+    return `${x},${(y - amp * (0.55 + 0.45 * noise(seed + i * 1.7))).toFixed(0)}`;
+  });
+  return `M-2100,200 L${pts.join(' L')} L2150,200 Z`;
+};
+
+const FlatTree = ({x, y, s = 1, color}: {x: number; y: number; s?: number; color: string}) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} fill={color}>
+    <rect x={-6} y={-150} width={12} height={150} />
+    <path d="M-6,-110 L-50,-150 M6,-120 L46,-160" stroke={color} strokeWidth={8} />
+    <ellipse cx={0} cy={-170} rx={120} ry={34} /><ellipse cx={-40} cy={-190} rx={70} ry={24} /><ellipse cx={45} cy={-186} rx={66} ry={22} />
+  </g>
+);
+
+const hills = ({time, frame}: SetProps) => {
+  const tones = HILL_TONES[time];
+  const fog = time === 'day' ? '#E6F0EC' : time === 'dusk' ? '#B9A9C9' : '#8FB8A8';
+  return (
+    <g>
+      <Sky time={time} id="sky-hl" horizon={-200} />
+      {time === 'night' ? <rect x={-W - 400} y={-1700} width={2 * W + 800} height={1500} fill="#0C2A20" opacity={0.55} /> : null}
+      {[[-780, 330, 3], [-560, 300, 11], [-380, 260, 23], [-210, 190, 37]].map(([y, amp, seed], i) => (
+        <g key={i}>
+          <path d={ridge(y, amp, seed)} fill={tones[i]} />
+          {/* A fog band in front of each far ridge, drifting slowly. */}
+          {i < 3 ? <ellipse cx={-400 + i * 500 + Math.sin(frame / 90 + i) * 120} cy={y + 40} rx={1500} ry={90} fill={fog} opacity={0.16} /> : null}
+        </g>
+      ))}
+      {Array.from({length: 11}, (_, i) => (
+        <FlatTree key={i} x={-1650 + i * 330 + noise(i * 4.1) * 90} y={-150 - (noise(i * 2.3) + 1) * 50} s={0.55 + (noise(i * 1.3) + 1) * 0.22} color={tones[4]} />
+      ))}
+      <rect x={-W - 400} y={-120} width={2 * W + 800} height={1300} fill={tones[3]} />
+      {/* Road with a dashed centre line. */}
+      <rect x={-W - 400} y={-40} width={2 * W + 800} height={110} fill={time === 'day' ? '#55595C' : '#24282A'} />
+      <rect x={-W - 400} y={-44} width={2 * W + 800} height={6} fill={time === 'day' ? '#8A8E90' : '#3C4244'} />
+      {Array.from({length: 22}, (_, i) => <rect key={i} x={-1800 + i * 170} y={12} width={90} height={8} rx={3} fill="#D9D2B0" opacity={0.75} />)}
+      <ellipse cx={Math.sin(frame / 70) * 200} cy={-110} rx={2200} ry={70} fill={fog} opacity={0.12} />
+    </g>
+  );
+};
+
 const plain = ({time}: SetProps) => (
   <g>
     <rect x={-W - 400} y={-1700} width={2 * W + 800} height={1700} fill={time === 'night' ? '#1E2A44' : time === 'dusk' ? '#E9B48A' : '#E8E2D4'} />
@@ -747,11 +797,11 @@ const plain = ({time}: SetProps) => (
 
 export const SETS_2D: Record<string, (p: SetProps) => ReactNode> = {
   'village-home': villageHome, room, kitchen, 'living-room': livingRoom, office, hospital, street, shop, classroom, graveyard,
-  'bamboo-path': bambooPath, field, 'mosque-view': mosqueView, abroad, dorm, palace, battlefield, parliament, market, study, ancient, harbor, plain,
+  'bamboo-path': bambooPath, field, 'mosque-view': mosqueView, abroad, dorm, palace, battlefield, parliament, market, study, ancient, harbor, hills, plain,
 };
 
 /** Sets that are outdoors: weather shows over the whole frame there. */
-export const OUTDOOR = new Set(['village-home', 'street', 'graveyard', 'bamboo-path', 'field', 'mosque-view', 'abroad', 'battlefield', 'ancient', 'harbor']);
+export const OUTDOOR = new Set(['village-home', 'street', 'graveyard', 'bamboo-path', 'field', 'mosque-view', 'abroad', 'battlefield', 'ancient', 'harbor', 'hills']);
 
 export const FlatSet = ({set, time, frame}: {set: string; time: Time; frame: number}) => {
   const draw = SETS_2D[set] ?? plain;

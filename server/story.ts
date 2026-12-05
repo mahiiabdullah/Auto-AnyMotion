@@ -57,6 +57,13 @@ Rules:
 - Vary the camera: a wide shot to set a place, medium shots for talking, close-ups for strong emotion; use camera moves. ${aspect === '9:16' ? 'The video is vertical (9:16): at most 3 characters per shot.' : 'The video is wide (16:9): at most 5 characters per shot.'}
 - Expressions and actions should show the feeling of the moment (crying, shocked, angry, hugging self in fear, praying...).
 - "keywords": 1 to 3 important words of the narration, lit in the captions.
+- Beats keep every second visual, like the best explainer channels: give most scenes 2 to 5 "beats". A beat appears when its word is spoken: "at" must be ONE word copied exactly from that scene's narration, in the order spoken. Kinds:
+  "pill" who/what/where labels (e.g. "3 soldiers"); "gold" the key idea; "danger" attacks, deaths, enemies, lies (red tag);
+  symbols for ideas: "star" (text = how many, for the dead or heroes), "cross" (strikes out the beat just before it: a wrong idea, something lost), "hourglass" (no time), "scale" (justice), "document" (a statement), "folder" (orders, files), "ribbon" (mourning), "flag", "target" (enemy), "heart" (people, love), "question" (a mystery), "money", "fire", "warning", "idea", "crown" (power), "house", "tent", "clock", "lock", "book", "rifle", "pin", "check";
+  "big" the one word that turns the story ("Word | small line"); "count" a number the narration says (it counts up).
+  Leave x and y at 0 (automatic) unless you place a symbol over something. Beat text: at most 4 words. Numbers in beats must match the narration.
+- Make it interactive, about once every 30 seconds: a "quiz" before revealing a fact ("Question | option | *right option | option", the right one starts with *), a "think" question before its answer, a "poll" on an opinion ("Question | A | B"); in the last scene a "comment" beat that types a short reply viewers could post.
+- "st-board" (tactical map) shows where things happened on the ground: borders, a pin for the place, roads and routes, advance arrows, zones, an encircling ring, crosses for losses, blocks for closed routes, a helicopter. Put each item on its word ("at"). Use it for battles, attacks, operations, borders and journeys; use "st-map" for countries.
 - On-screen text is short (at most 8 words per item). Narration is spoken aloud: no emojis or symbols.
 - Reply with JSON only.${languageRule(lang)}${lang === 'bn' && !isDocumentary(genre)
     ? ' For dialogue and first-person narration use natural spoken Bangladeshi Bengali (কথ্য ভাষা: কইলো, দিছি, গেছিলাম, করতেছি) the way real families talk; keep it easy to understand.'
@@ -170,7 +177,7 @@ Full shot list (for context):\n${o.beats.map((b, k) => `${k + 1}. ${b}`).join('\
 ${before ? `The last lines so far: ${before}\n` : ''}
 Now write shots ${i + 1} to ${i + part.length} only, as scenes. Narration in the video's language.
 Reply in this shape: {"scenes": [{"template": "st-shot", "speaker": "id or empty", "chapter": "", "narration": "...", "props": {...}}]}`,
-      ctx, part.length * 700, 0.75);
+      ctx, part.length * 1000, 0.75);
     const got = toStoryScenes(raw, o.cast);
     if (!got.length) throw new Error(`The AI returned no scenes for shots ${i + 1}–${i + part.length}. Try again.`);
     scenes.push(...got);

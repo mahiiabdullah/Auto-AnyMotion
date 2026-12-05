@@ -241,10 +241,10 @@ const SetPieces = ({set, time, frame}: {set: string; time: string; frame: number
           {set === 'graveyard' ? [-3, 0.5, 3.5].map((x) => <Ball key={x} p={[x, 0, -3.5]} rad={0.9} s={[1.3, 0.35, 0.7]} c="#5E4A34" />) : null}
         </group>
       );
-    case 'field': case 'mosque-view': case 'abroad': case 'ancient': case 'battlefield': case 'harbor':
+    case 'field': case 'mosque-view': case 'abroad': case 'ancient': case 'battlefield': case 'harbor': case 'hills':
       return (
         <group>
-          <Plane p={[0, 0, -10]} s={[90, 50]} c={{field: '#87B45A', 'mosque-view': '#5A7A48', abroad: '#E3C994', ancient: '#D8C49A', battlefield: '#6A5A44', harbor: '#8A7058'}[set]!} />
+          <Plane p={[0, 0, -10]} s={[90, 50]} c={{field: '#87B45A', 'mosque-view': '#5A7A48', abroad: '#E3C994', ancient: '#D8C49A', battlefield: '#6A5A44', harbor: '#8A7058', hills: '#2F5A44'}[set]!} />
           {set === 'field' ? <group>
             {Array.from({length: 10}, (_, i) => <Box key={i} p={[0, 0.15, -2 - i * 0.9]} s={[30, 0.3, 0.25]} c="#5D9A3A" edge={false} />)}
             <Plane p={[0, 0.02, -14]} s={[90, 3]} c="#6FA8C8" />

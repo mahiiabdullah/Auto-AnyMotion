@@ -2,7 +2,7 @@
 // Pure data, used by the app, the server (AI checks) and the renderer.
 import {BINARY_OPS, type BitOp, type MatrixOp} from './math.ts';
 import {
-  ACTIONS, AMBIENCE, ANGLES, EXPRESSIONS, FACINGS, GRADES, LIGHTS, MOVES, OBJECTS, PHONE_SCREENS, REGIONS, SETS, SHOTS, SIDES, TIMES, WEATHERS,
+  ACTIONS, AMBIENCE, ANGLES, BEAT_KINDS, EXPRESSIONS, FACINGS, GRADES, LIGHTS, MOVES, OBJECTS, PHONE_SCREENS, REGIONS, SETS, SHOTS, SIDES, TIMES, WEATHERS,
 } from '../story/options.ts';
 
 type Base = {key: string; label: string; help?: string};
@@ -648,6 +648,32 @@ export const STORY_TEMPLATES: TemplateSpec[] = [
     defaults: {title: 'Where it happened', region: 'auto', countries: [{name: 'Bangladesh', side: 'a', label: 'Bangladesh'}], arrows: []},
     steps: (p) => count(p, 'countries') + count(p, 'arrows'),
     stepNames: (p) => [...list(p.countries).map((c: any) => c.name || 'Country'), ...list(p.arrows).map((a: any) => `${a.from} → ${a.to}`)],
+  }),
+  st('Documentary', {
+    id: 'st-board', name: 'Tactical map', icon: 'Crosshair',
+    description: 'A dark terrain map (drawn, not a photo) for where events happen: a date card, borders, roads that draw themselves, dashed advance arrows, hatched zones, pins, an encircling ring, red crosses, camps, blocks and a helicopter. Each item appears on its word of the narration. Points are "x,y" pairs on a 0..100 grid across and down, separated by spaces; for "ring" and a one-point "zone" add a size as a third number ("50,40,18"). Camera can zoom to a focus point.',
+    fields: [
+      sel('terrain', 'Terrain', [{value: 'jungle', label: 'Jungle and hills'}, {value: 'plains', label: 'Plains and farmland'}, {value: 'desert', label: 'Desert'}, {value: 'sea', label: 'Sea and coast'}]),
+      {key: 'date', label: 'Date card', type: 'text', help: 'Month | day | weekday, e.g. "December | 3 | Thursday". Empty for none.'},
+      {key: 'zoom', label: 'Zoom in to (1 = none)', type: 'number', min: 1, max: 4},
+      {key: 'focus', label: 'Zoom toward x,y', type: 'text'},
+      {key: 'items', label: 'Map items', type: 'rows', max: 12, columns: [
+        {key: 'at', label: 'On the word', type: 'text'},
+        {key: 'kind', label: 'What', type: 'select', options: [
+          {value: 'pin', label: 'Pin'}, {value: 'border', label: 'Border line'}, {value: 'border2', label: 'Dashed border'}, {value: 'road', label: 'Road (gold, draws itself)'},
+          {value: 'advance', label: 'Advance arrow (dashed)'}, {value: 'zone', label: 'Zone (hatched)'}, {value: 'ring', label: 'Encircling ring'},
+          {value: 'x', label: 'Red crosses'}, {value: 'mark', label: 'Triangles'}, {value: 'camp', label: 'Camps / tents'}, {value: 'block', label: 'Blocks (route closed)'},
+          {value: 'heli', label: 'Helicopter with searchlight'}, {value: 'label', label: 'Label only'},
+        ]},
+        {key: 'label', label: 'Label', type: 'text'},
+        {key: 'points', label: 'Points (x,y x,y …)', type: 'text'},
+      ]},
+    ],
+    defaults: {terrain: 'jungle', date: '', zoom: 1, focus: '50,50', items: [
+      {at: '', kind: 'border', label: 'Border', points: '55,5 52,30 56,55 53,95'},
+      {at: '', kind: 'pin', label: 'Here', points: '54,40'},
+    ]},
+    steps: () => 0, stepNames: () => [],
   }),
   st('Documentary', {
     id: 'st-chart', name: 'Chart', icon: 'ChartLine',

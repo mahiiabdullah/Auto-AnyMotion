@@ -35,10 +35,15 @@ const usePopAt = (at: number, damping = 13) => {
 const ease = (frame: number, from: number, len: number) =>
   interpolate(frame, [from, from + len], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
 
-/** A blurred, dimmed set behind a graphic, or a paper/dark texture. */
-export const Backdrop = ({set, time, grade, dim = 0.45}: {set: string; time: Time; grade: string; dim?: number}) => {
+/**
+ * A blurred, dimmed set behind a graphic, or a paper/dark texture. `paper`: the graphic can sit on light paper
+ * (it draws dark text there); graphics with white text always get the dark texture.
+ */
+export const Backdrop = ({set, time, grade, dim = 0.45, paper = false}: {set: string; time: Time; grade: string; dim?: number; paper?: boolean}) => {
   const frame = useCurrentFrame();
-  const {width, height, dark} = useLook();
+  const look = useLook();
+  const {width, height} = look;
+  const dark = look.dark || !paper;
   if (!set || set === 'none') {
     return (
       <AbsoluteFill style={{background: dark ? 'radial-gradient(ellipse at 50% 35%, #2A2622, #0E0C0B 80%)' : 'radial-gradient(ellipse at 50% 35%, #FBF5E8, #E6DAC2 85%)'}}>
@@ -58,7 +63,7 @@ export const Backdrop = ({set, time, grade, dim = 0.45}: {set: string; time: Tim
       <svg width={width} height={height}>
         <g transform={`translate(${width / 2 - view.cx * s} ${height / 2 - view.cy * s}) scale(${s})`}><FlatSet set={set} time={time} frame={frame} /></g>
       </svg>
-      <TimeTint time={time} grade={grade} lit={false} />
+      <TimeTint time={time} grade={grade} lit={false} set={set} />
       <AbsoluteFill style={{background: `rgba(10,10,14,${dim})`}} />
     </AbsoluteFill>
   );
@@ -256,7 +261,7 @@ export const StoryPhone = () => {
   const sleeve = cast?.[0]?.look.top ?? '#24507A';
   return (
     <AbsoluteFill>
-      <Backdrop set={p.set} time={p.time} grade={p.grade} />
+      <Backdrop set={p.set} time={p.time} grade={p.grade} paper />
       <div style={{position: 'absolute', left: width / 2 - pw / 2, top: vertical ? height * 0.2 : height * 0.04, width: pw, height: ph,
         transform: `translate(${buzz}px, ${(1 - enter) * 500}px) rotate(${(1 - enter) * 8 - 2}deg) scale(${scale})`, transformOrigin: '50% 0%'}}>
         {/* The hand behind the phone. */}
@@ -446,7 +451,7 @@ export const StoryObject = () => {
   const zoom = 1 + frame * 0.0007;
   return (
     <AbsoluteFill>
-      <Backdrop set={p.set} time={p.time} grade={p.grade} dim={0.55} />
+      <Backdrop set={p.set} time={p.time} grade={p.grade} dim={0.55} paper />
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', transform: `translateY(${(1 - enter) * 300}px) scale(${zoom})`, opacity: Math.min(1, enter * 1.5)}}>
         <div style={{position: 'relative', marginTop: vertical ? -height * 0.08 : 0}}>
           <ObjectArt p={p} steps={steps} frame={frame} size={size} accent={accent} cast={cast} />
@@ -474,7 +479,7 @@ export const StoryHeadline = () => {
   const size = vertical ? 96 : 104;
   return (
     <AbsoluteFill>
-      <Backdrop set={p.set} time={p.time} grade={p.grade} dim={0.62} />
+      <Backdrop set={p.set} time={p.time} grade={p.grade} dim={0.62} paper />
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', padding: vertical ? '0 70px' : '0 200px', flexDirection: 'column'}}>
         {p.small ? <div style={{font: `700 ${size * 0.42}px ${STORY_FONT}`, color: accent, marginBottom: 24, opacity: ease(frame, 2, 10), letterSpacing: 2}}>{p.small}</div> : null}
         <div style={{font: `800 ${size}px ${STORY_FONT}`, lineHeight: 1.18, textAlign: 'center', color: p.set === 'none' && !dark ? '#1C1C1C' : '#FFF'}}>
@@ -763,7 +768,7 @@ export const StoryTimeline = () => {
       <Backdrop set={p.set} time={p.time} grade={p.grade} dim={0.75} />
       <div style={{position: 'absolute', top: vertical ? 280 : 80, left: 0, right: 0, textAlign: 'center', font: `800 ${vertical ? 66 : 62}px ${STORY_FONT}`, color: '#FFF'}}>{p.title}</div>
       {vertical ? (
-        <div style={{position: 'absolute', left: 150, top: 460, bottom: 520, width: 8, background: 'rgba(255,255,255,0.25)'}} />
+        <div style={{position: 'absolute', left: 150, top: 460, bottom: 700, width: 8, background: 'rgba(255,255,255,0.25)'}} />
       ) : (
         <div style={{position: 'absolute', left: 160, right: 160, top: height * 0.52, height: 8, background: 'rgba(255,255,255,0.25)'}} />
       )}
@@ -771,7 +776,7 @@ export const StoryTimeline = () => {
         const at = steps[i] ?? 10 + i * 20;
         const k = usePopAtFrame(frame, at);
         const pos = vertical
-          ? {left: 120, top: 460 + ((height - 980) * i) / Math.max(1, n - 1 || 1) - 30}
+          ? {left: 120, top: 460 + ((height - 1160) * i) / Math.max(1, n - 1 || 1) - 30}
           : {left: 160 + ((width - 320) * (i + 0.5)) / n - 30, top: height * 0.52 - 26};
         return (
           <div key={i} style={{position: 'absolute', ...pos, display: 'flex', flexDirection: vertical ? 'row' : 'column', alignItems: vertical ? 'center' : 'center', gap: 20,

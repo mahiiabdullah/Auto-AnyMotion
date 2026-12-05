@@ -28,6 +28,7 @@ export const SETS = opts([
   ['study', 'Study (books, candle)'],
   ['ancient', 'Ancient city (columns, temples)'],
   ['harbor', 'Harbor and ships'],
+  ['hills', 'Hills and jungle road (hill tracts, border, misty ridges)'],
   ['plain', 'Plain backdrop'],
 ]);
 
@@ -64,6 +65,7 @@ export const ACTIONS = opts([
   ['think', 'Hand on chin'], ['phone', 'Phone to ear'], ['hold', 'Hold something'], ['cross', 'Arms crossed'], ['fist', 'Fist raised'],
   ['shrug', 'Shrug'], ['hug', 'Hug self (cold, afraid)'], ['sit', 'Sit'], ['lie', 'Lie down'], ['walk', 'Walk across'],
   ['walk-in', 'Walk in'], ['walk-out', 'Walk out'], ['run', 'Run across'], ['bow', 'Head down'], ['give', 'Hand something over'],
+  ['salute', 'Salute'],
 ]);
 export const FACINGS = opts([['front', 'Front'], ['left', 'Left'], ['right', 'Right']]);
 
@@ -179,3 +181,22 @@ export const LOOK_CHOICES: Record<'body' | 'hair' | 'head' | 'outfit' | 'pattern
 };
 
 export const SKIN_TONES = ['#E8BE98', '#D9A57E', '#C98E64', '#B87D55', '#A06A45', '#86553A', '#6B4330'];
+
+/** Beats: visual events pinned to narration words (drawn by beats.tsx). */
+export const BEAT_KINDS: {value: string; label: string}[] = [
+  {value: 'pill', label: 'Label'}, {value: 'gold', label: 'Gold label (important)'}, {value: 'danger', label: 'Red tag (danger, enemy, death)'},
+  {value: 'star', label: 'Stars (text = how many; the dead, heroes)'}, {value: 'cross', label: 'Red cross (no position = strikes the beat before)'},
+  {value: 'question', label: 'Question mark'}, {value: 'check', label: 'Tick'}, {value: 'heart', label: 'Heart'}, {value: 'hourglass', label: 'Hourglass (time running out)'},
+  {value: 'scale', label: 'Scale (justice)'}, {value: 'document', label: 'Document / statement'}, {value: 'folder', label: 'Folder (orders, files)'},
+  {value: 'ribbon', label: 'Mourning ribbon'}, {value: 'flag', label: 'Bangladesh flag'}, {value: 'target', label: 'Target (enemy marked)'},
+  {value: 'tent', label: 'Tent / camp'}, {value: 'house', label: 'House'}, {value: 'money', label: 'Money'}, {value: 'clock', label: 'Clock'},
+  {value: 'fire', label: 'Fire'}, {value: 'warning', label: 'Warning sign'}, {value: 'idea', label: 'Light bulb (idea)'}, {value: 'lock', label: 'Lock'},
+  {value: 'rifle', label: 'Rifle'}, {value: 'crown', label: 'Crown (power)'}, {value: 'book', label: 'Book'}, {value: 'pin', label: 'Place pin'},
+  {value: 'truck', label: 'Army truck (headlights)'}, {value: 'digger', label: 'Excavator (road work)'}, {value: 'barrier', label: 'Road barrier'},
+  {value: 'big', label: 'Word slam (text, | then a small line)'}, {value: 'count', label: 'Counter (a number in the text counts up)'},
+  {value: 'poll', label: 'Poll: Question | Option A | Option B'}, {value: 'quiz', label: 'Quiz: Question | option | *right option | option'},
+  {value: 'think', label: 'Think: a question with a 3-2-1 countdown'}, {value: 'comment', label: 'Comment box that types the text'},
+  {value: 'raise', label: 'Flag hoisted up a pole (x, y = top of the pole; text = caption)'},
+  {value: 'candles', label: 'Memorial candles (text = how many, plus optional words)'},
+  {value: 'follow', label: 'Follow button tapped (text = series or channel name)'},
+];

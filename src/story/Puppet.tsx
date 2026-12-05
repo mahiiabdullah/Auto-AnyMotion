@@ -11,7 +11,7 @@ export type Expression =
   | 'determined' | 'love';
 export type Action =
   | 'idle' | 'talk' | 'point' | 'wave' | 'hips' | 'cover' | 'hands-up' | 'cheeks' | 'pray' | 'think' | 'phone' | 'hold' | 'cross' | 'fist'
-  | 'shrug' | 'hug' | 'sit' | 'lie' | 'walk' | 'walk-in' | 'walk-out' | 'run' | 'bow' | 'give';
+  | 'shrug' | 'hug' | 'sit' | 'lie' | 'walk' | 'walk-in' | 'walk-out' | 'run' | 'bow' | 'give' | 'salute';
 
 type P = [number, number];
 
@@ -49,6 +49,7 @@ const POSES: Record<string, {main: [P, P]; other: [P, P]}> = {
   hug: {main: [[12, 70], [-72, 22]], other: [[12, 70], [-72, 30]]},
   sit: {main: [[14, 80], [22, 150]], other: [[14, 80], [22, 150]]},
   give: {main: [[40, 52], [126, 46]], other: [[9, 88], [15, 172]]},
+  salute: {main: [[74, -6], [-2, -92]], other: [[9, 88], [15, 172]]},
 };
 
 const poseFor = (action: Action) =>

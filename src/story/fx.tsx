@@ -20,9 +20,12 @@ export const gradeFilter = (grade: string, frame: number) => {
 const Layer = ({style, children}: {style?: CSSProperties; children?: ReactNode}) => <AbsoluteFill style={{pointerEvents: 'none', ...style}}>{children}</AbsoluteFill>;
 
 /** Darkens for dusk and night (multiplied over the stage), plus mood tints. */
-export const TimeTint = ({time, grade, lit}: {time: string; grade: string; lit: boolean}) => (
+/** Night tints by set: the hills keep a green, moonlit look (like hill-tract night scenes); everything else turns blue. */
+const NIGHT: Record<string, [string, string]> = {hills: ['#B4D2C6', '#8FB4A6']};
+
+export const TimeTint = ({time, grade, lit, set = ''}: {time: string; grade: string; lit: boolean; set?: string}) => (
   <>
-    {time === 'night' ? <Layer style={{background: lit ? '#6B76A8' : '#3E4A86', mixBlendMode: 'multiply'}} /> : null}
+    {time === 'night' ? <Layer style={{background: (NIGHT[set] ?? ['#6B76A8', '#3E4A86'])[lit ? 0 : 1], mixBlendMode: 'multiply'}} /> : null}
     {time === 'dusk' ? <Layer style={{background: '#FFD2A8', mixBlendMode: 'multiply'}} /> : null}
     {grade === 'cold' ? <Layer style={{background: '#CFE0F5', mixBlendMode: 'multiply'}} /> : null}
     {grade === 'horror' ? <Layer style={{background: '#B8D0BE', mixBlendMode: 'multiply'}} /> : null}
