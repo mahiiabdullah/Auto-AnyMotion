@@ -15,6 +15,7 @@ import {Stage3D} from './Stage3D';
 import {applyTheme, colors, fonts} from './theme';
 import type {SceneInfo} from './types';
 import {TalkingVideo} from '../talking/TalkingVideo';
+import {StoryVideo} from '../story/StoryVideo';
 
 const PX = 122.3;
 
@@ -94,7 +95,7 @@ const SceneBody = ({spec, custom, project, steps, host}: {
 };
 
 /** Background music that dips while the narrator speaks. */
-const Music = ({project, timings}: {project: Project; timings: Timings}) => {
+export const Music = ({project, timings}: {project: Project; timings: Timings}) => {
   const track = project.music.track;
   const envelope = useMemo(() => {
     const mouth = project.scenes.flatMap((s) => timings[s.id]?.mouth ?? []);
@@ -163,4 +164,6 @@ const AnimatedVideo = ({slug, project, timings, data}: VideoProps) => {
 
 /** The one composition: an animated explainer, or a talking video built on a real speaker. */
 export const StudioVideo = (props: VideoProps) =>
-  props.project.kind === 'talking' ? <TalkingVideo {...props} /> : <AnimatedVideo {...props} />;
+  props.project.kind === 'talking' ? <TalkingVideo {...props} />
+    : props.project.kind === 'story' ? <StoryVideo {...props} />
+    : <AnimatedVideo {...props} />;

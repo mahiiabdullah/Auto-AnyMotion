@@ -39,8 +39,18 @@ export const hash = (text: string) => {
   return h.toString(16).padStart(16, '0');
 };
 
+/** The voice that says a scene: in story videos the speaking character's voice, otherwise the narrator's. */
+export const voiceOf = (scene: ProjectScene, project: Project) => {
+  if (project.kind !== 'story' || !scene.speaker) return project.voice;
+  return project.cast?.find((c) => c.id === scene.speaker)?.voice || project.voice;
+};
+
 export const voiceKey = (scene: ProjectScene, project: Project) =>
-  hash([VOICE_VERSION, scene.narration.trim(), project.voice, project.speed, scene.tail].join('\u0001'));
+  hash([VOICE_VERSION, scene.narration.trim(), voiceOf(scene, project), project.speed, scene.tail].join('\u0001'));
+
+/** Frame size in pixels. Story videos can be vertical. */
+export const frameSize = (project: Pick<Project, 'kind' | 'aspect'>) =>
+  project.kind === 'story' && project.aspect === '9:16' ? {width: 1080, height: 1920} : {width: WIDTH, height: HEIGHT};
 
 /** Seconds a word takes to say, roughly matching Kokoro at speed 1. */
 const wordSeconds = (word: string) => {

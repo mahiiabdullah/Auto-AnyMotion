@@ -4,7 +4,7 @@ import {Icon, Modal} from '../ui';
 const ORDER: Category[] = ['Basics', 'Code & Math', 'AI & ML', 'Talking video'];
 
 export const TemplatePicker = ({title, current, onPick, onClose, kind}: {
-  title: string; current?: string; onPick: (id: string) => void; onClose: () => void; kind?: 'animated' | 'talking';
+  title: string; current?: string; onPick: (id: string) => void; onClose: () => void; kind?: 'animated' | 'talking' | 'story';
 }) => {
   const offered = templatesFor(kind);
   return (

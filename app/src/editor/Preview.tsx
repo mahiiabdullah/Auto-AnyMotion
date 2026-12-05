@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {Player} from '@remotion/player';
 import {Maximize, Pause, Play, Repeat, SkipBack, SkipForward, Volume2, VolumeX} from 'lucide-react';
-import {formatTime, FPS} from '../../../src/project/timing';
+import {formatTime, FPS, frameSize} from '../../../src/project/timing';
 import {StudioVideo} from '../../../src/kit/Video';
 import {useEditor} from '../state';
 import {useCtx} from './context';
@@ -14,19 +14,23 @@ export const Preview = ({slug, onFrame, onPlaying}: {slug: string; onFrame: (f: 
   const stage = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({w: 640, h: 360});
   const [muted, setMuted] = useState(false);
+  const comp = frameSize(project);
+  const ratio = comp.width / comp.height;
 
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => {
+    const fit = () => {
       const w = el.clientWidth - 44;
       const h = el.clientHeight - 70;
-      const width = Math.max(200, Math.min(w, (h * 16) / 9));
-      setSize({w: width, h: (width * 9) / 16});
-    });
+      const width = Math.max(ratio < 1 ? 160 : 200, Math.min(w, h * ratio));
+      setSize({w: width, h: width / ratio});
+    };
+    const ro = new ResizeObserver(fit);
     ro.observe(el);
+    fit();
     return () => ro.disconnect();
-  }, []);
+  }, [ratio]);
 
   useEffect(() => {
     const p = player.current;
@@ -62,8 +66,8 @@ export const Preview = ({slug, onFrame, onPlaying}: {slug: string; onFrame: (f: 
           inputProps={{slug, project, timings, data}}
           durationInFrames={Math.max(1, total)}
           fps={FPS}
-          compositionWidth={1920}
-          compositionHeight={1080}
+          compositionWidth={comp.width}
+          compositionHeight={comp.height}
           style={{width: '100%', height: '100%'}}
           controls={false}
           clickToPlay={false}
@@ -82,7 +86,7 @@ export const Preview = ({slug, onFrame, onPlaying}: {slug: string; onFrame: (f: 
           )}
         />
       </div>
-      <div className="controls" style={{width: size.w}}>
+      <div className="controls" style={{width: Math.max(size.w, 420)}}>
         <button className="btn icon" title="Previous scene" onClick={() => {
           const s = project.scenes[Math.max(0, frame - starts[scene?.id ?? ''] > 15 ? current : current - 1)];
           if (s) seek(starts[s.id]);

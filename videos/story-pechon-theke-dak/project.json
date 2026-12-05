@@ -1,0 +1,557 @@
+{
+  "version": 1,
+  "title": "পেছন থেকে ডাক",
+  "voice": "indic:bn:Arjun",
+  "speed": 1,
+  "character": "human",
+  "theme": "midnight",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": "library/music/builtin-dread-drone.wav",
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "smx6pbgxe0",
+      "template": "st-title",
+      "narration": "রাতের নিয়ম। | পর্ব এক, পেছন থেকে ডাক।",
+      "props": {
+        "episode": "পর্ব ১",
+        "title": "পেছন থেকে ডাক",
+        "set": "bamboo-path",
+        "time": "night",
+        "grade": "horror"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "chapter": "শুরু"
+    },
+    {
+      "id": "smx6pbgxe1",
+      "template": "st-shot",
+      "narration": "রাইতে কেউ পেছন থেইকা নাম ধইরা ডাকলে, | ফিরা তাকাবি না।",
+      "props": {
+        "set": "village-home",
+        "time": "night",
+        "weather": "clear",
+        "grade": "flashback",
+        "light": "lamp",
+        "shot": "medium",
+        "angle": "eye",
+        "move": "push",
+        "focus": "nani",
+        "people": [
+          {
+            "who": "nani",
+            "x": -0.4,
+            "expression": "worried",
+            "action": "talk",
+            "facing": "right"
+          },
+          {
+            "who": "rafi",
+            "x": 0.4,
+            "expression": "neutral",
+            "action": "sit",
+            "facing": "left"
+          }
+        ],
+        "bubble": "ফিরা তাকাবি না।",
+        "bubbleBy": "nani",
+        "label": "নানির নিয়ম",
+        "stamp": "",
+        "keywords": [
+          "ফিরা"
+        ],
+        "sound": "night"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "nani"
+    },
+    {
+      "id": "smx6pbgxe2",
+      "template": "st-shot",
+      "narration": "এইসব ভূত-টুত আমি বিশ্বাস করি না, নানি।",
+      "props": {
+        "set": "village-home",
+        "time": "night",
+        "weather": "clear",
+        "grade": "flashback",
+        "light": "lamp",
+        "shot": "close",
+        "angle": "eye",
+        "move": "still",
+        "focus": "rafi",
+        "people": [
+          {
+            "who": "rafi",
+            "x": 0,
+            "expression": "smirk",
+            "action": "shrug",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "night"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "rafi"
+    },
+    {
+      "id": "smx6pbgxe3",
+      "template": "st-shot",
+      "narration": "সেই রাতে টিউশনি শেষ হইতে অনেক দেরি হইলো।",
+      "props": {
+        "set": "street",
+        "time": "night",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pan-right",
+        "focus": "",
+        "people": [
+          {
+            "who": "rafi",
+            "x": 0,
+            "expression": "worried",
+            "action": "walk",
+            "facing": "right"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "রাত ১১:৪০",
+        "stamp": "",
+        "keywords": [],
+        "sound": "wind"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgxe4",
+      "template": "st-shot",
+      "narration": "বৃষ্টির মধ্যে শর্টকাট নিলাম, বাঁশঝাড়ের রাস্তা দিয়া।",
+      "props": {
+        "set": "bamboo-path",
+        "time": "night",
+        "weather": "rain",
+        "grade": "horror",
+        "light": "flashlight",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pan-right",
+        "focus": "",
+        "people": [
+          {
+            "who": "rafi",
+            "x": 0,
+            "expression": "scared",
+            "action": "walk",
+            "facing": "right"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "বাঁশঝাড়ের"
+        ],
+        "sound": "rain"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgxe5",
+      "template": "st-shot",
+      "narration": "হঠাৎ পেছন থেইকা ডাক আসলো।",
+      "props": {
+        "set": "bamboo-path",
+        "time": "night",
+        "weather": "fog",
+        "grade": "horror",
+        "light": "flashlight",
+        "shot": "close",
+        "angle": "eye",
+        "move": "shake",
+        "focus": "rafi",
+        "people": [
+          {
+            "who": "rafi",
+            "x": 0,
+            "expression": "shocked",
+            "action": "idle",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "heartbeat"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgxe6",
+      "template": "st-shot",
+      "narration": "রাফি, | দাঁড়া বাবা। আমি আম্মা।",
+      "props": {
+        "set": "bamboo-path",
+        "time": "night",
+        "weather": "fog",
+        "grade": "horror",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [],
+        "bubble": "দাঁড়া বাবা। আমি আম্মা।",
+        "bubbleBy": "ma",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "আম্মা"
+        ],
+        "sound": "drone"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "ma"
+    },
+    {
+      "id": "smx6pbgxe7",
+      "template": "st-shot",
+      "narration": "গলাটা একদম আম্মার মতো। | কিন্তু আম্মা তো এত রাইতে কখনো বাইর হয় না।",
+      "props": {
+        "set": "bamboo-path",
+        "time": "night",
+        "weather": "fog",
+        "grade": "horror",
+        "light": "flashlight",
+        "shot": "extreme",
+        "angle": "eye",
+        "move": "push",
+        "focus": "rafi",
+        "people": [
+          {
+            "who": "rafi",
+            "x": 0,
+            "expression": "scared",
+            "action": "idle",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "রাত ১২:০০",
+        "keywords": [],
+        "sound": "heartbeat"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgxe8",
+      "template": "st-headline",
+      "narration": "নানির কথা মনে পড়লো। ফিরা তাকাবি না।",
+      "props": {
+        "text": "ফিরা তাকাবি না।",
+        "highlight": "না।",
+        "small": "নানির নিয়ম",
+        "set": "bamboo-path",
+        "time": "night",
+        "grade": "horror"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgxe9",
+      "template": "st-shot",
+      "narration": "আমি দৌড় দিলাম। | পেছনে পায়ের শব্দ।",
+      "props": {
+        "set": "bamboo-path",
+        "time": "night",
+        "weather": "storm",
+        "grade": "horror",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "shake",
+        "focus": "",
+        "people": [
+          {
+            "who": "rafi",
+            "x": 0,
+            "expression": "scared",
+            "action": "run",
+            "facing": "right"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "দৌড়"
+        ],
+        "sound": "heartbeat"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgxea",
+      "template": "st-shot",
+      "narration": "বাড়ি ঢুইকা দেখি, | আম্মা ঘুমায়া আছে।",
+      "props": {
+        "set": "room",
+        "time": "night",
+        "weather": "clear",
+        "grade": "cold",
+        "light": "lamp",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "ma",
+            "x": -0.4,
+            "expression": "sleepy",
+            "action": "lie",
+            "facing": "front"
+          },
+          {
+            "who": "rafi",
+            "x": 0.55,
+            "expression": "shocked",
+            "action": "cheeks",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "আম্মা ঘর থেকে বের হয় নাই",
+        "keywords": [
+          "ঘুমায়া"
+        ],
+        "sound": "clock"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgxeb",
+      "template": "st-shot",
+      "narration": "চল্লিশ বছর আগে | আমারেও ডাকছিল রে, তোর নানার গলায়।",
+      "props": {
+        "set": "village-home",
+        "time": "night",
+        "weather": "clear",
+        "grade": "horror",
+        "light": "candle",
+        "shot": "close",
+        "angle": "eye",
+        "move": "push",
+        "focus": "nani",
+        "people": [
+          {
+            "who": "nani",
+            "x": 0,
+            "expression": "worried",
+            "action": "talk",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "৪০ বছর আগে",
+        "keywords": [
+          "নানার"
+        ],
+        "sound": "drone"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "nani"
+    },
+    {
+      "id": "smx6pbgxec",
+      "template": "st-end",
+      "narration": "আজকের গল্প এখানেই শেষ। | রাতের নিয়ম মাইনা চলেন। | কমেন্টে লিখেন, আপনার এলাকায় এমন কোনো নিয়ম আছে?",
+      "props": {
+        "title": "রাতে কখনো ফিরে তাকাবেন না",
+        "lines": [
+          "রাতের নিয়ম মাইনা চলেন।"
+        ],
+        "question": "আপনার এলাকায় এমন কোনো নিয়ম আছে?",
+        "set": "bamboo-path",
+        "time": "night",
+        "grade": "horror"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "chapter": "শেষ"
+    }
+  ],
+  "kind": "story",
+  "language": "bn",
+  "aspect": "16:9",
+  "story": {
+    "look": "flat",
+    "genre": "horror",
+    "captions": "plain",
+    "grain": true,
+    "series": "রাতের নিয়ম",
+    "accent": "#E5484D"
+  },
+  "cast": [
+    {
+      "id": "rafi",
+      "name": "রাফি",
+      "role": "College student, 19",
+      "voice": "indic:bn:Arjun",
+      "look": {
+        "body": "man",
+        "skin": "#C58C62",
+        "hair": "side",
+        "hairColor": "#1F1A17",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "shirt",
+        "top": "#4F7CB0",
+        "bottom": "#2D3340",
+        "trim": "#E9B949",
+        "pattern": "check",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "nani",
+      "name": "নানি",
+      "role": "Rafi's grandmother",
+      "voice": "piper:bn:0",
+      "look": {
+        "body": "oldwoman",
+        "skin": "#BF8A64",
+        "hair": "bun",
+        "hairColor": "#E6E2DC",
+        "head": "ghomta",
+        "headColor": "#F3F0EA",
+        "outfit": "saree",
+        "top": "#F3F0EA",
+        "bottom": "#F3F0EA",
+        "trim": "#5B8F5B",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": true
+      }
+    },
+    {
+      "id": "ma",
+      "name": "আম্মা",
+      "role": "Rafi's mother",
+      "voice": "piper:bn:8",
+      "look": {
+        "body": "oldwoman",
+        "skin": "#C08660",
+        "hair": "bun",
+        "hairColor": "#4A4440",
+        "head": "ghomta",
+        "headColor": "#E7D8B8",
+        "outfit": "saree",
+        "top": "#7A3E6B",
+        "bottom": "#E7D8B8",
+        "trim": "#2E8B57",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": true,
+        "wrinkles": true
+      }
+    }
+  ],
+  "publish": {
+    "titles": [
+      "রাতে পেছন থেকে নাম ধরে ডাকলে কখনো ফিরে তাকাবেন না",
+      "পেছন থেকে ডাক | রাতের নিয়ম পর্ব ১",
+      "আম্মার গলায় কে ডাকছিল?",
+      "বাঁশঝাড়ের রাস্তায় সেই রাতে",
+      "নানির নিয়ম ভাঙলে কী হয়?"
+    ],
+    "description": "নানি বলতেন, রাতে কেউ পেছন থেকে নাম ধরে ডাকলে ফিরে তাকাবি না। রাফি বিশ্বাস করত না। এক বৃষ্টির রাতে বাঁশঝাড়ের রাস্তায় সে শুনলো, তার মায়ের গলায় কেউ ডাকছে।\n\nরাতের নিয়ম সিরিজের পরের পর্ব দেখতে ফলো করুন। আপনার এলাকার নিয়ম কমেন্টে লিখুন।",
+    "hashtags": [
+      "#রাতের_নিয়ম",
+      "#ভৌতিক_গল্প",
+      "#ভূতের_গল্প",
+      "#বাংলা_কার্টুন",
+      "#horror",
+      "#bangla_horror",
+      "#animation"
+    ],
+    "thumbText": "ফিরে তাকাবেন না"
+  }
+}

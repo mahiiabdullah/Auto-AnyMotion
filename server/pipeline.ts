@@ -2,7 +2,7 @@
 import {execFile, spawn} from 'node:child_process';
 import {copyFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
-import {FPS, formatTime, hash, resolveTimings, stepFrames, voiceKey, sceneStarts} from '../src/project/timing.ts';
+import {FPS, formatTime, hash, resolveTimings, stepFrames, voiceKey, voiceOf, sceneStarts} from '../src/project/timing.ts';
 import type {Project, SceneTiming, Timings, VideoProps} from '../src/project/types.ts';
 import {normalizeProps, templateById} from '../src/templates/specs.ts';
 import type {JobContext} from './jobs.ts';
@@ -68,7 +68,7 @@ export const voiceScenes = async (slug: string, ids: string[] | null, ctx?: Part
     ctx?.progress?.(i / Math.max(1, todo.length), `Voicing scene ${project.scenes.indexOf(scene) + 1} of ${project.scenes.length}`);
     const key = voiceKey(scene, project);
     const file = path.join(audioDir, `${scene.id}-${key.slice(0, 10)}.wav`);
-    const built = await voice.scene({narration: scene.narration, voice: project.voice, speed: project.speed, tail: scene.tail, fps: FPS, out: file});
+    const built = await voice.scene({narration: scene.narration, voice: voiceOf(scene, project), speed: project.speed, tail: scene.tail, fps: FPS, out: file});
     const fresh = loadTimings(slug);
     const old = fresh[scene.id];
     fresh[scene.id] = {key, audio: publicPath(file), ...built, manim: null};
@@ -303,6 +303,15 @@ export const renderThumbnail = async (slug: string, signal?: AbortSignal) => {
   check(signal);
   const serveUrl = await getBundle();
   const props = videoProps(slug);
+  if (props.project.kind === 'story') {
+    // Story videos get a designed thumbnail: the main character big, with bold words.
+    const {renderStill, selectComposition} = await import('@remotion/renderer');
+    const composition = await selectComposition({serveUrl, id: 'story-thumb', inputProps: props, chromiumOptions: chromium(), logLevel: 'error'});
+    const output = path.join(ensureDir(paths.out(slug)), 'thumbnail.jpg');
+    await renderStill({serveUrl, composition, inputProps: props, frame: 0, output, imageFormat: 'jpeg', jpegQuality: 92, chromiumOptions: chromium(), logLevel: 'error'});
+    emit('projects', {});
+    return output;
+  }
   const composition = await selectStudio(serveUrl, props);
   const first = props.project.scenes[0];
   if (!first) return null;
@@ -356,6 +365,16 @@ export const writeExtras = (slug: string) => {
   if (chapters.length && chapters[0].at !== 0) chapters.unshift({at: 0, name: 'Intro'});
   const lines = [project.title, '', 'Chapters:', ...chapters.map((c) => `${formatTime(c.at)} ${c.name}`), ''];
   writeFileSync(path.join(out, 'chapters.txt'), lines.join('\n'));
+  const pub = project.publish;
+  if (project.kind === 'story' && pub) {
+    const text = [
+      'Title ideas:', ...pub.titles.map((t, i) => `${i + 1}. ${t}`), '',
+      'Description:', pub.description, '',
+      pub.hashtags.map((h) => (h.startsWith('#') ? h : `#${h}`)).join(' '), '',
+      `Thumbnail text: ${pub.thumbText}`, '',
+    ].join('\n');
+    writeFileSync(path.join(out, 'publish.txt'), text);
+  }
 };
 
 // ---------- pronunciation check ----------

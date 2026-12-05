@@ -1,6 +1,7 @@
 // Voices, themes and defaults offered in the app.
 import type {Character, Language, Project, ProjectScene, TalkStyle, ThemeName} from './types.ts';
 import {templateById} from '../templates/specs.ts';
+import {fixLook, storyOf} from '../story/options.ts';
 
 /**
  * engine 'kokoro': built in, fast. engine 'indic': AI4Bharat Indic Parler-TTS (Bengali and Hindi).
@@ -138,9 +139,15 @@ export const upgradeProject = (raw: Partial<Project> & {scenes?: Partial<Project
         preset: raw.style?.preset ?? (raw.style?.look === 'dark' ? 'midnight' : 'clean'),
         captions: {...DEFAULT_STYLE.captions, ...(raw.style?.captions ?? {})}},
     } : {}),
+    ...(raw.kind === 'story' ? {
+      aspect: raw.aspect === '9:16' ? '9:16' : '16:9',
+      story: storyOf(raw),
+      cast: (raw.cast ?? []).map((c, i) => ({id: String(c.id || `c${i + 1}`), name: String(c.name ?? ''), role: String(c.role ?? ''),
+        voice: String(c.voice ?? ''), look: fixLook(c.look)})),
+    } : {}),
     scenes: (raw.scenes ?? []).map((s) => ({
       id: s.id ?? newSceneId(),
-      template: s.template ?? 'talk',
+      template: s.template ?? (raw.kind === 'story' ? 'st-shot' : 'talk'),
       narration: s.narration ?? '',
       props: s.props ?? {},
       host: {side: s.host?.side ?? 'auto', mood: s.host?.mood ?? 'auto'},
@@ -151,6 +158,7 @@ export const upgradeProject = (raw: Partial<Project> & {scenes?: Partial<Project
       ...(s.manim ? {manim: s.manim} : {}),
       ...(s.clip ? {clip: {start: Number(s.clip.start) || 0, end: Number(s.clip.end) || 0}} : {}),
       ...(s.layout ? {layout: s.layout} : {}),
+      ...(s.speaker ? {speaker: String(s.speaker)} : {}),
       ...(s.camera ? {camera: {zoom: s.camera.zoom ?? 1, x: s.camera.x ?? 0.5, y: s.camera.y ?? 0.4, push: Boolean(s.camera.push),
         auto: s.camera.auto ?? false}} : {}),
     })),

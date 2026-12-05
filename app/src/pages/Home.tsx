@@ -93,6 +93,7 @@ export const Home = () => {
                   <span>{timeAgo(v.updated)}</span>
                   {v.custom ? <span className="pill" title="Has hand-coded scenes">Code</span> : null}
                   {v.kind === 'talking' ? <span className="pill accent" title="Built on a recording of a speaker">Talking</span> : null}
+                  {v.kind === 'story' ? <span className="pill accent" title="Drawn characters act out a story">Story</span> : null}
                   {v.language && v.language !== 'en' ? <span className="pill">{v.language === 'bn' ? 'বাংলা' : 'हिन्दी'}</span> : null}
                 </div>
               </div>

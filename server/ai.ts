@@ -210,7 +210,7 @@ export const chooseProvider = async (s = loadSettings()): Promise<Provider | nul
 };
 
 /** `temperature`: low for exact lookups (fixing transcripts), higher for writing. */
-const ask = async (system: string, user: string, ctx: Partial<JobContext>, expectedChars: number, temperature?: number) => {
+export const ask = async (system: string, user: string, ctx: Partial<JobContext>, expectedChars: number, temperature?: number) => {
   const s = loadSettings();
   const provider = await chooseProvider(s);
   if (!provider) throw new Error('No AI is available. Add a Puku or Gemini key, or install a local model, in Settings.');
@@ -275,7 +275,7 @@ Rules:
 - "chapter" is a 1 to 4 word chapter name for the scene.
 - Reply with JSON only.`;
 
-const languageRule = (lang: Language | undefined) =>
+export const languageRule = (lang: Language | undefined) =>
   !lang || lang === 'en' ? '' : `\n- Write ALL narration and ALL on-screen text in ${languageName(lang)} (${lang === 'bn' ? 'বাংলা' : 'हिन्दी'}), in natural everyday language. Keep code and numbers as they are. JSON keys and template ids stay in English.${lang === 'bn'
     ? ' Use standard Bangladeshi Bengali (চলিত ভাষা as spoken in Bangladesh). In "narration" only, write English words in Bengali script (পাইথন, গিট, ভ্যারিয়েবল) so the voice can say them; short acronyms like AI or GPU may stay in Latin letters.'
     : ''}`;
@@ -284,7 +284,7 @@ const system = (lang?: Language) => RULES.replace('{CATALOG}', catalog()).replac
 
 const SHAPE = `{"title": "...", "scenes": [{"template": "title", "chapter": "Intro", "narration": "...", "props": {...}}]}`;
 
-const cleanNarration = (text: unknown) =>
+export const cleanNarration = (text: unknown) =>
   String(text ?? '')
     .replace(/[*_#`]/g, '')
     .replace(/\s+/g, ' ')

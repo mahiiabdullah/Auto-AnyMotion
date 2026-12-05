@@ -13,6 +13,7 @@ out/
 public/videos/
 public/cache/
 public/library/music/builtin-*.wav
+public/sfx/story/
 src/generated/
 desktop/node-path.txt
 
