@@ -1,6 +1,6 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Pause, Play} from 'lucide-react';
-import {VOICES} from '../../../src/project/catalog';
+import {VOICES, type Voice} from '../../../src/project/catalog';
 import type {Language} from '../../../src/project/types';
 import {api} from '../api';
 import {toast} from '../state';
@@ -28,18 +28,32 @@ export const usePreview = () => {
   return {state, play};
 };
 
+/** Your own voices (scripts/myvoice.py), asked from the server once. */
+let mineCache: Promise<Voice[]> | null = null;
+const useMyVoices = () => {
+  const [list, setList] = useState<Voice[]>([]);
+  useEffect(() => {
+    mineCache ??= api.get<Voice[]>('/voice/mine').catch(() => []);
+    void mineCache.then(setList);
+  }, []);
+  return list;
+};
+
 export const VoicePicker = ({value, onChange, speed = 1, language = 'en'}: {
   value: string; onChange: (v: string) => void; speed?: number; language?: Language;
 }) => {
   const {state, play} = usePreview();
-  const mine = VOICES.filter((v) => v.lang === language);
-  const engine = (e: 'kokoro' | 'indic' | 'bangla') =>
-    language === 'en' ? '' : e === 'bangla' ? ' · Bangladeshi accent, fast' : e === 'indic' ? ' · natural, expressive (Indic Parler)' : ' · fast (Kokoro)';
-  const groups = (['bangla', 'indic', 'kokoro'] as const).flatMap((e) => [
-    {label: `Male voices${engine(e)}`, voices: mine.filter((v) => v.gender === 'male' && v.engine === e)},
-    {label: `Female voices${engine(e)}`, voices: mine.filter((v) => v.gender === 'female' && v.engine === e)},
-    {label: `Bangladeshi speakers (Piper, very fast)`, voices: mine.filter((v) => v.gender === 'unknown' && v.engine === e)},
-  ]).filter((g) => g.voices.length);
+  const own = useMyVoices().filter((v) => v.lang === language);
+  const actors = VOICES.filter((v) => v.lang === language);
+  const mine = [...own, ...actors];
+  const engine = (e: 'kokoro' | 'indic' | 'bangla' | 'banglabox' | 'f5') =>
+    language === 'en' ? '' : e === 'f5' ? ' · Bangladeshi accent (F5), act emotions, slowest' : e === 'banglabox' ? ' · Bangladeshi actors, act emotions, slow' : e === 'bangla' ? ' · Bangladeshi accent, fast'
+      : e === 'indic' ? ' · natural, expressive (Indic Parler)' : ' · fast (Kokoro)';
+  const groups = [{label: 'My voices · slow', voices: own}, ...(['f5', 'banglabox', 'bangla', 'indic', 'kokoro'] as const).flatMap((e) => [
+    {label: `Male voices${engine(e)}`, voices: actors.filter((v) => v.gender === 'male' && v.engine === e)},
+    {label: `Female voices${engine(e)}`, voices: actors.filter((v) => v.gender === 'female' && v.engine === e)},
+    {label: `Bangladeshi speakers (Piper, very fast)`, voices: actors.filter((v) => v.gender === 'unknown' && v.engine === e)},
+  ])].filter((g) => g.voices.length);
   const known = mine.some((v) => v.id === value);
   return (
     <div className="row">

@@ -6,7 +6,7 @@ import path from 'node:path';
 import {getRequestListener} from '@hono/node-server';
 import {Hono} from 'hono';
 import {streamSSE} from 'hono/streaming';
-import {DEFAULT_STYLE, DEFAULT_VOICE, newProject, newScene, voiceLanguage} from '../src/project/catalog.ts';
+import {BANGLABOX_NARRATOR, DEFAULT_STYLE, F5_NARRATOR, DEFAULT_VOICE, newProject, newScene, voiceLanguage} from '../src/project/catalog.ts';
 import {GENRES, genreMusic, storyOf} from '../src/story/options.ts';
 import {hash} from '../src/project/timing.ts';
 import type {Aspect, DesignPreset, Genre, Language, Project, StoryLook} from '../src/project/types.ts';
@@ -21,7 +21,7 @@ import {
   assertSlug, createProject, duplicateProject, exportsOf, listHistory, listProjects, loadData, loadProject, loadTimings,
   restoreSnapshot, saveProject, snapshot, summary, trashProject, writeRegistry,
 } from './store.ts';
-import {banglaInstalled, cliLogin, indicInstalled, indicModelCached, voice} from './voice.ts';
+import {actorEngine, banglaInstalled, banglaboxInstalled, cliLogin, f5Installed, indicInstalled, indicModelCached, myVoices, voice} from './voice.ts';
 import {analyzeSource, beatsFromGroups, ensureSourceLinked, hasOriginal, markReveal, needsAnalysis, saveSource, simpleBeats, sourceInfo, transcribeSource} from './talking.ts';
 
 const PREFERRED_PORT = Number(process.env.STUDIO_PORT ?? 17470);
@@ -95,7 +95,7 @@ app.post('/projects', async (c) => {
   const language: Language = ['en', 'bn', 'hi'].includes(body.language ?? '') ? body.language! : 'en';
   const title = (body.title ?? '').trim() || 'Untitled video';
   const chosenVoice = body.voice && voiceLanguage(body.voice) === language ? body.voice
-    : language === 'en' ? s.defaults.voice : DEFAULT_VOICE[language];
+    : language === 'en' ? s.defaults.voice : language === 'bn' && f5Installed() ? F5_NARRATOR : language === 'bn' && banglaboxInstalled() ? BANGLABOX_NARRATOR : DEFAULT_VOICE[language];
   const base = newProject(title, {voice: chosenVoice, character: body.character ?? s.defaults.character,
     theme: body.theme ?? s.defaults.theme});
   base.language = language;
@@ -293,8 +293,10 @@ app.post('/projects/:slug/talking/plan', async (c) => {
 
 app.get('/voice/status', (c) => {
   const s = loadSettings();
-  return c.json({indicInstalled: indicInstalled(), indicModelCached: indicModelCached(), hasHfToken: Boolean(s.voice.hfToken) || cliLogin(), banglaInstalled: banglaInstalled()});
+  return c.json({indicInstalled: indicInstalled(), indicModelCached: indicModelCached(), hasHfToken: Boolean(s.voice.hfToken) || cliLogin(), banglaInstalled: banglaInstalled(), banglaboxInstalled: banglaboxInstalled(), f5Installed: f5Installed(), actors: actorEngine()});
 });
+
+app.get('/voice/mine', (c) => c.json(actorEngine() ? myVoices() : []));
 
 app.post('/projects/:slug/open', async (c) => {
   const slug = c.req.param('slug');
@@ -311,7 +313,7 @@ app.post('/projects/:slug/open', async (c) => {
 
 app.post('/voice/preview', async (c) => {
   const {voice: id, text, speed} = await c.req.json<{voice: string; text: string; speed?: number}>();
-  if (!/^[a-z]{2}_[a-z]+$/.test(id) && !/^(indic|bd):(bn|hi):[A-Za-z]+$/.test(id) && !/^piper:bn:\d{1,2}$/.test(id)) return c.json({error: 'Unknown voice'}, 400);
+  if (!/^[a-z]{2}_[a-z]+$/.test(id) && !/^(indic|bd):(bn|hi):[A-Za-z]+$/.test(id) && !/^piper:bn:\d{1,2}$/.test(id) && !/^(bb|f5):bn:([mf]\d{1,2}|my-[a-z0-9-]+)$/.test(id)) return c.json({error: 'Unknown voice'}, 400);
   const lang = voiceLanguage(id);
   const sample = (text || (lang === 'bn' ? 'নমস্কার! আমি এই ভিডিওর ধারাভাষ্যকার।' : lang === 'hi' ? 'नमस्ते! मैं इस वीडियो का सूत्रधार हूँ।'
     : 'Hi! I will be your narrator for this video.')).slice(0, 400);

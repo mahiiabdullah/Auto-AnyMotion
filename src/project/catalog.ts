@@ -6,8 +6,13 @@ import {fixLook, storyOf} from '../story/options.ts';
 /**
  * engine 'kokoro': built in, fast. engine 'indic': AI4Bharat Indic Parler-TTS (Bengali and Hindi).
  * engine 'bangla': a Bangladeshi Bengali VITS voice. Both extra engines install with scripts/setup-indic.ps1.
+ * engine 'banglabox': Bangladeshi actors' voices that act emotions (BanglaBox Chatterbox + SUBESCO voice bank),
+ * installed with scripts/setup-banglabox.ps1. Slow on CPU (about 10x real time).
+ * engine 'f5': the same voice bank (and your own voices) read by IndicF5_Bangladeshi, which copies the speaker's rhythm
+ * and accent too; final vowels are written out so it speaks Bangladeshi Bengali. Installed with scripts/setup-f5.ps1.
+ * Slowest (about 15x real time) and the most natural Bangladeshi accent.
  */
-export type Engine = 'kokoro' | 'indic' | 'bangla';
+export type Engine = 'kokoro' | 'indic' | 'bangla' | 'banglabox' | 'f5';
 export type Voice = {id: string; name: string; gender: 'male' | 'female' | 'unknown'; accent: string; lang: Language; engine: Engine};
 
 export const LANGUAGES: {id: Language; name: string; native: string}[] = [
@@ -31,7 +36,17 @@ const indic = (lang: 'bn' | 'hi', name: string, gender: Voice['gender']): Voice 
   ({id: `indic:${lang}:${name}`, name, gender, accent: lang === 'bn' ? 'Bengali (India)' : 'Hindi', lang, engine: 'indic'});
 
 export const engineOf = (id: string): Engine =>
-  id.startsWith('indic:') ? 'indic' : id.startsWith('bd:') || id.startsWith('piper:') ? 'bangla' : 'kokoro';
+  id.startsWith('indic:') ? 'indic' : id.startsWith('f5:') ? 'f5' : id.startsWith('bb:') ? 'banglabox' : id.startsWith('bd:') || id.startsWith('piper:') ? 'bangla' : 'kokoro';
+
+// BanglaBox voices: the 20 SUBESCO actors (CC BY 4.0), numbered by pitch, deepest first (scripts/voicebank.py).
+const BB_MALE = ['Rafiq', 'Kamal', 'Shafiq', 'Habib', 'Jamil', 'Tanvir', 'Sabbir', 'Nayeem', 'Rakib', 'Shuvo'];
+const BB_FEMALE = ['Rokeya', 'Nasrin', 'Shirin', 'Farzana', 'Sumaiya', 'Tania', 'Nusrat', 'Mitu', 'Priya', 'Tisha'];
+const bb = (gender: 'male' | 'female', n: number): Voice => ({
+  id: `bb:bn:${gender[0]}${n + 1}`, name: (gender === 'male' ? BB_MALE : BB_FEMALE)[n], gender, accent: 'Bangladeshi actor', lang: 'bn', engine: 'banglabox',
+});
+const f5 = (gender: 'male' | 'female', n: number): Voice => ({
+  ...bb(gender, n), id: `f5:bn:${gender[0]}${n + 1}`, accent: 'Bangladeshi accent', engine: 'f5',
+});
 export const isIndicVoice = (id: string) => engineOf(id) === 'indic';
 
 export const VOICES: Voice[] = [
@@ -40,6 +55,10 @@ export const VOICES: Voice[] = [
   ...['af_heart', 'af_bella', 'af_nicole', 'af_sarah', 'af_nova', 'af_sky', 'af_aoede', 'af_kore', 'af_alloy', 'af_jessica', 'af_river']
     .map((id) => v(id, 'female')),
   ...['bf_emma', 'bf_isabella', 'bf_alice', 'bf_lily'].map((id) => v(id, 'female')),
+  ...BB_MALE.map((_, n) => f5('male', n)),
+  ...BB_FEMALE.map((_, n) => f5('female', n)),
+  ...BB_MALE.map((_, n) => bb('male', n)),
+  ...BB_FEMALE.map((_, n) => bb('female', n)),
   // Bangladeshi Bengali: EMTIAZZ/bangladeshi-bangla-tts-vits (Apache 2.0), trained for Bangladeshi pronunciation.
   {id: 'bd:bn:Dhaka', name: 'Dhaka', gender: 'female', accent: 'Bangladeshi', lang: 'bn', engine: 'bangla'},
   // Piper bn_BD (MIT model, Google's Bangladeshi recordings, OpenSLR 37): the 8 Bangladeshi speakers that pronounced
@@ -60,8 +79,12 @@ export const voiceById = (id: string) => VOICES.find((x) => x.id === id);
 
 /** The voice a new video in this language starts with. */
 export const DEFAULT_VOICE: Record<Language, string> = {en: 'am_michael', bn: 'piper:bn:5', hi: 'indic:hi:Rohit'};
+/** New Bengali videos use this actor voice when the BanglaBox voices are installed (much more natural, but slow). */
+export const BANGLABOX_NARRATOR = 'bb:bn:m5';
+/** New Bengali videos use this one when the F5 engine is installed (the most natural Bangladeshi accent). */
+export const F5_NARRATOR = 'f5:bn:m5';
 
-export const voiceLanguage = (id: string): Language => voiceById(id)?.lang ?? 'en';
+export const voiceLanguage = (id: string): Language => voiceById(id)?.lang ?? (/:bn:/.test(id) ? 'bn' : /:hi:/.test(id) ? 'hi' : 'en');
 
 export const DEFAULT_STYLE: TalkStyle = {
   look: 'light',

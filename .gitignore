@@ -4,6 +4,7 @@ node_modules/
 .venv-indic/
 .venv-bangla/
 .venv-chatterbox/
+.venv-f5/
 __pycache__/
 *.pyc
 

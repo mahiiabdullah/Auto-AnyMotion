@@ -2,7 +2,7 @@
 import {execFile, spawn} from 'node:child_process';
 import {copyFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
-import {FPS, formatTime, hash, resolveTimings, stepFrames, voiceKey, voiceOf, sceneStarts} from '../src/project/timing.ts';
+import {FPS, emotionOf, formatTime, hash, resolveTimings, stepFrames, voiceKey, voiceOf, sceneStarts} from '../src/project/timing.ts';
 import type {Project, SceneTiming, Timings, VideoProps} from '../src/project/types.ts';
 import {normalizeProps, templateById} from '../src/templates/specs.ts';
 import type {JobContext} from './jobs.ts';
@@ -68,7 +68,8 @@ export const voiceScenes = async (slug: string, ids: string[] | null, ctx?: Part
     ctx?.progress?.(i / Math.max(1, todo.length), `Voicing scene ${project.scenes.indexOf(scene) + 1} of ${project.scenes.length}`);
     const key = voiceKey(scene, project);
     const file = path.join(audioDir, `${scene.id}-${key.slice(0, 10)}.wav`);
-    const built = await voice.scene({narration: scene.narration, voice: voiceOf(scene, project), speed: project.speed, tail: scene.tail, fps: FPS, out: file});
+    const built = await voice.scene({narration: scene.narration, voice: voiceOf(scene, project), emotion: emotionOf(scene, project), speed: project.speed,
+      tail: scene.tail, fps: FPS, out: file}, (line) => line.startsWith('take ') && ctx?.progress?.(i / Math.max(1, todo.length), `Voicing scene ${project.scenes.indexOf(scene) + 1} of ${project.scenes.length}: ${line}`));
     const fresh = loadTimings(slug);
     const old = fresh[scene.id];
     fresh[scene.id] = {key, audio: publicPath(file), ...built, manim: null};

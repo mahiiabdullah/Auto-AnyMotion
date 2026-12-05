@@ -8,7 +8,7 @@ import {voiceForCast} from '../src/story/voices.ts';
 import {normalizeProps, templateById, templatesFor} from '../src/templates/specs.ts';
 import {ask, autoMarkers, cleanNarration, languageRule} from './ai.ts';
 import type {JobContext} from './jobs.ts';
-import {indicInstalled} from './voice.ts';
+import {actorEngine, indicInstalled} from './voice.ts';
 
 const DOC: Genre[] = ['history', 'war', 'politics', 'economy', 'philosophy', 'science', 'biography'];
 export const isDocumentary = (g: Genre) => DOC.includes(g);
@@ -99,7 +99,8 @@ const castFrom = (raw: any, lang: Language): CastMember[] => {
     out.push(member);
   }
   const indic = indicInstalled();
-  out.forEach((m, i) => { m.voice = voiceForCast(m, lang, i, out, indic); });
+  const actors = actorEngine();
+  out.forEach((m, i) => { m.voice = voiceForCast(m, lang, i, out, indic, actors); });
   return out;
 };
 

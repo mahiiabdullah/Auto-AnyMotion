@@ -1,7 +1,7 @@
 // Picking a voice for each cast member: by language, gender and age, different from the others where possible.
 // Measured pitch of the Bangladeshi voices (median, same line): Dhaka 237 Hz, Meghna (10) 210, Madhumati (3) 201,
 // Jamuna (2) 192, Teesta (1) 182, Karnaphuli (5) 179, Padma (6) 179, Surma (8) 178, Rupsha (0) 175: all female.
-// Male Bengali characters therefore use the Indic Parler male voices when they are installed.
+// Male Bengali characters therefore use the BanglaBox actor voices, or else the Indic Parler male voices, when installed.
 import type {CastMember, Language} from '../project/types.ts';
 
 const isFemale = (m: CastMember) => ['woman', 'girl', 'oldwoman'].includes(m.look.body);
@@ -23,11 +23,25 @@ const POOLS: Record<Language, Record<'male' | 'female', Record<'kid' | 'adult' |
   },
 };
 
+/**
+ * Bengali with the BanglaBox actor voices installed: real Bangladeshi men and women that act the scene's emotion.
+ * Voices are numbered by pitch (1 = deepest), so elders get the deepest and children the highest.
+ */
+const BANGLABOX: Record<'male' | 'female', Record<'kid' | 'adult' | 'old', string[]>> = {
+  male: {kid: ['bb:bn:m10', 'bb:bn:m9'], adult: ['bb:bn:m5', 'bb:bn:m3', 'bb:bn:m6', 'bb:bn:m4', 'bb:bn:m7', 'bb:bn:m8'], old: ['bb:bn:m1', 'bb:bn:m2']},
+  female: {kid: ['bb:bn:f10', 'bb:bn:f9'], adult: ['bb:bn:f5', 'bb:bn:f4', 'bb:bn:f6', 'bb:bn:f3', 'bb:bn:f7', 'bb:bn:f8'], old: ['bb:bn:f1', 'bb:bn:f2']},
+};
+
 /** Fallbacks when the Indic voices are not installed: Bangladeshi voices for men too (they are all female-pitched). */
 const NO_INDIC: Partial<Record<Language, string[]>> = {bn: ['piper:bn:0', 'piper:bn:8', 'piper:bn:6', 'piper:bn:1'], hi: ['hm_omega', 'hm_psi', 'hf_alpha', 'hf_beta']};
 
-export const voiceForCast = (m: CastMember, lang: Language, index: number, all: CastMember[], indic = true): string => {
-  const pool = POOLS[lang][isFemale(m) ? 'female' : 'male'][age(m)].filter((v) => indic || !v.startsWith('indic:'));
+/** Which actor voices are installed: 'f5' (the same actors read by the F5 engine), 'bb' (BanglaBox) or none. */
+export type ActorEngine = 'f5' | 'bb' | false;
+
+export const voiceForCast = (m: CastMember, lang: Language, index: number, all: CastMember[], indic = true, actors: ActorEngine | boolean = false): string => {
+  const engine = actors === true ? 'bb' : actors;
+  const pool = (lang === 'bn' && engine ? BANGLABOX : POOLS[lang])[isFemale(m) ? 'female' : 'male'][age(m)]
+    .map((v) => (engine === 'f5' ? v.replace(/^bb:/, 'f5:') : v)).filter((v) => indic || !v.startsWith('indic:'));
   const candidates = pool.length ? pool : NO_INDIC[lang] ?? POOLS.en.male.adult;
   const taken = new Set(all.slice(0, index).map((c) => c.voice).filter(Boolean));
   return candidates.find((v) => !taken.has(v)) ?? candidates[index % candidates.length];

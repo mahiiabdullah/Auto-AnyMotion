@@ -1,12 +1,15 @@
 // Talks to the Python voice workers, which keep their models loaded:
 //  - python/voice_worker.py (Kokoro voices, Whisper speech recognition, video probing) in .venv
 //  - python/indic_worker.py (Bengali and Hindi Indic Parler voices) in .venv-indic, optional
+//  - python/bangla_worker.py (Bangladeshi VITS and Piper voices) in .venv-bangla, optional
+//  - python/banglabox_worker.py (BanglaBox actor voices that act emotions) in .venv-chatterbox, optional
+//  - python/f5_worker.py (the same voices read by IndicF5_Bangladeshi, Bangladeshi accent) in .venv-f5, optional
 import {spawn, type ChildProcessWithoutNullStreams} from 'node:child_process';
-import {createWriteStream, existsSync} from 'node:fs';
+import {createWriteStream, existsSync, readFileSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {engineOf} from '../src/project/catalog.ts';
-import {BANGLA_PYTHON, INDIC_PYTHON, PYTHON, STATE_DIR, ensureDir, p} from './paths.ts';
+import {engineOf, type Voice} from '../src/project/catalog.ts';
+import {BANGLA_PYTHON, CHATTERBOX_PYTHON, F5_PYTHON, INDIC_PYTHON, PYTHON, STATE_DIR, ensureDir, p} from './paths.ts';
 import {loadSettings} from './settings.ts';
 
 type Pending = {resolve: (v: any) => void; reject: (e: Error) => void; onLog?: (line: string) => void};
@@ -22,6 +25,28 @@ export const indicModelCached = () => existsSync(path.join(hubDir(), 'models--ai
 export const banglaInstalled = () => existsSync(BANGLA_PYTHON);
 /** A login made with `hf auth login` (the libraries use it automatically when no token is set in Settings). */
 export const cliLogin = () => existsSync(path.join(process.env.HF_HOME ?? path.join(os.homedir(), '.cache', 'huggingface'), 'token'));
+/** BanglaBox voices: the environment, the voice bank (scripts/voicebank.py) and the model. */
+export const banglaboxInstalled = () => existsSync(CHATTERBOX_PYTHON) && existsSync(p('models', 'voicebank', 'voices.json'));
+/** F5 voices: the environment and the voice bank (the model downloads on first use). */
+export const f5Installed = () => existsSync(F5_PYTHON) && existsSync(p('models', 'voicebank', 'voices.json'));
+const f5Cached = () => existsSync(path.join(hubDir(), 'models--actorcritic--IndicF5_Bangladeshi'));
+/** Which engine reads the actor voices and your own voices: F5 when installed (most natural accent), else BanglaBox. */
+export const actorEngine = (): 'f5' | 'bb' | false => (f5Installed() ? 'f5' : banglaboxInstalled() ? 'bb' : false);
+
+/** Your own voices (scripts/myvoice.py), next to the actors. Ids f5:bn:my-<key> (or bb:bn:my-<key> without F5). */
+export const myVoices = (): Voice[] => {
+  const file = p('models', 'myvoices', 'voices.json');
+  if (!existsSync(file)) return [];
+  try {
+    const list = JSON.parse(readFileSync(file, 'utf8')).voices as {id: string; name: string; gender: 'male' | 'female'}[];
+    const f5 = f5Installed();
+    return list.map((v) => ({id: f5 ? v.id.replace(/^bb:/, 'f5:') : v.id, name: v.name, gender: v.gender, accent: 'My voice', lang: 'bn',
+      engine: f5 ? 'f5' : 'banglabox'}));
+  } catch {
+    return [];
+  }
+};
+const banglaboxCached = () => existsSync(path.join(hubDir(), 'models--Banglabox--chatterbox-bangla-tts'));
 const banglaModelCached = () => existsSync(path.join(hubDir(), 'models--EMTIAZZ--bangladeshi-bangla-tts-vits'));
 
 class Worker {
@@ -139,11 +164,25 @@ const indic = new Worker('indic-voice', () => INDIC_PYTHON, 'indic_worker.py', (
 const bangla = new Worker('bangla-voice', () => BANGLA_PYTHON, 'bangla_worker.py',
   (): Record<string, string> => (banglaModelCached() ? {HF_HUB_OFFLINE: '1'} : {}));
 
+const banglabox = new Worker('banglabox-voice', () => CHATTERBOX_PYTHON, 'banglabox_worker.py',
+  (): Record<string, string> => (banglaboxCached() ? {HF_HUB_OFFLINE: '1'} : {}));
+
+const f5 = new Worker('f5-voice', () => F5_PYTHON, 'f5_worker.py',
+  (): Record<string, string> => (f5Cached() ? {HF_HUB_OFFLINE: '1'} : {}));
+
 const engineFor = (voiceId: string) => {
   const engine = engineOf(voiceId);
   if (engine === 'kokoro') return kokoro;
+  if (engine === 'f5') {
+    if (!f5Installed()) throw new Error('The F5 Bangladeshi voices are not installed yet. Run scripts\\setup-f5.ps1 once.');
+    return f5;
+  }
+  if (engine === 'banglabox') {
+    if (!banglaboxInstalled()) throw new Error('The BanglaBox voices are not installed yet. Run scripts\\setup-banglabox.ps1 once.');
+    return banglabox;
+  }
   if (engine === 'bangla') {
-    if (!banglaInstalled()) throw new Error('The Bangladeshi voice is not installed yet. Run scripts\setup-indic.ps1 once (see Settings).');
+    if (!banglaInstalled()) throw new Error('The Bangladeshi voice is not installed yet. Run scripts\\setup-indic.ps1 once (see Settings).');
     return bangla;
   }
   if (!indicInstalled()) {
@@ -160,9 +199,9 @@ export type Transcript = {words: {text: string; start: number; end: number; p: n
 
 export const voice = {
   warm: () => kokoro.call<{pong: boolean}>({cmd: 'ping'}),
-  scene: (args: {narration: string; voice: string; speed: number; tail: number; fps: number; out: string}) =>
-    engineFor(args.voice).call<BuiltScene>({cmd: 'scene', ...args}),
-  preview: (args: {text: string; voice: string; speed: number; out: string}) =>
+  scene: (args: {narration: string; voice: string; emotion?: string; speed: number; tail: number; fps: number; out: string}, onLog?: (line: string) => void) =>
+    engineFor(args.voice).call<BuiltScene>({cmd: 'scene', ...args}, onLog),
+  preview: (args: {text: string; voice: string; emotion?: string; speed: number; out: string}) =>
     engineFor(args.voice).call<{seconds: number}>({cmd: 'preview', ...args}),
   /** Speech to text with word times. `model` 'base.en' (quick English check) or a multilingual Whisper model. */
   transcribe: (file: string, options: {model?: string; language?: string; prompt?: string} = {}, onProgress?: (done: number, total: number) => void) =>
@@ -181,8 +220,10 @@ export const voice = {
     kokoro.stop();
     indic.stop();
     bangla.stop();
+    banglabox.stop();
+    f5.stop();
   },
   get running() {
-    return Boolean(kokoro.child || indic.child || bangla.child);
+    return Boolean(kokoro.child || indic.child || bangla.child || banglabox.child || f5.child);
   },
 };

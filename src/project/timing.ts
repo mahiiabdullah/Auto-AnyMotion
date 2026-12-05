@@ -45,8 +45,33 @@ export const voiceOf = (scene: ProjectScene, project: Project) => {
   return project.cast?.find((c) => c.id === scene.speaker)?.voice || project.voice;
 };
 
-export const voiceKey = (scene: ProjectScene, project: Project) =>
-  hash([VOICE_VERSION, scene.narration.trim(), voiceOf(scene, project), project.speed, scene.tail].join('\u0001'));
+/** Character expression → the emotion the BanglaBox voices act (one reference clip per emotion). */
+const EMOTION: Record<string, string> = {
+  angry: 'angry', determined: 'angry', sad: 'sad', crying: 'sad', scared: 'fear', worried: 'fear', shocked: 'surprise',
+  happy: 'happy', laugh: 'happy', love: 'happy', smirk: 'happy',
+};
+
+/**
+ * How a story scene's line is said, from the speaker's face in the shot: the speaking character, or for narration
+ * the cast member who shares the narrator's voice. 'neutral' when nobody matching is in the shot.
+ */
+export const emotionOf = (scene: ProjectScene, project: Project) => {
+  if (project.kind !== 'story') return 'neutral';
+  const who = scene.speaker || project.cast?.find((c) => c.voice === project.voice)?.id;
+  const people = Array.isArray(scene.props?.people) ? (scene.props.people as {who?: string; expression?: string}[]) : [];
+  const face = people.find((p) => p.who === who)?.expression;
+  return (face && EMOTION[face]) || 'neutral';
+};
+
+/** Voices that act emotions: their audio depends on the emotion too. */
+export const actsEmotion = (voiceId: string) => voiceId.startsWith('bb:') || voiceId.startsWith('f5:');
+
+export const voiceKey = (scene: ProjectScene, project: Project) => {
+  const id = voiceOf(scene, project);
+  const parts = [VOICE_VERSION, scene.narration.trim(), id, project.speed, scene.tail];
+  if (actsEmotion(id)) parts.push(emotionOf(scene, project));
+  return hash(parts.join('\u0001'));
+};
 
 /** Frame size in pixels. Story videos can be vertical. */
 export const frameSize = (project: Pick<Project, 'kind' | 'aspect'>) =>

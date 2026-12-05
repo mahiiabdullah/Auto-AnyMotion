@@ -42,6 +42,8 @@ const Voices = () => {
                   </button>
                   <div className="grow"><div style={{fontWeight: 700}}>{v.name}</div>
                     <div className="help" style={{margin: 0}}>{lang === 'en' ? `${v.accent} English` : v.id.startsWith('piper:') ? 'Bangladeshi · very fast'
+                      : v.engine === 'f5' ? 'Bangladeshi accent (F5) · acts emotions · slowest'
+                      : v.engine === 'banglabox' ? 'Bangladeshi actor · acts emotions · slow'
                       : v.engine === 'bangla' ? 'Bangladeshi accent · fast'
                       : v.engine === 'indic' ? `${v.accent} · natural` : 'Hindi · fast (Kokoro)'}</div></div>
                   {lang !== 'en' ? null : isDefault ? <span className="pill good">Default</span> : (

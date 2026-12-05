@@ -1,11 +1,12 @@
 // Story video settings: format and look, the cast (each with a drawn look and a voice), and the publish pack.
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Copy, Plus, Sparkles, Trash2, Users} from 'lucide-react';
 import type {Aspect, CastMember, Genre, Project, PuppetLook, StoryStyle} from '../../../src/project/types';
 import {GENRES, LOOK_CHOICES, PRESETS, SKIN_TONES, castMember, fixLook, storyOf} from '../../../src/story/options';
 import {Puppet} from '../../../src/story/Puppet';
 import {voiceForCast} from '../../../src/story/voices';
 import {VoicePicker} from '../pages/VoicePicker';
+import {api} from '../api';
 import {startJob, toast, useApp, useEditor, waitForJob} from '../state';
 import {Field, Menu, Segmented, Spinner, Toggle, confirmAction} from '../ui';
 
@@ -86,12 +87,17 @@ const CastEditor = () => {
   const story = storyOf(project);
   const [open, setOpen] = useState<string | null>(null);
   const lang = project.language ?? 'en';
+  // New Bengali characters get a Bangladeshi actor voice when those voices are installed.
+  const [actorVoices, setActorVoices] = useState<'f5' | 'bb' | false>(false);
+  useEffect(() => {
+    if (lang === 'bn') api.get<{actors?: 'f5' | 'bb' | false}>('/voice/status').then((s) => setActorVoices(s.actors ?? false)).catch(() => {});
+  }, [lang]);
   const add = (presetId: string) => {
     const base = PRESETS.find((p) => p.id === presetId)!;
     let id = base.id;
     for (let n = 2; cast.some((c) => c.id === id); n++) id = `${base.id}${n}`;
     const member = castMember(id, presetId);
-    member.voice = voiceForCast(member, lang, cast.length, [...cast, member]);
+    member.voice = voiceForCast(member, lang, cast.length, [...cast, member], true, actorVoices);
     set((p) => void (p.cast = [...(p.cast ?? []), member]));
     setOpen(id);
   };

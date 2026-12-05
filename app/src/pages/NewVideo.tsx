@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {Clapperboard, FileText, Lightbulb, Sparkles, Square, Upload, Video, Wand2} from 'lucide-react';
-import {ACCENT_COLORS, DEFAULT_VOICE, LANGUAGES, VOICES} from '../../../src/project/catalog';
+import {ACCENT_COLORS, BANGLABOX_NARRATOR, DEFAULT_VOICE, F5_NARRATOR, LANGUAGES, VOICES} from '../../../src/project/catalog';
 import type {Aspect, DesignPreset, Genre, Language, StoryLook} from '../../../src/project/types';
 import {GENRES} from '../../../src/story/options';
 import {PRESETS} from '../../../src/talking/look';
@@ -77,9 +77,15 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
     if (!aiReady && (mode === 'ai-topic' || mode === 'ai-script')) setMode('script');
   }, [aiReady, mode]);
 
+  // Bengali starts with a Bangladeshi actor voice when those voices are installed.
+  const [actorVoices, setActorVoices] = useState<'f5' | 'bb' | false>(false);
+  useEffect(() => {
+    api.get<{actors?: 'f5' | 'bb' | false}>('/voice/status').then((s) => setActorVoices(s.actors ?? false)).catch(() => {});
+  }, []);
+
   const pickLanguage = (lang: Language) => {
     setLanguage(lang);
-    setVoice(lang === 'en' ? settings?.defaults.voice ?? 'am_michael' : DEFAULT_VOICE[lang]);
+    setVoice(lang === 'en' ? settings?.defaults.voice ?? 'am_michael' : lang === 'bn' && actorVoices ? (actorVoices === 'f5' ? F5_NARRATOR : BANGLABOX_NARRATOR) : DEFAULT_VOICE[lang]);
   };
 
   const open = async (slug: string, voiceIt = true) => {
