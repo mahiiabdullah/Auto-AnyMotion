@@ -1,0 +1,508 @@
+{
+  "version": 1,
+  "title": "Beats lab",
+  "voice": "bb:bn:m5",
+  "speed": 1,
+  "character": "human",
+  "theme": "dark",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": null,
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "smx9ez1kd0",
+      "template": "st-board",
+      "narration": "ডিসেম্বরের এক রাতে সীমান্তের এই ঘন জঙ্গলে কমান্ডো পাঠানো হলো। চারদিক থেকে ঘিরে ফেলা হলো, পালানোর পথ বন্ধ।",
+      "props": {
+        "terrain": "jungle",
+        "date": "ডিসেম্বর | ৩ | বৃহস্পতিবার",
+        "zoom": 1.2,
+        "focus": "50,45",
+        "items": [
+          {
+            "at": "সীমান্তের",
+            "kind": "border",
+            "label": "ভারত",
+            "points": "58,4 55,22 60,40 56,62 59,96"
+          },
+          {
+            "at": "সীমান্তের",
+            "kind": "border2",
+            "label": "মিয়ানমার",
+            "points": "58,40 75,30 96,36"
+          },
+          {
+            "at": "জঙ্গলে",
+            "kind": "zone",
+            "label": "ঘন জঙ্গল",
+            "points": "45,45,16"
+          },
+          {
+            "at": "কমান্ডো",
+            "kind": "advance",
+            "label": "কমান্ডো",
+            "points": "2,30 20,36 38,44"
+          },
+          {
+            "at": "কমান্ডো",
+            "kind": "advance",
+            "label": "",
+            "points": "2,62 22,56 38,50"
+          },
+          {
+            "at": "ঘিরে",
+            "kind": "ring",
+            "label": "ঘিরে ফেলা হোক",
+            "points": "46,46,20"
+          },
+          {
+            "at": "ঘিরে",
+            "kind": "heli",
+            "label": "আকাশ থেকে নজরদারি",
+            "points": "70,18"
+          },
+          {
+            "at": "পালানোর",
+            "kind": "block",
+            "label": "পালানোর পথ বন্ধ",
+            "points": "57,36 58,46 57,56"
+          },
+          {
+            "at": "বন্ধ",
+            "kind": "x",
+            "label": "",
+            "points": "44,38 50,48 42,54"
+          }
+        ],
+        "beats": []
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6
+    },
+    {
+      "id": "smx9ez1kd1",
+      "template": "st-shot",
+      "narration": "পাহাড়ি পথে রাস্তা তৈরির কাজ চলছিল। কাজ থামানো যাবে না।",
+      "props": {
+        "set": "hills",
+        "time": "night",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pan-right",
+        "focus": "",
+        "people": [
+          {
+            "who": "s1",
+            "x": -0.4,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "s2",
+            "x": 0.3,
+            "expression": "neutral",
+            "action": "point",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "রাস্তা",
+            "kind": "gold",
+            "text": "সীমান্ত সড়ক"
+          },
+          {
+            "at": "থামানো",
+            "kind": "pill",
+            "text": "থামানো যাবে না"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6
+    },
+    {
+      "id": "smx9eu7j80",
+      "template": "st-shot",
+      "narration": "সীমান্তে তিনজন সৈনিক রাতের টহলে ছিল। হঠাৎ পাহাড়ের আড়াল থেকে হামলা।",
+      "props": {
+        "set": "field",
+        "time": "night",
+        "weather": "fog",
+        "grade": "cold",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "s1",
+            "x": 0,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "s2",
+            "x": 0,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "s3",
+            "x": 0,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "সীমান্তে",
+            "kind": "gold",
+            "text": "সীমান্ত টহল"
+          },
+          {
+            "at": "তিনজন",
+            "kind": "pill",
+            "text": "৩ জন সৈনিক"
+          },
+          {
+            "at": "হামলা",
+            "kind": "danger",
+            "text": "অতর্কিত হামলা"
+          },
+          {
+            "at": "হামলা",
+            "kind": "star",
+            "text": "৩"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6
+    },
+    {
+      "id": "smx9eu7j81",
+      "template": "st-shot",
+      "narration": "সময় ফুরিয়ে আসছে। বিচার চাই, শুধু বিবৃতি না।",
+      "props": {
+        "set": "field",
+        "time": "night",
+        "weather": "fog",
+        "grade": "cold",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "সময়",
+            "kind": "hourglass",
+            "text": "সময় নেই"
+          },
+          {
+            "at": "বিচার",
+            "kind": "scale",
+            "text": "বিচার"
+          },
+          {
+            "at": "বিবৃতি",
+            "kind": "document",
+            "text": "বিবৃতি"
+          },
+          {
+            "at": "না",
+            "kind": "cross",
+            "text": ""
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6
+    },
+    {
+      "id": "smx9eu7j82",
+      "template": "st-shot",
+      "narration": "এখন দরকার অভিযান, আর সেটা অতি দ্রুত।",
+      "props": {
+        "set": "field",
+        "time": "night",
+        "weather": "fog",
+        "grade": "horror",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "অভিযান",
+            "kind": "big",
+            "text": "অভিযান | অতি দ্রুত"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6
+    },
+    {
+      "id": "smx9eu7j83",
+      "template": "st-shot",
+      "narration": "বলুন তো, বাংলাদেশ কত সালে স্বাধীন হয়েছিল?",
+      "props": {
+        "set": "field",
+        "time": "night",
+        "weather": "clear",
+        "grade": "cold",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "বলুন",
+            "kind": "quiz",
+            "text": "বাংলাদেশ কত সালে স্বাধীন হয়? | ১৯৫২ | *১৯৭১ | ১৯৯০"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6
+    },
+    {
+      "id": "smx9eu7j84",
+      "template": "st-shot",
+      "narration": "আপনি কী মনে করেন? কমেন্টে লিখে জানান।",
+      "props": {
+        "set": "field",
+        "time": "night",
+        "weather": "clear",
+        "grade": "cold",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "আপনি",
+            "kind": "poll",
+            "text": "কোনটা বেশি জরুরি? | রাস্তা | নিরাপত্তা"
+          },
+          {
+            "at": "কমেন্টে",
+            "kind": "comment",
+            "text": "দুটোই জরুরি"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6
+    },
+    {
+      "id": "smx9eu7j85",
+      "template": "st-shot",
+      "narration": "চারজন শহীদ। ৪ জন বীর। দেশের জন্য জীবন দিলেন।",
+      "props": {
+        "set": "field",
+        "time": "night",
+        "weather": "clear",
+        "grade": "cold",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "চারজন",
+            "kind": "count",
+            "text": "৪ জন শহীদ"
+          },
+          {
+            "at": "দেশের",
+            "kind": "flag",
+            "text": ""
+          },
+          {
+            "at": "জীবন",
+            "kind": "heart",
+            "text": ""
+          },
+          {
+            "at": "দিলেন",
+            "kind": "ribbon",
+            "text": "শোক"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.6
+    }
+  ],
+  "language": "bn",
+  "kind": "story",
+  "aspect": "9:16",
+  "story": {
+    "look": "flat",
+    "genre": "war",
+    "captions": "box",
+    "grain": true,
+    "series": "",
+    "accent": "#F5B82E"
+  },
+  "cast": [
+    {
+      "id": "s1",
+      "name": "সৈনিক",
+      "role": "A soldier in uniform",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#C89067",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "helmet",
+        "headColor": "#56633E",
+        "outfit": "uniform",
+        "top": "#6B7A4C",
+        "bottom": "#5A6840",
+        "trim": "#3B2F22",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "s2",
+      "name": "সৈনিক ২",
+      "role": "A soldier in uniform",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#C89067",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "helmet",
+        "headColor": "#56633E",
+        "outfit": "uniform",
+        "top": "#6B7A4C",
+        "bottom": "#5A6840",
+        "trim": "#3B2F22",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "s3",
+      "name": "সৈনিক ৩",
+      "role": "A soldier in uniform",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#C89067",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "helmet",
+        "headColor": "#56633E",
+        "outfit": "uniform",
+        "top": "#6B7A4C",
+        "bottom": "#5A6840",
+        "trim": "#3B2F22",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    }
+  ]
+}

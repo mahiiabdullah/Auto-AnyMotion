@@ -1,0 +1,780 @@
+{
+  "version": 1,
+  "title": "একুশে ফেব্রুয়ারি: ভাষার জন্য রক্ত",
+  "voice": "f5:bn:my-friend",
+  "speed": 1,
+  "character": "human",
+  "theme": "dark",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": "library/music/builtin-pulse-documentary.wav",
+    "volume": 0.1
+  },
+  "kind": "story",
+  "language": "bn",
+  "aspect": "9:16",
+  "story": {
+    "look": "flat",
+    "genre": "history",
+    "captions": "box",
+    "grain": true,
+    "series": "ইতিহাসের পাতা",
+    "accent": "#F5B82E"
+  },
+  "cast": [
+    {
+      "id": "rashed",
+      "name": "রাশেদ",
+      "role": "University student, 1952, white shirt",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#C58C62",
+        "hair": "side",
+        "hairColor": "#1F1A17",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "shirt",
+        "top": "#F1EEE6",
+        "bottom": "#2D3340",
+        "trim": "#E9B949",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "mitu",
+      "name": "মিতু",
+      "role": "University student, 1952, saree",
+      "voice": "",
+      "look": {
+        "body": "woman",
+        "skin": "#D29A70",
+        "hair": "braid",
+        "hairColor": "#1F1A17",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "saree",
+        "top": "#F3F0EA",
+        "bottom": "#F3F0EA",
+        "trim": "#2E8B57",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "kamal",
+      "name": "কামাল",
+      "role": "University student, 1952, panjabi",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#B98256",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "panjabi",
+        "top": "#E9E2D0",
+        "bottom": "#E9E2D0",
+        "trim": "#E9B949",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": true,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "neta",
+      "name": "নেতা",
+      "role": "A government leader in a suit",
+      "voice": "",
+      "look": {
+        "body": "oldman",
+        "skin": "#D2A07A",
+        "hair": "side",
+        "hairColor": "#8E8A85",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "suit",
+        "top": "#1F2A44",
+        "bottom": "#1F2A44",
+        "trim": "#2F6FD0",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": true
+      }
+    },
+    {
+      "id": "police",
+      "name": "পুলিশ",
+      "role": "Police in a khaki uniform",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#B07750",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "cap",
+        "headColor": "#7A6844",
+        "outfit": "uniform",
+        "top": "#A68B5B",
+        "bottom": "#8C7550",
+        "trim": "#3B2F22",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": true,
+        "glasses": false,
+        "wrinkles": false
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "ek52s00",
+      "template": "st-headline",
+      "narration": "পৃথিবীর খুব কম জাতি নিজের ভাষার জন্য রক্ত দিয়েছে। আমরা দিয়েছি। কেন? চলুন দেখি।",
+      "props": {
+        "text": "ভাষার জন্য রক্ত দিয়েছিল যারা",
+        "highlight": "ভাষার জন্য",
+        "small": "একুশে ফেব্রুয়ারি, ১৯৫২",
+        "set": "street",
+        "time": "dusk",
+        "grade": "warm",
+        "beats": [
+          {
+            "at": "আমরা",
+            "kind": "gold",
+            "text": "আমরা দিয়েছি"
+          },
+          {
+            "at": "কেন",
+            "kind": "question",
+            "text": "",
+            "x": 0.5,
+            "y": 0.29
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25,
+      "chapter": "শুরু"
+    },
+    {
+      "id": "ek52s01",
+      "template": "st-map",
+      "narration": "১৯৪৭ সালে জন্ম নিল পাকিস্তান, দুই টুকরোর এক দেশ। | পূর্বে আমাদের বাংলা, | পশ্চিমে বাকি পাকিস্তান, | আর মাঝখানে প্রায় ষোলোশো কিলোমিটার জুড়ে ভারত।",
+      "props": {
+        "title": "১৯৪৭: এক দেশ, দুই টুকরো",
+        "region": "south-asia",
+        "countries": [
+          {
+            "name": "Bangladesh",
+            "side": "a",
+            "label": "পূর্ব পাকিস্তান"
+          },
+          {
+            "name": "Pakistan",
+            "side": "b",
+            "label": "পশ্চিম পাকিস্তান"
+          },
+          {
+            "name": "India",
+            "side": "n",
+            "label": "ভারত"
+          }
+        ],
+        "arrows": [],
+        "beats": []
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25,
+      "chapter": "পটভূমি"
+    },
+    {
+      "id": "ek52s02",
+      "template": "st-shot",
+      "narration": "১৯৪৮ সালে ঢাকার এক সভায় ঘোষণা এলো, | উর্দু, শুধু উর্দুই হবে পাকিস্তানের রাষ্ট্রভাষা। সামনে বসা ছাত্ররা প্রতিবাদ করে উঠল, না!",
+      "props": {
+        "set": "parliament",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "punch",
+        "focus": "",
+        "people": [
+          {
+            "who": "neta",
+            "x": 0.35,
+            "expression": "angry",
+            "action": "point",
+            "facing": "left"
+          },
+          {
+            "who": "rashed",
+            "x": -0.55,
+            "expression": "angry",
+            "action": "fist",
+            "facing": "right"
+          },
+          {
+            "who": "kamal",
+            "x": -0.2,
+            "expression": "shocked",
+            "action": "idle",
+            "facing": "right"
+          }
+        ],
+        "bubble": "উর্দু, শুধু উর্দুই হবে রাষ্ট্রভাষা",
+        "bubbleBy": "neta",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "সভায়",
+            "kind": "gold",
+            "text": "১৯৪৮ · ঢাকা"
+          },
+          {
+            "at": "শুধু",
+            "kind": "danger",
+            "text": "শুধু উর্দু"
+          },
+          {
+            "at": "না",
+            "kind": "cross",
+            "text": ""
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "ek52s03",
+      "template": "st-shot",
+      "narration": "একটা প্রশ্ন। তখন পাকিস্তানে সবচেয়ে বেশি মানুষ কোন ভাষায় কথা বলত? উর্দু, বাংলা, নাকি পাঞ্জাবি? ভেবে বলুন, তিন, দুই, এক।",
+      "props": {
+        "set": "classroom",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "still",
+        "focus": "",
+        "people": [
+          {
+            "who": "mitu",
+            "x": -0.35,
+            "expression": "thinking",
+            "action": "think",
+            "facing": "front"
+          },
+          {
+            "who": "rashed",
+            "x": 0.35,
+            "expression": "thinking",
+            "action": "think",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "প্রশ্ন",
+            "kind": "quiz",
+            "text": "সবচেয়ে বেশি মানুষের ভাষা কোনটা? | উর্দু | *বাংলা | পাঞ্জাবি"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.8
+    },
+    {
+      "id": "ek52s04",
+      "template": "st-shot",
+      "narration": "উত্তর, বাংলা! দেশের অর্ধেকের বেশি মানুষের মায়ের ভাষা ছিল বাংলা। তাই রাস্তায় স্লোগান উঠল, রাষ্ট্রভাষা বাংলা চাই!",
+      "props": {
+        "set": "street",
+        "time": "day",
+        "weather": "clear",
+        "grade": "warm",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "shake",
+        "focus": "",
+        "people": [
+          {
+            "who": "rashed",
+            "x": -0.5,
+            "expression": "angry",
+            "action": "fist",
+            "facing": "front"
+          },
+          {
+            "who": "mitu",
+            "x": 0,
+            "expression": "determined",
+            "action": "fist",
+            "facing": "front"
+          },
+          {
+            "who": "kamal",
+            "x": 0.5,
+            "expression": "angry",
+            "action": "fist",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "crowd",
+        "beats": [
+          {
+            "at": "বাংলা",
+            "kind": "gold",
+            "text": "উত্তর: বাংলা"
+          },
+          {
+            "at": "অর্ধেকের",
+            "kind": "pill",
+            "text": "অর্ধেকের বেশি মানুষ"
+          },
+          {
+            "at": "রাষ্ট্রভাষা",
+            "kind": "big",
+            "text": "রাষ্ট্রভাষা বাংলা চাই | ছাত্রদের স্লোগান"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "ek52s05",
+      "template": "st-board",
+      "narration": "একুশে ফেব্রুয়ারি, ১৯৫২ সাল। আগের দিন ঢাকায় ১৪৪ ধারা জারি হয়েছে, মিছিল আর সমাবেশ নিষিদ্ধ। কিন্তু বিশ্ববিদ্যালয়ের আমতলায় ছাত্ররা ঠিক করল, এই ধারা তারা ভাঙবে।",
+      "props": {
+        "terrain": "plains",
+        "date": "ফেব্রুয়ারি | ২১ | বৃহস্পতিবার",
+        "zoom": 1.15,
+        "focus": "45,50",
+        "items": [
+          {
+            "at": "ঢাকায়",
+            "kind": "road",
+            "label": "",
+            "points": "4,70 28,50 55,56 78,44 98,48"
+          },
+          {
+            "at": "ধারা",
+            "kind": "zone",
+            "label": "১৪৪ ধারা",
+            "points": "50,52,30"
+          },
+          {
+            "at": "আমতলায়",
+            "kind": "pin",
+            "label": "আমতলা",
+            "points": "30,50"
+          },
+          {
+            "at": "ভাঙবে",
+            "kind": "ring",
+            "label": "ধারা ভাঙার সিদ্ধান্ত",
+            "points": "30,50,9"
+          }
+        ],
+        "beats": [
+          {
+            "at": "নিষিদ্ধ",
+            "kind": "pill",
+            "text": "মিছিল নিষিদ্ধ"
+          },
+          {
+            "at": "ভাঙবে",
+            "kind": "gold",
+            "text": "ধারা ভাঙবে"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25,
+      "chapter": "একুশে ফেব্রুয়ারি"
+    },
+    {
+      "id": "ek52s06",
+      "template": "st-board",
+      "narration": "দশজন করে ছোট ছোট দলে ছাত্ররা রাস্তায় নামল। মেডিকেল কলেজের সামনে পুলিশ পথ আটকাল। তারপর, বিকেলে, গুলি।",
+      "props": {
+        "terrain": "plains",
+        "date": "",
+        "zoom": 1.6,
+        "focus": "45,54",
+        "items": [
+          {
+            "at": "",
+            "kind": "road",
+            "label": "",
+            "points": "4,70 28,50 55,56 78,44 98,48"
+          },
+          {
+            "at": "",
+            "kind": "pin",
+            "label": "আমতলা",
+            "points": "30,50"
+          },
+          {
+            "at": "রাস্তায়",
+            "kind": "advance",
+            "label": "ছাত্রদের দল",
+            "points": "31,47 41,46 52,51"
+          },
+          {
+            "at": "রাস্তায়",
+            "kind": "advance",
+            "label": "",
+            "points": "31,54 42,60 52,58"
+          },
+          {
+            "at": "মেডিকেল",
+            "kind": "pin",
+            "label": "মেডিকেল কলেজ",
+            "points": "60,56"
+          },
+          {
+            "at": "আটকাল",
+            "kind": "block",
+            "label": "পুলিশ",
+            "points": "55,48 56,54 55,60"
+          },
+          {
+            "at": "গুলি",
+            "kind": "x",
+            "label": "",
+            "points": "51,52 53,57 50,60"
+          }
+        ],
+        "beats": [
+          {
+            "at": "দশজন",
+            "kind": "pill",
+            "text": "দশজন করে দল"
+          },
+          {
+            "at": "গুলি",
+            "kind": "danger",
+            "text": "গুলি"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "ek52s07",
+      "template": "st-shot",
+      "narration": "গুলিতে লুটিয়ে পড়লেন রফিক, জব্বার, বরকত। আহত সালাম মারা গেলেন পরে, পরদিন শফিউর। শহীদ হলেন আরও অনেকে।",
+      "props": {
+        "set": "street",
+        "time": "day",
+        "weather": "clear",
+        "grade": "cold",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pull",
+        "focus": "",
+        "people": [
+          {
+            "who": "mitu",
+            "x": -0.4,
+            "expression": "crying",
+            "action": "cover",
+            "facing": "front"
+          },
+          {
+            "who": "kamal",
+            "x": 0.4,
+            "expression": "sad",
+            "action": "bow",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "wind",
+        "beats": [
+          {
+            "at": "বরকত",
+            "kind": "gold",
+            "text": "রফিক · জব্বার · বরকত"
+          },
+          {
+            "at": "শফিউর",
+            "kind": "pill",
+            "text": "সালাম · শফিউর"
+          },
+          {
+            "at": "শফিউর",
+            "kind": "star",
+            "text": "৫"
+          },
+          {
+            "at": "শহীদ",
+            "kind": "ribbon",
+            "text": "শহীদ"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "ek52s08",
+      "template": "st-shot",
+      "narration": "একটু থামুন। ভাবুন তো, কেউ যদি বলে কাল থেকে আপনার মায়ের ভাষায় কথা বলা চলবে না, আপনি কী করবেন?",
+      "props": {
+        "set": "room",
+        "time": "night",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "lamp",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "rashed",
+            "x": 0.45,
+            "expression": "thinking",
+            "action": "think",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "ভাবুন",
+            "kind": "think",
+            "text": "মায়ের ভাষা কেড়ে নিলে আপনি কী করতেন?",
+            "x": 0.42,
+            "y": 0.26
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 1.2
+    },
+    {
+      "id": "ek52s09",
+      "template": "st-timeline",
+      "narration": "এই রক্ত বৃথা যায়নি। | ১৯৫৬ সালে বাংলা পেল রাষ্ট্রভাষার মর্যাদা। | সেই চেতনা পথ দেখাল ১৯৭১ এর স্বাধীনতার। | আর ১৯৯৯ সালে ইউনেস্কো একুশে ফেব্রুয়ারিকে করল আন্তর্জাতিক মাতৃভাষা দিবস।",
+      "props": {
+        "title": "রক্ত থেকে স্বীকৃতি",
+        "events": [
+          {
+            "date": "১৯৫৬",
+            "text": "বাংলা রাষ্ট্রভাষা"
+          },
+          {
+            "date": "১৯৭১",
+            "text": "স্বাধীন বাংলাদেশ"
+          },
+          {
+            "date": "১৯৯৯",
+            "text": "আন্তর্জাতিক মাতৃভাষা দিবস"
+          }
+        ],
+        "set": "none",
+        "time": "day",
+        "grade": "normal",
+        "beats": []
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25,
+      "chapter": "তারপর"
+    },
+    {
+      "id": "ek52s10",
+      "template": "st-shot",
+      "narration": "আজ ৭৪ বছর পরেও, প্রতি একুশের ভোরে খালি পায়ে হেঁটে মানুষ শহীদ মিনারে ফুল দেয়।",
+      "props": {
+        "set": "field",
+        "time": "dusk",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pan-right",
+        "focus": "",
+        "people": [
+          {
+            "who": "mitu",
+            "x": -0.35,
+            "expression": "sad",
+            "action": "walk",
+            "facing": "front"
+          },
+          {
+            "who": "rashed",
+            "x": 0.3,
+            "expression": "sad",
+            "action": "hold",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "birds",
+        "beats": [
+          {
+            "at": "বছর",
+            "kind": "count",
+            "text": "৭৪ বছর"
+          },
+          {
+            "at": "শহীদ",
+            "kind": "flag",
+            "text": ""
+          },
+          {
+            "at": "ফুল",
+            "kind": "heart",
+            "text": ""
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "ek52s11",
+      "template": "st-shot",
+      "narration": "আপনার কাছে একুশ মানে কী? শোক, নাকি গর্ব? কমেন্টে জানান।",
+      "props": {
+        "set": "field",
+        "time": "dusk",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "still",
+        "focus": "",
+        "people": [
+          {
+            "who": "mitu",
+            "x": -0.4,
+            "expression": "happy",
+            "action": "wave",
+            "facing": "front"
+          },
+          {
+            "who": "rashed",
+            "x": 0.4,
+            "expression": "happy",
+            "action": "idle",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "none",
+        "beats": [
+          {
+            "at": "আপনার",
+            "kind": "poll",
+            "text": "একুশ মানে? | শোক | গর্ব"
+          },
+          {
+            "at": "কমেন্টে",
+            "kind": "comment",
+            "text": "শোক থেকেই গর্ব"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 1.6,
+      "chapter": "শেষ"
+    }
+  ]
+}
