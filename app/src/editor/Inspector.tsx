@@ -14,6 +14,7 @@ import {useCtx} from './context';
 import {FieldInput} from './Fields';
 import {TemplatePicker} from './TemplatePicker';
 import {TalkingBeatInspector, TalkingVideoSettings} from './TalkingInspector';
+import {SpeakerField, StoryPanels} from './StoryInspector';
 
 const MOODS: {value: HostMood; label: string}[] = [
   {value: 'auto', label: 'Auto'}, {value: 'idle', label: 'Calm'}, {value: 'happy', label: 'Happy'},
@@ -46,6 +47,10 @@ const AiButton = ({slug, scene}: {slug: string; scene: ProjectScene}) => {
         s.template = result.template;
         s.props = result.props;
         s.narration = result.narration;
+        if (typeof result.speaker === 'string') {
+          if (result.speaker) s.speaker = result.speaker;
+          else delete s.speaker;
+        }
       });
       toast(`AI chose “${templateById(result.template).name}”. Undo with Ctrl+Z if you prefer the old one.`, 'success');
       if (result.note) toast(result.note);
@@ -140,6 +145,9 @@ const SceneInspector = ({slug, scene, index}: {slug: string; scene: ProjectScene
         <div className="gh"><Mic size={15} /> Narration</div>
         <textarea className="textarea" rows={5} value={scene.narration} placeholder="What the narrator says in this scene…"
           onChange={(e) => change((s) => void (s.narration = e.target.value), `narr-${scene.id}`)} />
+        {project.kind === 'story' ? (
+          <SpeakerField value={scene.speaker ?? ''} onChange={(v) => change((s) => { if (v) s.speaker = v; else delete s.speaker; })} />
+        ) : null}
         <div className="status-line">
           {stale ? (
             voicing ? <span className="pill warn"><Spinner size={11} /> Making the voice…</span>
@@ -204,7 +212,7 @@ const SceneInspector = ({slug, scene, index}: {slug: string; scene: ProjectScene
               )
             ))}
           </div>
-          <div className="group">
+          {project.kind === 'story' ? null : <div className="group">
             <div className="gh"><Icon name="PersonStanding" size={15} /> Host</div>
             <Field label="Position">
               <Segmented<HostSide> value={scene.host.side} onChange={(v) => change((s) => void (s.host.side = v))}
@@ -213,7 +221,7 @@ const SceneInspector = ({slug, scene, index}: {slug: string; scene: ProjectScene
             <Field label="Expression" help="Auto points at each reveal and waves at the start and end.">
               <Segmented<HostMood> value={scene.host.mood} onChange={(v) => change((s) => void (s.host.mood = v))} options={MOODS} />
             </Field>
-          </div>
+          </div>}
         </>
       )}
 
@@ -282,17 +290,19 @@ const VideoSettings = ({slug}: {slug: string}) => {
         <Segmented value={project.language ?? 'en'} onChange={(v) => set((p) => void (p.language = v))}
           options={LANGUAGES.map((l) => ({value: l.id, label: l.id === 'en' ? l.name : l.native}))} />
       </Field>
-      <Field label="Narrator voice" help="Changing the voice re-voices every scene.">
+      <Field label="Narrator voice" help={project.kind === 'story' ? 'Reads every scene without a speaker. Characters use their own voices (see Cast).' : 'Changing the voice re-voices every scene.'}>
         <VoicePicker value={project.voice} speed={project.speed} language={project.language ?? 'en'} onChange={(v) => set((p) => void (p.voice = v))} />
       </Field>
       <Field label={`Speaking speed: ${project.speed.toFixed(2)}×`}>
         <input type="range" min={0.7} max={1.3} step={0.05} value={project.speed} onChange={(e) => set((p) => void (p.speed = Number(e.target.value)), 'speed')} />
       </Field>
-      <Field label="Host">
-        <Segmented value={project.character} onChange={(v) => set((p) => void (p.character = v))}
-          options={[{value: 'human', label: 'Cartoon person'}, {value: 'robot', label: 'Robot'}]} />
-      </Field>
-      <Field label="Look"><ThemePicker value={project.theme} onChange={(v) => set((p) => void (p.theme = v))} /></Field>
+      {project.kind === 'story' ? null : <>
+        <Field label="Host">
+          <Segmented value={project.character} onChange={(v) => set((p) => void (p.character = v))}
+            options={[{value: 'human', label: 'Cartoon person'}, {value: 'robot', label: 'Robot'}]} />
+        </Field>
+        <Field label="Look"><ThemePicker value={project.theme} onChange={(v) => set((p) => void (p.theme = v))} /></Field>
+      </>}
       <div className="field col">
         <Toggle on={project.captions} onChange={(v) => set((p) => void (p.captions = v))} label="Captions" />
         <Toggle on={project.sfx} onChange={(v) => set((p) => void (p.sfx = v))} label="Sound effects" />
@@ -312,6 +322,7 @@ const VideoSettings = ({slug}: {slug: string}) => {
           <input type="range" min={0.02} max={0.4} step={0.01} value={project.music.volume} onChange={(e) => set((p) => void (p.music.volume = Number(e.target.value)), 'music-vol')} />
         </Field>
       ) : null}
+      {project.kind === 'story' ? <StoryPanels slug={slug} /> : null}
       <div className="group">
         <div className="gh"><History size={15} /> Versions</div>
         <VersionHistory slug={slug} />

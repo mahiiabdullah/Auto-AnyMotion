@@ -48,7 +48,7 @@ const PukuKey = () => {
 /** Bengali and Hindi voices: engine install status and the Hugging Face token for the gated model. */
 const IndicVoices = () => {
   const {settings, saveSettings} = useApp();
-  const [status, setStatus] = useState<{indicInstalled: boolean; indicModelCached: boolean; hasHfToken: boolean; banglaInstalled: boolean} | null>(null);
+  const [status, setStatus] = useState<{indicInstalled: boolean; indicModelCached: boolean; hasHfToken: boolean; banglaInstalled: boolean; banglaboxInstalled?: boolean; f5Installed?: boolean} | null>(null);
   const [token, setToken] = useState('');
   const load = () => void api.get<typeof status>('/voice/status').then(setStatus).catch(() => {});
   useEffect(load, []);
@@ -62,6 +62,10 @@ const IndicVoices = () => {
       <div className="sub">Dhaka: a Bangladeshi Bengali voice (free, Apache 2.0). More Bengali and Hindi voices by AI4Bharat Indic Parler-TTS (free, Apache 2.0). All run on this PC; Kokoro's fast Hindi voices need no setup.</div>
       <div className="banner" style={{marginBottom: 14, display: 'block'}}>
         {ok(Boolean(status?.banglaInstalled), status?.banglaInstalled ? 'Bangladeshi Bengali voice (Dhaka) installed: no token needed' : 'Bangladeshi Bengali voice not installed')}
+        {ok(Boolean(status?.banglaboxInstalled), status?.banglaboxInstalled ? 'Bangladeshi actor voices (BanglaBox, 20 voices with emotions) installed'
+          : 'Bangladeshi actor voices not installed: run scripts\\setup-banglabox.ps1')}
+        {ok(Boolean(status?.f5Installed), status?.f5Installed ? 'Bangladeshi accent engine (F5) installed: the actor voices and your own voices use it'
+          : 'Bangladeshi accent engine (F5) not installed: run scripts\\setup-f5.ps1 (needs the actor voices first)')}
         {ok(Boolean(status?.indicInstalled), status?.indicInstalled ? 'Indic Parler engine installed' : 'Indic Parler engine not installed')}
         {ok(Boolean(status?.hasHfToken || status?.indicModelCached), status?.indicModelCached ? 'Voice model downloaded' : status?.hasHfToken ? 'Token saved: the model (3.7 GB) downloads on first use' : 'Hugging Face token needed for the first download')}
       </div>

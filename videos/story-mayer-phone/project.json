@@ -1,0 +1,703 @@
+{
+  "version": 1,
+  "title": "মায়ের ফোন",
+  "voice": "piper:bn:10",
+  "speed": 1,
+  "character": "human",
+  "theme": "midnight",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": "library/music/builtin-tender-piano.wav",
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "smx6pbgv00",
+      "template": "st-headline",
+      "narration": "চার মাস। মা আমারে একবারও ফোন দেয় নাই।",
+      "props": {
+        "text": "চার মাস। মা আমারে একবারও ফোন দেয় নাই।",
+        "highlight": "একবারও",
+        "small": "",
+        "set": "room",
+        "time": "night",
+        "grade": "cold"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "chapter": "শুরু"
+    },
+    {
+      "id": "smx6pbgv01",
+      "template": "st-shot",
+      "narration": "বিয়ার পর ঢাকায় আসলাম। নতুন শহর, নতুন সংসার।",
+      "props": {
+        "set": "street",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pan-right",
+        "focus": "",
+        "people": [
+          {
+            "who": "riya",
+            "x": 0,
+            "expression": "neutral",
+            "action": "walk-in",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "বিয়ার পর · ঢাকা",
+        "stamp": "",
+        "keywords": [
+          "ঢাকায়"
+        ],
+        "sound": "city"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgv02",
+      "template": "st-phone",
+      "narration": "প্রতিদিন রাতে | আমি আম্মারে ফোন দিতাম। | বন্ধ। | আবার বন্ধ। | আম্মার কোনো কল নাই।",
+      "props": {
+        "screen": "call-log",
+        "name": "কল লিস্ট",
+        "lines": [
+          {
+            "from": "me",
+            "text": "আম্মা",
+            "meta": "বন্ধ · রাত ৯:০২"
+          },
+          {
+            "from": "me",
+            "text": "আম্মা",
+            "meta": "বন্ধ · রাত ৯:১৫"
+          },
+          {
+            "from": "me",
+            "text": "আম্মা",
+            "meta": "বন্ধ · রাত ১০:৪০"
+          }
+        ],
+        "note": "৪ মাসে ০ কল",
+        "keywords": [
+          "বন্ধ"
+        ],
+        "set": "room",
+        "time": "night",
+        "grade": "cold",
+        "label": ""
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgv03",
+      "template": "st-shot",
+      "narration": "আমি ভাবতাম, মা মনে হয় আমারে ভুইলা গেছে।",
+      "props": {
+        "set": "room",
+        "time": "night",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "lamp",
+        "shot": "close",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "riya",
+            "x": 0,
+            "expression": "sad",
+            "action": "phone",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "ভুইলা"
+        ],
+        "sound": "night"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgv04",
+      "template": "st-shot",
+      "narration": "এত চিন্তা কইরো না। | একবার গ্রামে গিয়া দেইখা আসো।",
+      "props": {
+        "set": "living-room",
+        "time": "night",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "lamp",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "still",
+        "focus": "rashed",
+        "people": [
+          {
+            "who": "riya",
+            "x": -0.5,
+            "expression": "sad",
+            "action": "sit",
+            "facing": "right"
+          },
+          {
+            "who": "rashed",
+            "x": 0.5,
+            "expression": "worried",
+            "action": "talk",
+            "facing": "left"
+          }
+        ],
+        "bubble": "একবার গ্রামে গিয়া দেইখা আসো।",
+        "bubbleBy": "rashed",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "room"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "rashed"
+    },
+    {
+      "id": "smx6pbgv05",
+      "template": "st-shot",
+      "narration": "সাত দিন পর গ্রামে গেলাম।",
+      "props": {
+        "set": "village-home",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "riya",
+            "x": 0,
+            "expression": "worried",
+            "action": "walk-in",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "সাত দিন পর · গ্রাম",
+        "stamp": "",
+        "keywords": [],
+        "sound": "birds"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgv06",
+      "template": "st-shot",
+      "narration": "রিয়া! | তুই আসছস মা?",
+      "props": {
+        "set": "village-home",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "medium",
+        "angle": "eye",
+        "move": "push",
+        "focus": "amma",
+        "people": [
+          {
+            "who": "amma",
+            "x": 0,
+            "expression": "love",
+            "action": "cheeks",
+            "facing": "front"
+          }
+        ],
+        "bubble": "তুই আসছস মা?",
+        "bubbleBy": "amma",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "birds"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "amma"
+    },
+    {
+      "id": "smx6pbgv07",
+      "template": "st-shot",
+      "narration": "চার মাসে | একবারও ফোন দিলা না কেন?",
+      "props": {
+        "set": "village-home",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "medium",
+        "angle": "eye",
+        "move": "punch",
+        "focus": "riya",
+        "people": [
+          {
+            "who": "riya",
+            "x": 0,
+            "expression": "angry",
+            "action": "point",
+            "facing": "front"
+          }
+        ],
+        "bubble": "একবারও ফোন দিলা না কেন?",
+        "bubbleBy": "riya",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "কেন"
+        ],
+        "sound": "birds"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "riya"
+    },
+    {
+      "id": "smx6pbgv08",
+      "template": "st-shot",
+      "narration": "মা কিছু কইলো না। মাথা নিচু কইরা রইলো।",
+      "props": {
+        "set": "village-home",
+        "time": "day",
+        "weather": "clear",
+        "grade": "cold",
+        "light": "none",
+        "shot": "close",
+        "angle": "eye",
+        "move": "push",
+        "focus": "amma",
+        "people": [
+          {
+            "who": "amma",
+            "x": 0,
+            "expression": "sad",
+            "action": "bow",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "wind"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgv09",
+      "template": "st-shot",
+      "narration": "তোর মা ফোনটা বেইচা দিছে রে মা।",
+      "props": {
+        "set": "village-home",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "still",
+        "focus": "abba",
+        "people": [
+          {
+            "who": "amma",
+            "x": -0.7,
+            "expression": "sad",
+            "action": "bow",
+            "facing": "front"
+          },
+          {
+            "who": "abba",
+            "x": 0,
+            "expression": "sad",
+            "action": "walk-in",
+            "facing": "front"
+          },
+          {
+            "who": "riya",
+            "x": 0.7,
+            "expression": "shocked",
+            "action": "cheeks",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "বেইচা"
+        ],
+        "sound": "wind"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "abba"
+    },
+    {
+      "id": "smx6pbgv0a",
+      "template": "st-object",
+      "narration": "তোর বিয়ার ধার শোধ করতে ফোনটা বেচছে, | সাড়ে তিন হাজার টাকায়। | এখন আর | কোনো ধার নাই।",
+      "props": {
+        "object": "receipt",
+        "title": "ধার শোধের রসিদ",
+        "lines": [
+          "মোবাইল বিক্রি: ৳৩,৫০০",
+          "বাকি ধার: ৳০"
+        ],
+        "note": "পরিশোধ",
+        "hands": true,
+        "keywords": [
+          "ধার"
+        ],
+        "set": "village-home",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "abba"
+    },
+    {
+      "id": "smx6pbgv0b",
+      "template": "st-object",
+      "narration": "মায়ের বালিশের নিচে একটা খাতা পাইলাম। | প্রতি শুক্রবার মা আমারে চিঠি লিখছে। | একটাও পাঠায় নাই।",
+      "props": {
+        "object": "book",
+        "title": "আমার রিয়া",
+        "lines": [
+          "শুক্রবার: আজ তোর পছন্দের পিঠা বানাইছি।",
+          "শুক্রবার: তুই ভালো আছস তো মা?"
+        ],
+        "note": "",
+        "hands": true,
+        "keywords": [
+          "চিঠি"
+        ],
+        "set": "room",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgv0c",
+      "template": "st-shot",
+      "narration": "খামের টাকাও ছিল না। | সতেরোটা চিঠি, সব খাতার ভিতরে।",
+      "props": {
+        "set": "room",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "close",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "riya",
+            "x": 0,
+            "expression": "crying",
+            "action": "cover",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "১৭টা চিঠি",
+        "keywords": [
+          "সতেরোটা"
+        ],
+        "sound": "room"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgv0d",
+      "template": "st-shot",
+      "narration": "আমি মারে জড়ায়া ধইরা অনেকক্ষণ কানলাম।",
+      "props": {
+        "set": "village-home",
+        "time": "dusk",
+        "weather": "clear",
+        "grade": "warm",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "amma",
+            "x": -0.18,
+            "expression": "crying",
+            "action": "hug",
+            "facing": "right"
+          },
+          {
+            "who": "riya",
+            "x": 0.18,
+            "expression": "crying",
+            "action": "hug",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "birds"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgv0e",
+      "template": "st-phone",
+      "narration": "এখন প্রতিদিন রাত নয়টায় মা ফোন দেয়।",
+      "props": {
+        "screen": "call-in",
+        "name": "আম্মা",
+        "lines": [
+          {
+            "from": "them",
+            "text": "মোবাইল কল…",
+            "meta": ""
+          }
+        ],
+        "note": "",
+        "keywords": [],
+        "set": "room",
+        "time": "night",
+        "grade": "warm",
+        "label": "এখন · প্রতিদিন রাত ৯টা"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgv0f",
+      "template": "st-end",
+      "narration": "আজকেই মা-বাবারে একটা ফোন দেন। | তারা চুপ থাকে, কারণ কষ্ট লুকায়। | কমেন্টে লিখেন, শেষ কবে কথা কইছেন?",
+      "props": {
+        "title": "আজকেই মা-বাবারে একটা ফোন দিন",
+        "lines": [
+          "তারা চুপ থাকে, কারণ কষ্ট লুকায়।"
+        ],
+        "question": "শেষ কবে মা-বাবার সাথে কথা কইছেন?",
+        "set": "village-home",
+        "time": "dusk",
+        "grade": "warm"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "chapter": "শেষ কথা"
+    }
+  ],
+  "kind": "story",
+  "language": "bn",
+  "aspect": "9:16",
+  "story": {
+    "look": "flat",
+    "genre": "drama",
+    "captions": "box",
+    "grain": true,
+    "series": "আপনজনের গল্প",
+    "accent": "#F5B82E"
+  },
+  "cast": [
+    {
+      "id": "riya",
+      "name": "রিয়া",
+      "role": "Daughter, married in Dhaka",
+      "voice": "piper:bn:10",
+      "look": {
+        "body": "woman",
+        "skin": "#D29A70",
+        "hair": "long",
+        "hairColor": "#1C1714",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "salwar",
+        "top": "#1F7A80",
+        "bottom": "#E9E4DA",
+        "trim": "#F2B632",
+        "pattern": "dots",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "amma",
+      "name": "আম্মা",
+      "role": "Riya's mother",
+      "voice": "piper:bn:0",
+      "look": {
+        "body": "oldwoman",
+        "skin": "#C08660",
+        "hair": "bun",
+        "hairColor": "#4A4440",
+        "head": "ghomta",
+        "headColor": "#E7D8B8",
+        "outfit": "saree",
+        "top": "#7A3E6B",
+        "bottom": "#E7D8B8",
+        "trim": "#2E8B57",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": true,
+        "wrinkles": true
+      }
+    },
+    {
+      "id": "abba",
+      "name": "আব্বা",
+      "role": "Riya's father",
+      "voice": "indic:bn:Tapan",
+      "look": {
+        "body": "oldman",
+        "skin": "#B87D55",
+        "hair": "short",
+        "hairColor": "#D9D4CC",
+        "head": "tupi",
+        "headColor": "#F4F1EA",
+        "outfit": "panjabi",
+        "top": "#F1EEE6",
+        "bottom": "#F1EEE6",
+        "trim": "#E9B949",
+        "pattern": "none",
+        "beard": "long",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": true
+      }
+    },
+    {
+      "id": "rashed",
+      "name": "রাশেদ",
+      "role": "Riya's husband",
+      "voice": "indic:bn:Arjun",
+      "look": {
+        "body": "man",
+        "skin": "#C58C62",
+        "hair": "side",
+        "hairColor": "#1F1A17",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "shirt",
+        "top": "#4F7CB0",
+        "bottom": "#2D3340",
+        "trim": "#E9B949",
+        "pattern": "check",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    }
+  ],
+  "publish": {
+    "titles": [
+      "চার মাস মা একবারও ফোন দেয় নাই, কারণটা জানলে কাঁদবেন",
+      "মায়ের ফোন | আপনজনের গল্প",
+      "মা কেন ফোন দিত না?",
+      "বিয়ার পর মা চুপ হয়ে গেল কেন?",
+      "একটা খাতা, ১৭টা চিঠি"
+    ],
+    "description": "বিয়ার পর রিয়া ঢাকায় আসে। চার মাস মা একবারও ফোন দেয় না। রিয়া ভাবে মা তাকে ভুলে গেছে। গ্রামে গিয়ে সে যা জানলো, তা তার জীবন বদলে দিলো।\n\nআজকেই আপনার মা-বাবাকে একটা ফোন দিন। গল্পটা ভালো লাগলে শেয়ার করুন, আর নতুন গল্পের জন্য ফলো করুন।",
+    "hashtags": [
+      "#আপনজনের_গল্প",
+      "#মা",
+      "#বাংলা_গল্প",
+      "#কার্টুন",
+      "#পারিবারিক_গল্প",
+      "#bangla_story",
+      "#shorts",
+      "#mother"
+    ],
+    "thumbText": "মা কেন ফোন দিত না?"
+  }
+}

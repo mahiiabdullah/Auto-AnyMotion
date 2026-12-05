@@ -7,6 +7,8 @@ export const p = (...parts: string[]) => path.join(ROOT, ...parts);
 
 export const PYTHON = process.platform === 'win32' ? p('.venv', 'Scripts', 'python.exe') : p('.venv', 'bin', 'python');
 export const BANGLA_PYTHON = process.platform === 'win32' ? p('.venv-bangla', 'Scripts', 'python.exe') : p('.venv-bangla', 'bin', 'python');
+export const F5_PYTHON = process.platform === 'win32' ? p('.venv-f5', 'Scripts', 'python.exe') : p('.venv-f5', 'bin', 'python');
+export const CHATTERBOX_PYTHON = process.platform === 'win32' ? p('.venv-chatterbox', 'Scripts', 'python.exe') : p('.venv-chatterbox', 'bin', 'python');
 export const INDIC_PYTHON = process.platform === 'win32' ? p('.venv-indic', 'Scripts', 'python.exe') : p('.venv-indic', 'bin', 'python');
 export const STATE_DIR = p('.studio');
 

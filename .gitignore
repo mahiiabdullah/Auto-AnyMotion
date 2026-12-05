@@ -4,6 +4,7 @@ node_modules/
 .venv-indic/
 .venv-bangla/
 .venv-chatterbox/
+.venv-f5/
 __pycache__/
 *.pyc
 
@@ -13,6 +14,7 @@ out/
 public/videos/
 public/cache/
 public/library/music/builtin-*.wav
+public/sfx/story/
 src/generated/
 desktop/node-path.txt
 

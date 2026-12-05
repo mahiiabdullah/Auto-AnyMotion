@@ -1,7 +1,8 @@
 import {useEffect, useRef, useState} from 'react';
-import {FileText, Lightbulb, Sparkles, Square, Upload, Video, Wand2} from 'lucide-react';
-import {ACCENT_COLORS, DEFAULT_VOICE, LANGUAGES, VOICES} from '../../../src/project/catalog';
-import type {DesignPreset, Language} from '../../../src/project/types';
+import {Clapperboard, FileText, Lightbulb, Sparkles, Square, Upload, Video, Wand2} from 'lucide-react';
+import {ACCENT_COLORS, BANGLABOX_NARRATOR, DEFAULT_VOICE, F5_NARRATOR, LANGUAGES, VOICES} from '../../../src/project/catalog';
+import type {Aspect, DesignPreset, Genre, Language, StoryLook} from '../../../src/project/types';
+import {GENRES} from '../../../src/story/options';
 import {PRESETS} from '../../../src/talking/look';
 import {api, type Job} from '../api';
 import {navigate} from '../App';
@@ -9,12 +10,13 @@ import {toast, useApp, waitForJob} from '../state';
 import {Field, Modal, Progress, Segmented, Spinner, ThemePicker, Toggle} from '../ui';
 import {VoicePicker} from './VoicePicker';
 
-type Mode = 'talking' | 'ai-topic' | 'ai-script' | 'script' | 'blank';
+type Mode = 'story' | 'talking' | 'ai-topic' | 'ai-script' | 'script' | 'blank';
 
 const MODES: {id: Mode; icon: React.ReactNode; title: string; text: string; ai?: boolean}[] = [
   {id: 'ai-topic', icon: <Lightbulb size={20} />, title: 'From a topic', text: 'Describe the topic. AI writes the script and picks the visuals.', ai: true},
   {id: 'ai-script', icon: <Wand2 size={20} />, title: 'My script + AI visuals', text: 'Paste your script. AI splits it into scenes and picks visuals.', ai: true},
   {id: 'script', icon: <FileText size={20} />, title: 'My script', text: 'Paste your script. Each paragraph becomes a scene. No AI.'},
+  {id: 'story', icon: <Clapperboard size={20} />, title: 'Story or documentary', text: 'Drawn characters act out a story: family drama, horror, or history, war, politics, economy, philosophy. Shorts or YouTube.'},
   {id: 'talking', icon: <Video size={20} />, title: 'From a talking video', text: 'Upload a video of someone talking. Get layouts, graphics and captions timed to their words.'},
   {id: 'blank', icon: <Square size={20} />, title: 'Blank video', text: 'Start empty and add scenes yourself.'},
 ];
@@ -58,6 +60,15 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
   const [uploading, setUploading] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
+  // Story options
+  const [genre, setGenre] = useState<Genre>('drama');
+  const [aspect, setAspect] = useState<Aspect>('9:16');
+  const [storyLook, setStoryLook] = useState<StoryLook>('flat');
+  const [series, setSeries] = useState('');
+  const [storyMinutes, setStoryMinutes] = useState(1.5);
+  const [ideas, setIdeas] = useState<{title: string; hook: string; summary: string}[] | null>(null);
+  const [thinking, setThinking] = useState(false);
+
   const [busy, setBusy] = useState(false);
   const [job, setJob] = useState<Job | null>(null);
   const live = useApp((s) => (job ? s.jobs[job.id] : null));
@@ -66,9 +77,15 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
     if (!aiReady && (mode === 'ai-topic' || mode === 'ai-script')) setMode('script');
   }, [aiReady, mode]);
 
+  // Bengali starts with a Bangladeshi actor voice when those voices are installed.
+  const [actorVoices, setActorVoices] = useState<'f5' | 'bb' | false>(false);
+  useEffect(() => {
+    api.get<{actors?: 'f5' | 'bb' | false}>('/voice/status').then((s) => setActorVoices(s.actors ?? false)).catch(() => {});
+  }, []);
+
   const pickLanguage = (lang: Language) => {
     setLanguage(lang);
-    setVoice(lang === 'en' ? settings?.defaults.voice ?? 'am_michael' : DEFAULT_VOICE[lang]);
+    setVoice(lang === 'en' ? settings?.defaults.voice ?? 'am_michael' : lang === 'bn' && actorVoices ? (actorVoices === 'f5' ? F5_NARRATOR : BANGLABOX_NARRATOR) : DEFAULT_VOICE[lang]);
   };
 
   const open = async (slug: string, voiceIt = true) => {
@@ -103,6 +120,14 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
     setBusy(true);
     try {
       if (mode === 'talking') return void (await createTalking());
+      if (mode === 'story') {
+        const res = await api.post<{slug?: string; job?: Job}>('/projects', {title, mode, text: aiReady ? text : '', minutes: storyMinutes, voice, language,
+          genre, aspect, storyLook, series});
+        if (res.slug) return void (await open(res.slug, false));
+        const result = await follow(res.job!);
+        toast('Your story is written. Making the voices…', 'success');
+        return void (await open(result.slug));
+      }
       const res = await api.post<{slug?: string; job?: Job}>('/projects', {title, mode, text, minutes, voice, character, theme, language});
       if (res.slug) return void (await open(res.slug));
       if (res.job) {
@@ -120,8 +145,30 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
   };
 
   const talking = mode === 'talking';
-  const needsText = mode !== 'blank' && !talking;
-  const canCreate = !busy && (talking ? Boolean(file) : (!needsText || text.trim().length > 3) && (mode !== 'blank' || title.trim()));
+  const storyMode = mode === 'story';
+  const needsText = mode !== 'blank' && !talking && !storyMode;
+  const canCreate = !busy && (talking ? Boolean(file) : storyMode ? (aiReady ? text.trim().length > 3 : Boolean(title.trim()))
+    : (!needsText || text.trim().length > 3) && (mode !== 'blank' || title.trim()));
+  const pickGenre = (g: Genre) => {
+    setGenre(g);
+    const info = GENRES.find((x) => x.id === g)!;
+    setAspect(info.vertical ? '9:16' : '16:9');
+    setStoryLook(info.look);
+    setIdeas(null);
+  };
+  const getIdeas = async () => {
+    setThinking(true);
+    try {
+      const {job: started} = await api.post<{job: Job}>('/story/ideas', {genre, topic: text, language});
+      useApp.setState((s) => (s.jobs[started.id] ? s : {jobs: {...s.jobs, [started.id]: started}}));
+      const result = await waitForJob(started.id);
+      setIdeas(result.ideas);
+    } catch (e) {
+      if ((e as Error).message !== 'Canceled') toast((e as Error).message, 'error');
+    } finally {
+      setThinking(false);
+    }
+  };
   const choose = (f: File | undefined) => {
     if (!f) return;
     if (!/\.(mp4|mov|m4v|webm|mkv)$/i.test(f.name)) return toast('Choose an MP4, MOV, M4V, WEBM or MKV video', 'error');
@@ -136,8 +183,8 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
         <>
           <button className="btn" onClick={onClose} disabled={busy}>Cancel</button>
           <button className="btn primary" disabled={!canCreate} onClick={() => void create()}>
-            {busy ? <Spinner /> : mode.startsWith('ai') || (talking && useAi && aiReady) ? <Sparkles size={16} /> : null}
-            {mode === 'ai-topic' ? 'Write my video' : mode === 'ai-script' ? 'Plan my video' : talking ? 'Make my edit' : 'Create video'}
+            {busy ? <Spinner /> : mode.startsWith('ai') || (talking && useAi && aiReady) || (storyMode && aiReady) ? <Sparkles size={16} /> : null}
+            {mode === 'ai-topic' ? 'Write my video' : mode === 'ai-script' ? 'Plan my video' : talking ? 'Make my edit' : storyMode && aiReady ? 'Write my story' : 'Create video'}
           </button>
         </>
       )}>
@@ -172,7 +219,65 @@ export const NewVideo = ({onClose}: {onClose: () => void}) => {
           <Field label="Language" help={talking ? 'The main language the speaker talks in. Bengali or Hindi with English words mixed in is fine: English terms are written in English letters.' : 'Narration, on-screen text and voice.'}>
             <Segmented value={language} onChange={pickLanguage} options={LANGUAGES.map((l) => ({value: l.id, label: l.id === 'en' ? l.name : `${l.native} · ${l.name}`}))} />
           </Field>
-          {talking ? (
+          {storyMode ? (
+            <>
+              <Field label="Kind of story">
+                <div className="row" style={{gap: 6, flexWrap: 'wrap'}}>
+                  {GENRES.map((g) => (
+                    <button key={g.id} type="button" className={`btn small${genre === g.id ? ' primary' : ''}`} onClick={() => pickGenre(g.id)}>
+                      {language === 'bn' ? g.native : g.name}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+              <div className="row" style={{alignItems: 'flex-start', gap: 24, flexWrap: 'wrap'}}>
+                <Field label="Format">
+                  <Segmented<Aspect> value={aspect} onChange={setAspect} options={[{value: '9:16', label: '9:16 Shorts · Reels'}, {value: '16:9', label: '16:9 YouTube'}]} />
+                </Field>
+                <Field label="Drawing style">
+                  <Segmented<StoryLook> value={storyLook} onChange={setStoryLook} options={[{value: 'flat', label: 'Flat 2D cartoon'}, {value: 'marker', label: 'Marker stickmen in 3D'}]} />
+                </Field>
+              </div>
+              <Field label="Title" help={aiReady ? 'Optional: AI suggests one.' : undefined}>
+                <input className="input" value={title} placeholder={GENRES.find((g) => g.id === genre)?.look === 'marker' ? 'e.g. How bread cost 100 billion dollars' : 'e.g. Why mother never called'}
+                  onChange={(e) => setTitle(e.target.value)} />
+              </Field>
+              {aiReady ? (
+                <>
+                  <Field label="Your idea" help="A few sentences: who, what happens, the twist or the lesson. For documentaries: the event, country or idea. Or ask for ideas.">
+                    <textarea className="textarea" rows={4} value={text} onChange={(e) => setText(e.target.value)}
+                      placeholder={GENRES.find((g) => g.id === genre)?.look === 'marker'
+                        ? 'Why Zimbabwe printed a 100 trillion dollar note, and what it did to ordinary families.'
+                        : 'A daughter married in Dhaka thinks her mother never calls. After the mother dies she finds a letter: she had no money for calls.'} />
+                  </Field>
+                  <button className="btn small" disabled={thinking} onClick={() => void getIdeas()} style={{marginBottom: 12}}>
+                    {thinking ? <Spinner size={13} /> : <Lightbulb size={14} />} {ideas ? 'More ideas' : 'Give me ideas'}{text.trim() ? ' about this' : ''}
+                  </button>
+                  {ideas ? (
+                    <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14}}>
+                      {ideas.map((idea, i) => (
+                        <button key={i} type="button" className="choice" style={{textAlign: 'left', display: 'block'}}
+                          onClick={() => { setTitle(idea.title); setText(`${idea.hook}\n${idea.summary}`); setIdeas(null); }}>
+                          <div className="t">{idea.title}</div>
+                          <div className="d" style={{fontStyle: 'italic'}}>“{idea.hook}”</div>
+                          <div className="d">{idea.summary}</div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                  <Field label={`Length: about ${storyMinutes} minute${storyMinutes === 1 ? '' : 's'}`} help="Each shot is 3 to 5 seconds, so a minute is about 15 shots.">
+                    <input type="range" min={0.5} max={5} step={0.5} value={storyMinutes} onChange={(e) => setStoryMinutes(Number(e.target.value))} />
+                  </Field>
+                </>
+              ) : <p className="help">Set up the AI helper in Settings to have stories written for you. Without it you get an empty story to build shot by shot.</p>}
+              <div className="row" style={{alignItems: 'flex-start', gap: 24, flexWrap: 'wrap'}}>
+                <Field label="Narrator voice" help="Characters get their own voices automatically."><VoicePicker value={voice} onChange={setVoice} language={language} /></Field>
+                <Field label="Series name (optional)">
+                  <input className="input" style={{width: 240}} value={series} onChange={(e) => setSeries(e.target.value)} placeholder="e.g. Family Stories" />
+                </Field>
+              </div>
+            </>
+          ) : talking ? (
             <>
               <div className={`drop${dragging ? ' on' : ''}`} onClick={() => fileInput.current?.click()}
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}

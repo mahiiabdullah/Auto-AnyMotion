@@ -1,0 +1,674 @@
+{
+  "version": 1,
+  "title": "The 100 Trillion Dollar Note",
+  "voice": "am_michael",
+  "speed": 1,
+  "character": "human",
+  "theme": "midnight",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": "library/music/builtin-pulse-documentary.wav",
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "smx6pbgzv0",
+      "template": "st-stat",
+      "narration": "This is one banknote. | One hundred trillion dollars.",
+      "props": {
+        "value": 100,
+        "prefix": "$",
+        "suffix": " trillion",
+        "decimals": 0,
+        "label": "One Zimbabwe banknote",
+        "sub": "Issued in January 2009",
+        "set": "none",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "chapter": "The note"
+    },
+    {
+      "id": "smx6pbgzv1",
+      "template": "st-shot",
+      "narration": "How does a country end up printing money like this?",
+      "props": {
+        "set": "parliament",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "gov",
+            "x": -0.4,
+            "expression": "determined",
+            "action": "hips",
+            "facing": "right"
+          },
+          {
+            "who": "banker",
+            "x": 0.4,
+            "expression": "worried",
+            "action": "think",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "printing"
+        ],
+        "sound": "none"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgzv2",
+      "template": "st-timeline",
+      "narration": "| Zimbabwe became independent in 1980. | From 2000, farms were seized, and food production fell. | By 2008, prices doubled about every day. | In 2009, people stopped using the Zimbabwe dollar.",
+      "props": {
+        "title": "How it happened",
+        "events": [
+          {
+            "date": "1980",
+            "text": "Independence"
+          },
+          {
+            "date": "2000",
+            "text": "Farms seized"
+          },
+          {
+            "date": "2008",
+            "text": "Prices double daily"
+          },
+          {
+            "date": "2009",
+            "text": "Zimbabwe dollar dropped"
+          }
+        ],
+        "set": "none",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "chapter": "How it happened"
+    },
+    {
+      "id": "smx6pbgzv3",
+      "template": "st-shot",
+      "narration": "With less to sell and big bills to pay, | the government simply printed more money.",
+      "props": {
+        "set": "parliament",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "medium",
+        "angle": "eye",
+        "move": "punch",
+        "focus": "gov",
+        "people": [
+          {
+            "who": "gov",
+            "x": 0,
+            "expression": "determined",
+            "action": "fist",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "PRINT MORE",
+        "keywords": [
+          "printed"
+        ],
+        "sound": "none"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgzv4",
+      "template": "st-quote",
+      "narration": "Inflation is always and everywhere a monetary phenomenon, | said the economist Milton Friedman.",
+      "props": {
+        "quote": "Inflation is always and everywhere a monetary phenomenon.",
+        "author": "Milton Friedman",
+        "detail": "Economist, 1963",
+        "who": "friedman",
+        "set": "study",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgzv5",
+      "template": "st-chart",
+      "narration": "| In 2006, prices rose about thirteen hundred percent. | In 2007, about sixty six thousand percent. | And then it really exploded.",
+      "props": {
+        "title": "Yearly inflation",
+        "kind": "bars",
+        "unit": "%",
+        "points": [
+          {
+            "label": "2006",
+            "value": 1281
+          },
+          {
+            "label": "2007",
+            "value": 66212
+          }
+        ],
+        "note": "Over 50x in one year",
+        "set": "none",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "chapter": "The numbers"
+    },
+    {
+      "id": "smx6pbgzv6",
+      "template": "st-stat",
+      "narration": "By July 2008, the official yearly rate was | two hundred thirty one million percent.",
+      "props": {
+        "value": 231,
+        "prefix": "",
+        "suffix": " million %",
+        "decimals": 0,
+        "label": "Official yearly inflation",
+        "sub": "July 2008",
+        "set": "none",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgzv7",
+      "template": "st-shot",
+      "narration": "This morning, bread was one hundred million. | Now it is two hundred million!",
+      "props": {
+        "set": "market",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "seller",
+        "people": [
+          {
+            "who": "seller",
+            "x": -0.4,
+            "expression": "shocked",
+            "action": "talk",
+            "facing": "right"
+          },
+          {
+            "who": "father",
+            "x": 0.4,
+            "expression": "worried",
+            "action": "cheeks",
+            "facing": "left"
+          }
+        ],
+        "bubble": "Now: 200 million!",
+        "bubbleBy": "seller",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "bread"
+        ],
+        "sound": "crowd"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "speaker": "seller"
+    },
+    {
+      "id": "smx6pbgzv8",
+      "template": "st-object",
+      "narration": "People carried bags of notes just to buy groceries.",
+      "props": {
+        "object": "banknote",
+        "title": "Z$ 100,000,000,000,000",
+        "lines": [],
+        "note": "",
+        "hands": true,
+        "keywords": [],
+        "set": "market",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgzv9",
+      "template": "st-shot",
+      "narration": "A lifetime of savings | turned into worthless paper.",
+      "props": {
+        "set": "village-home",
+        "time": "dusk",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "orbit",
+        "focus": "",
+        "people": [
+          {
+            "who": "mother",
+            "x": -0.5,
+            "expression": "sad",
+            "action": "sit",
+            "facing": "front"
+          },
+          {
+            "who": "father",
+            "x": 0,
+            "expression": "sad",
+            "action": "bow",
+            "facing": "front"
+          },
+          {
+            "who": "kid",
+            "x": 0.5,
+            "expression": "worried",
+            "action": "hug",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "worthless"
+        ],
+        "sound": "wind"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgzva",
+      "template": "st-map",
+      "narration": "Look at the map. | Zimbabwe. | Its neighbours, South Africa | and Botswana. | Up to three million Zimbabweans left to find work, most of them in South Africa.",
+      "props": {
+        "title": "Where people went",
+        "region": "auto",
+        "countries": [
+          {
+            "name": "Zimbabwe",
+            "side": "b",
+            "label": "Zimbabwe"
+          },
+          {
+            "name": "South Africa",
+            "side": "a",
+            "label": "South Africa"
+          },
+          {
+            "name": "Botswana",
+            "side": "n",
+            "label": "Botswana"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "Zimbabwe",
+            "to": "South Africa",
+            "label": "Up to 3 million",
+            "side": "b"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "chapter": "Leaving"
+    },
+    {
+      "id": "smx6pbgzvb",
+      "template": "st-compare",
+      "narration": "| Printing money feels like a quick fix. | But with no more goods to buy, every note is just worth less.",
+      "props": {
+        "title": "Two ways to pay the bills",
+        "leftWho": "gov",
+        "leftTitle": "Print money",
+        "leftItems": [
+          "Feels fast",
+          "Prices explode"
+        ],
+        "rightWho": "banker",
+        "rightTitle": "Grow production",
+        "rightItems": [
+          "Slow",
+          "Money keeps its value"
+        ],
+        "set": "none",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3,
+      "chapter": "The lesson"
+    },
+    {
+      "id": "smx6pbgzvc",
+      "template": "st-shot",
+      "narration": "In 2009, Zimbabwe switched to US dollars, and prices finally calmed down.",
+      "props": {
+        "set": "market",
+        "time": "day",
+        "weather": "clear",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pan-right",
+        "focus": "",
+        "people": [
+          {
+            "who": "mother",
+            "x": -0.4,
+            "expression": "happy",
+            "action": "hold",
+            "facing": "right"
+          },
+          {
+            "who": "seller",
+            "x": 0.4,
+            "expression": "happy",
+            "action": "give",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [
+          "calmed"
+        ],
+        "sound": "crowd"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    },
+    {
+      "id": "smx6pbgzvd",
+      "template": "st-end",
+      "narration": "Money only works when people trust it. | Print too much, and that trust disappears. | Should governments ever print money to pay their bills? Tell me in the comments.",
+      "props": {
+        "title": "Money is trust",
+        "lines": [
+          "Print too much, and trust disappears."
+        ],
+        "question": "Should governments print money to pay bills?",
+        "set": "none",
+        "time": "day",
+        "grade": "normal"
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.3
+    }
+  ],
+  "kind": "story",
+  "language": "en",
+  "aspect": "16:9",
+  "story": {
+    "look": "marker",
+    "genre": "economy",
+    "captions": "plain",
+    "grain": true,
+    "series": "Money Stories",
+    "accent": "#F5B82E"
+  },
+  "cast": [
+    {
+      "id": "gov",
+      "name": "Government",
+      "role": "The government of the day",
+      "voice": "bm_george",
+      "look": {
+        "body": "oldman",
+        "skin": "#D2A07A",
+        "hair": "side",
+        "hairColor": "#8E8A85",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "suit",
+        "top": "#1F2A44",
+        "bottom": "#1F2A44",
+        "trim": "#2F6FD0",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": true
+      }
+    },
+    {
+      "id": "banker",
+      "name": "Central bank",
+      "role": "The central bank",
+      "voice": "am_fenrir",
+      "look": {
+        "body": "man",
+        "skin": "#E0B08A",
+        "hair": "side",
+        "hairColor": "#3A2E26",
+        "head": "tophat",
+        "headColor": "#1E1E24",
+        "outfit": "suit",
+        "top": "#2B2B33",
+        "bottom": "#2B2B33",
+        "trim": "#8E1F2F",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": true,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "father",
+      "name": "Tendai",
+      "role": "A father in Harare",
+      "voice": "am_michael",
+      "look": {
+        "body": "man",
+        "skin": "#C58C62",
+        "hair": "side",
+        "hairColor": "#1F1A17",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "shirt",
+        "top": "#4F7CB0",
+        "bottom": "#2D3340",
+        "trim": "#E9B949",
+        "pattern": "check",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "mother",
+      "name": "Rudo",
+      "role": "A mother in Harare",
+      "voice": "af_heart",
+      "look": {
+        "body": "woman",
+        "skin": "#D09A72",
+        "hair": "none",
+        "hairColor": "#1F1A17",
+        "head": "hijab",
+        "headColor": "#F0A830",
+        "outfit": "salwar",
+        "top": "#24507A",
+        "bottom": "#E9E4DA",
+        "trim": "#F0A830",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "kid",
+      "name": "Tafara",
+      "role": "Their son",
+      "voice": "am_puck",
+      "look": {
+        "body": "boy",
+        "skin": "#C98E64",
+        "hair": "spiky",
+        "hairColor": "#1F1A17",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "tshirt",
+        "top": "#E2574C",
+        "bottom": "#2F4A6D",
+        "trim": "#E9B949",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "seller",
+      "name": "Shopkeeper",
+      "role": "A market seller",
+      "voice": "am_eric",
+      "look": {
+        "body": "man",
+        "skin": "#A9714A",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "cap",
+        "headColor": "#F1EEE6",
+        "outfit": "shirt",
+        "top": "#C9B28A",
+        "bottom": "#3D3A35",
+        "trim": "#C0392B",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": true,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "friedman",
+      "name": "Milton Friedman",
+      "role": "Economist",
+      "voice": "am_liam",
+      "look": {
+        "body": "man",
+        "skin": "#E2B48E",
+        "hair": "curly",
+        "hairColor": "#D9D6D0",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "coat",
+        "top": "#F4F6F8",
+        "bottom": "#3A4250",
+        "trim": "#2F6FD0",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": true,
+        "glasses": true,
+        "wrinkles": false
+      }
+    }
+  ],
+  "publish": {
+    "titles": [
+      "How a Country Printed a 100 Trillion Dollar Note",
+      "The 100 Trillion Dollar Note, Explained",
+      "When Prices Doubled Every Day",
+      "Zimbabwe's Hyperinflation in 90 Seconds",
+      "Why Printing Money Doesn't Make You Rich"
+    ],
+    "description": "In January 2009, Zimbabwe issued a single banknote worth one hundred trillion dollars. How does a country get there? Land seizures, falling production and a government paying its bills with new money. By July 2008, official yearly inflation hit 231 million percent and prices doubled about every day.\n\nFollow Money Stories for more short explainers on economics and history.",
+    "hashtags": [
+      "#economics",
+      "#inflation",
+      "#hyperinflation",
+      "#zimbabwe",
+      "#history",
+      "#money",
+      "#explained",
+      "#animation"
+    ],
+    "thumbText": "100 TRILLION DOLLARS"
+  }
+}

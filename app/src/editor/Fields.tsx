@@ -3,10 +3,23 @@ import katex from 'katex';
 import {ArrowDown, ArrowUp, ImagePlus, Plus, X} from 'lucide-react';
 import type {Field} from '../../../src/templates/specs';
 import {api, type LibraryFile} from '../api';
-import {toast} from '../state';
+import {toast, useEditor} from '../state';
 import {Toggle} from '../ui';
 
 type Props = {field: Field; value: unknown; onChange: (v: unknown) => void};
+
+/** Pick a cast member of the story (or nobody). */
+const CastSelect = ({value, onChange, empty = 'Nobody / auto'}: {value: unknown; onChange: (v: string) => void; empty?: string}) => {
+  const cast = useEditor((s) => s.project?.cast) ?? [];
+  const v = String(value ?? '');
+  return (
+    <select className="select" value={v} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{empty}</option>
+      {cast.map((c) => <option key={c.id} value={c.id}>{c.name || c.id}{c.role ? ` · ${c.role}` : ''}</option>)}
+      {v && !cast.some((c) => c.id === v) ? <option value={v}>{v} (not in the cast)</option> : null}
+    </select>
+  );
+};
 
 const TexPreview = ({tex}: {tex: string}) => {
   const html = useMemo(() => {
@@ -108,6 +121,8 @@ export const FieldInput = ({field, value, onChange}: Props) => {
           {field.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       );
+    case 'cast':
+      return <CastSelect value={value} onChange={onChange} />;
     case 'toggle':
       return <Toggle on={Boolean(value)} onChange={onChange} label={field.label} />;
     case 'numbers':
@@ -147,7 +162,7 @@ export const FieldInput = ({field, value, onChange}: Props) => {
     case 'rows': {
       const rows = Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
       const cols = field.columns;
-      const template = `${cols.map((c) => (c.type === 'number' ? '90px' : '1fr')).join(' ')} 30px`;
+      const template = `${cols.map((c) => (c.type === 'number' ? '80px' : c.type === 'select' || c.type === 'cast' ? 'minmax(90px, 1fr)' : '1fr')).join(' ')} 30px`;
       const set = (next: Record<string, unknown>[]) => onChange(next);
       return (
         <div className="table-edit">
@@ -155,11 +170,21 @@ export const FieldInput = ({field, value, onChange}: Props) => {
           {rows.map((row, i) => (
             <div key={i}>
               <div className="tr" style={{gridTemplateColumns: template}}>
-                {cols.map((c) => (
-                  <input key={c.key} className={`input${c.type === 'tex' ? ' mono' : ''}`} type={c.type === 'number' ? 'number' : 'text'}
-                    value={String(row[c.key] ?? '')}
-                    onChange={(e) => set(rows.map((r, j) => (j === i ? {...r, [c.key]: c.type === 'number' ? Number(e.target.value) : e.target.value} : r)))} />
-                ))}
+                {cols.map((c) => {
+                  const put = (v: unknown) => set(rows.map((r, j) => (j === i ? {...r, [c.key]: v} : r)));
+                  if (c.type === 'cast') return <CastSelect key={c.key} value={row[c.key]} onChange={put} empty="Extra" />;
+                  if (c.type === 'select') {
+                    return (
+                      <select key={c.key} className="select" value={String(row[c.key] ?? c.options?.[0]?.value ?? '')} onChange={(e) => put(e.target.value)}>
+                        {(c.options ?? []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
+                    );
+                  }
+                  return (
+                    <input key={c.key} className={`input${c.type === 'tex' ? ' mono' : ''}`} type={c.type === 'number' ? 'number' : 'text'} step="any"
+                      value={String(row[c.key] ?? '')} onChange={(e) => put(c.type === 'number' ? Number(e.target.value) : e.target.value)} />
+                  );
+                })}
                 <button type="button" className="btn ghost icon small" title="Remove" onClick={() => set(rows.filter((_, j) => j !== i))}><X size={14} /></button>
               </div>
               {cols.some((c) => c.type === 'tex') ? <TexPreview tex={String(row[cols.find((c) => c.type === 'tex')!.key] ?? '')} /> : null}
@@ -167,7 +192,7 @@ export const FieldInput = ({field, value, onChange}: Props) => {
           ))}
           {!field.max || rows.length < field.max ? (
             <button type="button" className="btn small" style={{alignSelf: 'flex-start', justifySelf: 'start'}}
-              onClick={() => set([...rows, Object.fromEntries(cols.map((c) => [c.key, c.type === 'number' ? 0 : '']))])}><Plus size={14} /> Add row</button>
+              onClick={() => set([...rows, Object.fromEntries(cols.map((c) => [c.key, c.type === 'number' ? 0 : c.type === 'select' ? c.options?.[0]?.value ?? '' : '']))])}><Plus size={14} /> Add row</button>
           ) : null}
         </div>
       );

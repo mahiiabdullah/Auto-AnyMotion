@@ -1,0 +1,1518 @@
+{
+  "version": 1,
+  "title": "বান্দরবান সীমান্তে হামলা: রাস্তাই কেন লক্ষ্য",
+  "voice": "f5:bn:my-friend",
+  "speed": 1,
+  "character": "human",
+  "theme": "dark",
+  "captions": true,
+  "sfx": true,
+  "music": {
+    "track": "library/music/builtin-dread-drone.wav",
+    "volume": 0.08
+  },
+  "kind": "story",
+  "language": "bn",
+  "aspect": "9:16",
+  "story": {
+    "look": "flat",
+    "genre": "war",
+    "captions": "box",
+    "grain": true,
+    "series": "সীমান্তের খবর",
+    "accent": "#F5B82E"
+  },
+  "cast": [
+    {
+      "id": "sena",
+      "name": "সেনা সদস্য",
+      "role": "Army soldier, helmet",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#B07750",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "helmet",
+        "headColor": "#56633E",
+        "outfit": "uniform",
+        "top": "#6B7A4C",
+        "bottom": "#5A6840",
+        "trim": "#3B2F22",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": true,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "bgb1",
+      "name": "বিজিবি ১",
+      "role": "Border guard, beret",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#C58C62",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "beret",
+        "headColor": "#2F4A2E",
+        "outfit": "uniform",
+        "top": "#6E6A45",
+        "bottom": "#58553A",
+        "trim": "#2F4A2E",
+        "pattern": "dots",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "bgb2",
+      "name": "বিজিবি ২",
+      "role": "Border guard, beret",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#A9714A",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "beret",
+        "headColor": "#2F4A2E",
+        "outfit": "uniform",
+        "top": "#6E6A45",
+        "bottom": "#58553A",
+        "trim": "#2F4A2E",
+        "pattern": "dots",
+        "beard": "none",
+        "mustache": true,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "bgb3",
+      "name": "বিজিবি ৩",
+      "role": "Border guard, beret",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#BF8A64",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "beret",
+        "headColor": "#2F4A2E",
+        "outfit": "uniform",
+        "top": "#6E6A45",
+        "bottom": "#58553A",
+        "trim": "#2F4A2E",
+        "pattern": "dots",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "sena2",
+      "name": "কমান্ডো",
+      "role": "Army commando, helmet",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#C89067",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "helmet",
+        "headColor": "#56633E",
+        "outfit": "uniform",
+        "top": "#6B7A4C",
+        "bottom": "#5A6840",
+        "trim": "#3B2F22",
+        "pattern": "none",
+        "beard": "stubble",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "chalok",
+      "name": "চালক",
+      "role": "Civilian driver, cap",
+      "voice": "",
+      "look": {
+        "body": "man",
+        "skin": "#B98256",
+        "hair": "short",
+        "hairColor": "#1F1A17",
+        "head": "cap",
+        "headColor": "#E9E2D0",
+        "outfit": "shirt",
+        "top": "#C9B28A",
+        "bottom": "#3D3A35",
+        "trim": "#E9B949",
+        "pattern": "check",
+        "beard": "none",
+        "mustache": true,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "ma",
+      "name": "পাহাড়ি মা",
+      "role": "Hill woman",
+      "voice": "",
+      "look": {
+        "body": "woman",
+        "skin": "#D6A27A",
+        "hair": "bun",
+        "hairColor": "#1F1A17",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "saree",
+        "top": "#8E3B5A",
+        "bottom": "#2D3A5A",
+        "trim": "#F0A830",
+        "pattern": "stripes",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    },
+    {
+      "id": "shishu",
+      "name": "শিশু",
+      "role": "Hill child",
+      "voice": "",
+      "look": {
+        "body": "girl",
+        "skin": "#D6A27A",
+        "hair": "braid",
+        "hairColor": "#1F1A17",
+        "head": "none",
+        "headColor": "#F2EFE8",
+        "outfit": "dress",
+        "top": "#2E8B57",
+        "bottom": "#2E8B57",
+        "trim": "#FFFFFF",
+        "pattern": "none",
+        "beard": "none",
+        "mustache": false,
+        "glasses": false,
+        "wrinkles": false
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "bdr00",
+      "template": "st-shot",
+      "narration": "বান্দরবান সীমান্তে তিনজন বিজিবি সদস্য আর একজন সেনা সদস্য নিহত। কিন্তু ওরা হাতে বন্দুক নিয়ে যুদ্ধ করতে যায়নি। ওরা গিয়েছিল একটা রাস্তা বানাতে, আর ফিরল লাশ হয়ে।",
+      "props": {
+        "set": "hills",
+        "time": "night",
+        "weather": "clear",
+        "grade": "cold",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "bgb1",
+            "x": -0.6,
+            "expression": "sad",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "bgb2",
+            "x": -0.2,
+            "expression": "sad",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "sena",
+            "x": 0.2,
+            "expression": "sad",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "bgb3",
+            "x": 0.6,
+            "expression": "sad",
+            "action": "idle",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "night",
+        "beats": [
+          {
+            "at": "বান্দরবান",
+            "kind": "gold",
+            "text": "বান্দরবান সীমান্ত"
+          },
+          {
+            "at": "তিনজন",
+            "kind": "pill",
+            "text": "৩ বিজিবি + ১ সেনা"
+          },
+          {
+            "at": "নিহত",
+            "kind": "star",
+            "text": "৪",
+            "x": 0.5,
+            "y": 0.085
+          },
+          {
+            "at": "বন্দুক",
+            "kind": "rifle",
+            "text": "",
+            "x": 0.8,
+            "y": 0.3
+          },
+          {
+            "at": "যায়নি",
+            "kind": "cross",
+            "text": ""
+          },
+          {
+            "at": "রাস্তা",
+            "kind": "gold",
+            "text": "রাস্তা বানাতে"
+          },
+          {
+            "at": "লাশ",
+            "kind": "danger",
+            "text": "ফিরল লাশ হয়ে"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25,
+      "chapter": "শুরু"
+    },
+    {
+      "id": "bdr01",
+      "template": "st-board",
+      "narration": "তেসরা ডিসেম্বর, বৃহস্পতিবার। বান্দরবানের রুমা, হাতিছড়া পাড়া সীমান্ত। যেখানে বাংলাদেশ, ভারত আর মিয়ানমার এক বিন্দুতে এসে মিলেছে।",
+      "props": {
+        "terrain": "jungle",
+        "date": "ডিসেম্বর | ৩ | বৃহস্পতিবার",
+        "zoom": 1.05,
+        "focus": "48,50",
+        "items": [
+          {
+            "at": "রুমা",
+            "kind": "pin",
+            "label": "রুমা",
+            "points": "26,66"
+          },
+          {
+            "at": "হাতিছড়া",
+            "kind": "pin",
+            "label": "হাতিছড়া পাড়া",
+            "points": "44,50"
+          },
+          {
+            "at": "সীমান্ত",
+            "kind": "road",
+            "label": "",
+            "points": "8,94 20,78 30,66 38,58 44,50 52,44"
+          },
+          {
+            "at": "বাংলাদেশ",
+            "kind": "label",
+            "label": "বাংলাদেশ",
+            "points": "24,40"
+          },
+          {
+            "at": "ভারত",
+            "kind": "border",
+            "label": "ভারত",
+            "points": "52,4 55,20 60,38"
+          },
+          {
+            "at": "মিয়ানমার",
+            "kind": "border2",
+            "label": "মিয়ানমার",
+            "points": "72,84 70,58 60,38"
+          },
+          {
+            "at": "বিন্দুতে",
+            "kind": "ring",
+            "label": "মিলনবিন্দু",
+            "points": "60,38,7"
+          }
+        ],
+        "beats": []
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25,
+      "chapter": "ঘটনা"
+    },
+    {
+      "id": "bdr02",
+      "template": "st-shot",
+      "narration": "সীমান্ত সড়ক নির্মাণের একটা দল: সেনাবাহিনী, বিজিবি আর দুইজন বেসামরিক চালক।",
+      "props": {
+        "set": "hills",
+        "time": "day",
+        "weather": "fog",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pan-right",
+        "focus": "",
+        "people": [
+          {
+            "who": "sena",
+            "x": -0.55,
+            "expression": "neutral",
+            "action": "point",
+            "facing": "right"
+          },
+          {
+            "who": "bgb1",
+            "x": -0.15,
+            "expression": "neutral",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "chalok",
+            "x": 0.5,
+            "expression": "neutral",
+            "action": "idle",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "wind",
+        "beats": [
+          {
+            "at": "সড়ক",
+            "kind": "gold",
+            "text": "সীমান্ত সড়ক নির্মাণ"
+          },
+          {
+            "at": "নির্মাণের",
+            "kind": "digger",
+            "text": "",
+            "x": 0.8,
+            "y": 0.33
+          },
+          {
+            "at": "দল",
+            "kind": "truck",
+            "text": "",
+            "x": 0.2,
+            "y": 0.33
+          },
+          {
+            "at": "সেনাবাহিনী",
+            "kind": "pill",
+            "text": "সেনাবাহিনী + বিজিবি"
+          },
+          {
+            "at": "চালক",
+            "kind": "pill",
+            "text": "২ জন বেসামরিক চালক"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr03",
+      "template": "st-shot",
+      "narration": "আর ঠিক সেই পথেই পাহাড়ের আড়াল থেকে অতর্কিত হামলা চালায় কেএনএফ আর ইউপিডিএফের সশস্ত্র দল।",
+      "props": {
+        "set": "hills",
+        "time": "day",
+        "weather": "dust",
+        "grade": "warm",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "shake",
+        "focus": "",
+        "people": [
+          {
+            "who": "chalok",
+            "x": -0.4,
+            "expression": "scared",
+            "action": "hug",
+            "facing": "right"
+          },
+          {
+            "who": "sena",
+            "x": 0.35,
+            "expression": "shocked",
+            "action": "point",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "war",
+        "beats": [
+          {
+            "at": "পথেই",
+            "kind": "pill",
+            "text": "সেই পথেই"
+          },
+          {
+            "at": "অতর্কিত",
+            "kind": "danger",
+            "text": "অতর্কিত হামলা"
+          },
+          {
+            "at": "হামলা",
+            "kind": "fire",
+            "text": "",
+            "x": 0.16,
+            "y": 0.3
+          },
+          {
+            "at": "কেএনএফ",
+            "kind": "pill",
+            "text": "কেএনএফ · ইউপিডিএফ"
+          },
+          {
+            "at": "সশস্ত্র",
+            "kind": "rifle",
+            "text": "",
+            "x": 0.84,
+            "y": 0.3
+          },
+          {
+            "at": "দল",
+            "kind": "gold",
+            "text": "সশস্ত্র দল"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr04",
+      "template": "st-shot",
+      "narration": "চারজন শহীদ। আরও তিনজন এখনো নিখোঁজ। সামনে দাঁড়িয়ে লড়ার সাহস যাদের নেই, তারা লুকায় জঙ্গলের ছায়ায়।",
+      "props": {
+        "set": "hills",
+        "time": "dusk",
+        "weather": "fog",
+        "grade": "cold",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pull",
+        "focus": "",
+        "people": [
+          {
+            "who": "bgb1",
+            "x": -0.4,
+            "expression": "sad",
+            "action": "bow",
+            "facing": "front"
+          },
+          {
+            "who": "sena",
+            "x": 0.4,
+            "expression": "sad",
+            "action": "bow",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "wind",
+        "beats": [
+          {
+            "at": "চারজন",
+            "kind": "star",
+            "text": "৪",
+            "x": 0.5,
+            "y": 0.085
+          },
+          {
+            "at": "শহীদ",
+            "kind": "ribbon",
+            "text": "৪ জন শহীদ",
+            "x": 0.2,
+            "y": 0.32
+          },
+          {
+            "at": "নিখোঁজ",
+            "kind": "question",
+            "text": "৩ জন নিখোঁজ",
+            "x": 0.8,
+            "y": 0.32
+          },
+          {
+            "at": "সামনে",
+            "kind": "pill",
+            "text": "সামনে দাঁড়িয়ে লড়ার সাহস"
+          },
+          {
+            "at": "নেই",
+            "kind": "cross",
+            "text": ""
+          },
+          {
+            "at": "লুকায়",
+            "kind": "danger",
+            "text": "লুকায় জঙ্গলের ছায়ায়"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr05",
+      "template": "st-shot",
+      "narration": "তারপর আড়াল থেকে গুলি। এর নাম যুদ্ধ না, এর নাম কাপুরুষতা।",
+      "props": {
+        "set": "bamboo-path",
+        "time": "night",
+        "weather": "clear",
+        "grade": "cold",
+        "light": "fire",
+        "shot": "medium",
+        "angle": "eye",
+        "move": "shake",
+        "focus": "",
+        "people": [
+          {
+            "who": "bgb2",
+            "x": 0.2,
+            "expression": "shocked",
+            "action": "idle",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "war",
+        "beats": [
+          {
+            "at": "গুলি",
+            "kind": "fire",
+            "text": "",
+            "x": 0.25,
+            "y": 0.3
+          },
+          {
+            "at": "যুদ্ধ",
+            "kind": "pill",
+            "text": "যুদ্ধ"
+          },
+          {
+            "at": "না",
+            "kind": "cross",
+            "text": ""
+          },
+          {
+            "at": "কাপুরুষতা",
+            "kind": "big",
+            "text": "কাপুরুষতা | আড়াল থেকে গুলি"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr06",
+      "template": "st-board",
+      "narration": "কিন্তু একবার ভাবুন, ওরা হামলাটা একটা রাস্তার কাজের উপরই কেন করল? কারণ ওরা জানে, এই রাস্তাই ওদের শেষ। যেখানে রাস্তা যায়, সেখানে রাষ্ট্র যায়।",
+      "props": {
+        "terrain": "jungle",
+        "date": "",
+        "zoom": 1.35,
+        "focus": "42,58",
+        "items": [
+          {
+            "at": "",
+            "kind": "road",
+            "label": "",
+            "points": "8,94 20,78 30,66 38,58 44,50 52,44"
+          },
+          {
+            "at": "ওদের",
+            "kind": "camp",
+            "label": "ওদের আস্তানা",
+            "points": "58,60"
+          },
+          {
+            "at": "শেষ",
+            "kind": "x",
+            "label": "",
+            "points": "58,60"
+          }
+        ],
+        "beats": [
+          {
+            "at": "ভাবুন",
+            "kind": "think",
+            "text": "রাস্তার কাজের উপরই কেন হামলা?",
+            "x": 0.5,
+            "y": 0.25
+          },
+          {
+            "at": "শেষ",
+            "kind": "danger",
+            "text": "এই রাস্তাই ওদের শেষ",
+            "x": 0.62,
+            "y": 0.56
+          },
+          {
+            "at": "রাষ্ট্র",
+            "kind": "flag",
+            "text": "রাস্তা গেলে রাষ্ট্র যায়",
+            "x": 0.22,
+            "y": 0.42
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.4,
+      "chapter": "কেন রাস্তা?"
+    },
+    {
+      "id": "bdr07",
+      "template": "st-board",
+      "narration": "রাস্তা মানে টহল, রাস্তা মানে চৌকি, রাস্তা মানে আর লুকানোর জায়গা না থাকা।",
+      "props": {
+        "terrain": "jungle",
+        "date": "",
+        "zoom": 1.35,
+        "focus": "42,58",
+        "items": [
+          {
+            "at": "",
+            "kind": "road",
+            "label": "",
+            "points": "8,94 20,78 30,66 38,58 44,50 52,44"
+          },
+          {
+            "at": "টহল",
+            "kind": "advance",
+            "label": "টহল",
+            "points": "22,76 30,66 38,58 46,50"
+          },
+          {
+            "at": "চৌকি",
+            "kind": "mark",
+            "label": "চৌকি",
+            "points": "30,66 44,50"
+          },
+          {
+            "at": "লুকানোর",
+            "kind": "camp",
+            "label": "আস্তানা",
+            "points": "60,46"
+          },
+          {
+            "at": "থাকা",
+            "kind": "x",
+            "label": "",
+            "points": "60,46"
+          }
+        ],
+        "beats": [
+          {
+            "at": "টহল",
+            "kind": "pill",
+            "text": "রাস্তা মানে টহল",
+            "x": 0.5,
+            "y": 0.52
+          },
+          {
+            "at": "চৌকি",
+            "kind": "pill",
+            "text": "রাস্তা মানে চৌকি",
+            "x": 0.5,
+            "y": 0.572
+          },
+          {
+            "at": "লুকানোর",
+            "kind": "danger",
+            "text": "লুকানোর জায়গা শেষ",
+            "x": 0.5,
+            "y": 0.624
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr08",
+      "template": "st-board",
+      "narration": "ত্রিদেশীয় সীমান্তের এই ঘন জঙ্গলটাই এতদিন ছিল ওদের আশ্রয়। আর এই রাস্তা সেই আশ্রয়টা কেড়ে নিচ্ছিল। মানে এইগুলি সাহসের না, এইগুলি ভয়ের।",
+      "props": {
+        "terrain": "jungle",
+        "date": "",
+        "zoom": 1.1,
+        "focus": "50,46",
+        "items": [
+          {
+            "at": "",
+            "kind": "border",
+            "label": "ভারত",
+            "points": "52,4 55,20 60,38"
+          },
+          {
+            "at": "",
+            "kind": "border2",
+            "label": "মিয়ানমার",
+            "points": "72,84 70,58 60,38"
+          },
+          {
+            "at": "ত্রিদেশীয়",
+            "kind": "ring",
+            "label": "ত্রিদেশীয় সীমান্ত",
+            "points": "60,38,6"
+          },
+          {
+            "at": "জঙ্গলটাই",
+            "kind": "zone",
+            "label": "ঘন জঙ্গল",
+            "points": "42,40,18"
+          },
+          {
+            "at": "আশ্রয়",
+            "kind": "camp",
+            "label": "ওদের আশ্রয়",
+            "points": "38,40"
+          },
+          {
+            "at": "রাস্তা",
+            "kind": "road",
+            "label": "",
+            "points": "8,94 20,78 30,66 38,58 44,50 52,44"
+          },
+          {
+            "at": "কেড়ে",
+            "kind": "x",
+            "label": "",
+            "points": "38,40"
+          }
+        ],
+        "beats": [
+          {
+            "at": "সাহসের",
+            "kind": "pill",
+            "text": "সাহস",
+            "x": 0.33,
+            "y": 0.6
+          },
+          {
+            "at": "না",
+            "kind": "cross",
+            "text": ""
+          },
+          {
+            "at": "ভয়ের",
+            "kind": "danger",
+            "text": "ভয়",
+            "x": 0.67,
+            "y": 0.6
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr09",
+      "template": "st-shot",
+      "narration": "আর ভয় পাওয়া শত্রুকে সময় দিতে নেই। এখন আর শুধু বিবৃতি না, শুধু শোক না। এখন দরকার অভিযান, আর সেটা অতি দ্রুত।",
+      "props": {
+        "set": "hills",
+        "time": "night",
+        "weather": "clear",
+        "grade": "cold",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "punch",
+        "focus": "",
+        "people": [
+          {
+            "who": "sena2",
+            "x": -0.35,
+            "expression": "determined",
+            "action": "fist",
+            "facing": "front"
+          },
+          {
+            "who": "bgb1",
+            "x": 0.35,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "war",
+        "beats": [
+          {
+            "at": "ভয়",
+            "kind": "danger",
+            "text": "ভয় পাওয়া শত্রু"
+          },
+          {
+            "at": "সময়",
+            "kind": "hourglass",
+            "text": "সময় দিতে নেই",
+            "x": 0.25,
+            "y": 0.3
+          },
+          {
+            "at": "বিবৃতি",
+            "kind": "document",
+            "text": "বিবৃতি",
+            "x": 0.5,
+            "y": 0.3
+          },
+          {
+            "at": "না",
+            "kind": "cross",
+            "text": ""
+          },
+          {
+            "at": "শোক",
+            "kind": "ribbon",
+            "text": "শোক",
+            "x": 0.75,
+            "y": 0.3
+          },
+          {
+            "at": "না",
+            "kind": "cross",
+            "text": ""
+          },
+          {
+            "at": "অভিযান",
+            "kind": "big",
+            "text": "অভিযান | অতি দ্রুত"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25,
+      "chapter": "এখন কী?"
+    },
+    {
+      "id": "bdr10",
+      "template": "st-board",
+      "narration": "পাঠানো হোক কমান্ডো, সাথে ভারী অস্ত্র, পর্যাপ্ত গোলাবারুদ, আকাশ থেকে নজরদারি। ঘিরে ফেলা হোক প্রতিটা পাহাড়, প্রতিটা ঝিরি, প্রতিটা গোপন আস্তানা। বন্ধ করা হোক সীমান্তের ওপারে পালানোর প্রতিটা পথ।",
+      "props": {
+        "terrain": "jungle",
+        "date": "",
+        "zoom": 1.05,
+        "focus": "46,50",
+        "items": [
+          {
+            "at": "",
+            "kind": "border",
+            "label": "ভারত",
+            "points": "52,4 55,20 60,38"
+          },
+          {
+            "at": "",
+            "kind": "border2",
+            "label": "মিয়ানমার",
+            "points": "72,84 70,58 60,38"
+          },
+          {
+            "at": "কমান্ডো",
+            "kind": "advance",
+            "label": "কমান্ডো",
+            "points": "16,72 26,64 34,58"
+          },
+          {
+            "at": "অস্ত্র",
+            "kind": "advance",
+            "label": "ভারী অস্ত্র",
+            "points": "16,40 24,44 32,48"
+          },
+          {
+            "at": "গোলাবারুদ",
+            "kind": "advance",
+            "label": "গোলাবারুদ",
+            "points": "26,90 32,80 38,70"
+          },
+          {
+            "at": "আকাশ",
+            "kind": "heli",
+            "label": "আকাশ থেকে নজরদারি",
+            "points": "28,20"
+          },
+          {
+            "at": "ঘিরে",
+            "kind": "ring",
+            "label": "ঘিরে ফেলা হোক",
+            "points": "44,54,16"
+          },
+          {
+            "at": "পাহাড়",
+            "kind": "mark",
+            "label": "",
+            "points": "38,48"
+          },
+          {
+            "at": "ঝিরি",
+            "kind": "mark",
+            "label": "ঝিরি",
+            "points": "48,64"
+          },
+          {
+            "at": "আস্তানা",
+            "kind": "camp",
+            "label": "গোপন আস্তানা",
+            "points": "46,52"
+          },
+          {
+            "at": "পালানোর",
+            "kind": "block",
+            "label": "পালানোর পথ বন্ধ",
+            "points": "56,30 59,42 64,54"
+          }
+        ],
+        "beats": []
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr11",
+      "template": "st-shot",
+      "narration": "এই বাহিনীর সামর্থ্য নিয়ে কারও কোনো প্রশ্ন নেই। এখন শুধু দরকার একটা চূড়ান্ত নির্দেশ।",
+      "props": {
+        "set": "hills",
+        "time": "day",
+        "weather": "clear",
+        "grade": "warm",
+        "light": "none",
+        "shot": "wide",
+        "angle": "low",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "bgb1",
+            "x": -0.72,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "sena",
+            "x": -0.36,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "sena2",
+            "x": 0,
+            "expression": "determined",
+            "action": "salute",
+            "facing": "front"
+          },
+          {
+            "who": "bgb2",
+            "x": 0.36,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "bgb3",
+            "x": 0.72,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "wind",
+        "beats": [
+          {
+            "at": "বাহিনীর",
+            "kind": "gold",
+            "text": "বাহিনীর সামর্থ্য"
+          },
+          {
+            "at": "প্রশ্ন",
+            "kind": "pill",
+            "text": "কোনো প্রশ্ন নেই"
+          },
+          {
+            "at": "নেই",
+            "kind": "check",
+            "text": "",
+            "x": 0.18,
+            "y": 0.3
+          },
+          {
+            "at": "চূড়ান্ত",
+            "kind": "folder",
+            "text": "চূড়ান্ত নির্দেশ",
+            "x": 0.82,
+            "y": 0.3
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr12",
+      "template": "st-board",
+      "narration": "একটা অস্ত্রধারী আস্তানাও যেন বাকি না থাকে, আর এই চারটা প্রাণের হিসাব যেন প্রতিটা খুনিকে দিতে হয়।",
+      "props": {
+        "terrain": "jungle",
+        "date": "",
+        "zoom": 1.2,
+        "focus": "46,48",
+        "items": [
+          {
+            "at": "",
+            "kind": "border",
+            "label": "ভারত",
+            "points": "52,4 55,20 60,38"
+          },
+          {
+            "at": "",
+            "kind": "border2",
+            "label": "মিয়ানমার",
+            "points": "72,84 70,58 60,38"
+          },
+          {
+            "at": "অস্ত্রধারী",
+            "kind": "camp",
+            "label": "অস্ত্রধারী আস্তানা",
+            "points": "40,38 50,30 30,52 48,56 38,64"
+          },
+          {
+            "at": "বাকি",
+            "kind": "x",
+            "label": "",
+            "points": "40,38 50,30 30,52 48,56 38,64"
+          }
+        ],
+        "beats": [
+          {
+            "at": "হিসাব",
+            "kind": "scale",
+            "text": "চারটা প্রাণের হিসাব",
+            "x": 0.27,
+            "y": 0.56
+          },
+          {
+            "at": "খুনিকে",
+            "kind": "target",
+            "text": "প্রতিটা খুনি",
+            "x": 0.73,
+            "y": 0.56
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr13",
+      "template": "st-shot",
+      "narration": "তবে মনে রাখবেন, এই লড়াই অস্ত্রধারী খুনিদের বিরুদ্ধে। পাহাড়ের সাধারণ মানুষ আমাদেরই মানুষ।",
+      "props": {
+        "set": "hills",
+        "time": "day",
+        "weather": "clear",
+        "grade": "warm",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "pan-left",
+        "focus": "",
+        "people": [
+          {
+            "who": "ma",
+            "x": -0.2,
+            "expression": "worried",
+            "action": "idle",
+            "facing": "front"
+          },
+          {
+            "who": "shishu",
+            "x": 0.2,
+            "expression": "neutral",
+            "action": "idle",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "birds",
+        "beats": [
+          {
+            "at": "লড়াই",
+            "kind": "gold",
+            "text": "এই লড়াই"
+          },
+          {
+            "at": "অস্ত্রধারী",
+            "kind": "target",
+            "text": "অস্ত্রধারী খুনি",
+            "x": 0.2,
+            "y": 0.3
+          },
+          {
+            "at": "পাহাড়ের",
+            "kind": "house",
+            "text": "সাধারণ মানুষ",
+            "x": 0.8,
+            "y": 0.3
+          },
+          {
+            "at": "আমাদেরই",
+            "kind": "pill",
+            "text": "আমাদেরই মানুষ"
+          },
+          {
+            "at": "আমাদেরই",
+            "kind": "heart",
+            "text": "",
+            "x": 0.5,
+            "y": 0.085
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25,
+      "chapter": "মনে রাখবেন"
+    },
+    {
+      "id": "bdr14",
+      "template": "st-shot",
+      "narration": "আর রাস্তার কাজ একদিনের জন্যও থামানো যাবে না। কারণ আজ যদি রাস্তা থামে, তাহলে জিতে যাবে ওরা। যে চারজন আর ফিরবে না, তাদের রক্ত এখন এই রাস্তার ভিতে মিশে আছে।",
+      "props": {
+        "set": "hills",
+        "time": "day",
+        "weather": "fog",
+        "grade": "normal",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "chalok",
+            "x": -0.45,
+            "expression": "determined",
+            "action": "point",
+            "facing": "right"
+          },
+          {
+            "who": "sena",
+            "x": 0.4,
+            "expression": "determined",
+            "action": "idle",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "wind",
+        "beats": [
+          {
+            "at": "রাস্তার",
+            "kind": "digger",
+            "text": "",
+            "x": 0.18,
+            "y": 0.33
+          },
+          {
+            "at": "থামানো",
+            "kind": "barrier",
+            "text": "থামানো যাবে না",
+            "x": 0.82,
+            "y": 0.33
+          },
+          {
+            "at": "জিতে",
+            "kind": "danger",
+            "text": "জিতে যাবে ওরা"
+          },
+          {
+            "at": "চারজন",
+            "kind": "star",
+            "text": "৪",
+            "x": 0.5,
+            "y": 0.085
+          },
+          {
+            "at": "ফিরবে",
+            "kind": "pill",
+            "text": "আর ফিরবে না"
+          },
+          {
+            "at": "রক্ত",
+            "kind": "danger",
+            "text": "রক্ত মিশে আছে"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 0.25
+    },
+    {
+      "id": "bdr15",
+      "template": "st-shot",
+      "narration": "এই রাস্তা শেষ হবেই। আর যেদিন শেষ হবে, সেদিন পাহাড়ের শেষ চূড়া পর্যন্ত উঠবে লাল সবুজ পতাকা।",
+      "props": {
+        "set": "hills",
+        "time": "dusk",
+        "weather": "clear",
+        "grade": "warm",
+        "light": "none",
+        "shot": "wide",
+        "angle": "low",
+        "move": "pull",
+        "focus": "",
+        "people": [
+          {
+            "who": "bgb1",
+            "x": -0.5,
+            "expression": "determined",
+            "action": "salute",
+            "facing": "front"
+          },
+          {
+            "who": "sena",
+            "x": -0.05,
+            "expression": "determined",
+            "action": "salute",
+            "facing": "front"
+          },
+          {
+            "who": "bgb2",
+            "x": 0.4,
+            "expression": "determined",
+            "action": "salute",
+            "facing": "front"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "wind",
+        "beats": [
+          {
+            "at": "শেষ",
+            "kind": "gold",
+            "text": "রাস্তা শেষ হবেই"
+          },
+          {
+            "at": "চূড়া",
+            "kind": "pill",
+            "text": "পাহাড়ের শেষ চূড়া"
+          },
+          {
+            "at": "উঠবে",
+            "kind": "raise",
+            "text": "",
+            "x": 0.74,
+            "y": 0.05
+          },
+          {
+            "at": "লাল",
+            "kind": "gold",
+            "text": "লাল সবুজ পতাকা"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 1.8,
+      "chapter": "শেষ"
+    },
+    {
+      "id": "bdr16",
+      "template": "st-shot",
+      "narration": "দেশের জন্য জীবন দেওয়া এই চার বীরের জন্য আপনার দোয়াটুকু কমেন্টে রেখে যান।",
+      "props": {
+        "set": "hills",
+        "time": "night",
+        "weather": "clear",
+        "grade": "warm",
+        "light": "none",
+        "shot": "wide",
+        "angle": "eye",
+        "move": "push",
+        "focus": "",
+        "people": [
+          {
+            "who": "ma",
+            "x": -0.4,
+            "expression": "sad",
+            "action": "pray",
+            "facing": "front"
+          },
+          {
+            "who": "shishu",
+            "x": 0,
+            "expression": "sad",
+            "action": "pray",
+            "facing": "front"
+          },
+          {
+            "who": "bgb1",
+            "x": 0.45,
+            "expression": "sad",
+            "action": "salute",
+            "facing": "left"
+          }
+        ],
+        "bubble": "",
+        "bubbleBy": "",
+        "label": "",
+        "stamp": "",
+        "keywords": [],
+        "sound": "night",
+        "beats": [
+          {
+            "at": "দেশের",
+            "kind": "star",
+            "text": "৪",
+            "x": 0.5,
+            "y": 0.05
+          },
+          {
+            "at": "বীরের",
+            "kind": "candles",
+            "text": "৪ বীরের জন্য দোয়া",
+            "x": 0.5,
+            "y": 0.14
+          },
+          {
+            "at": "কমেন্টে",
+            "kind": "comment",
+            "text": "আল্লাহ চার শহীদকে জান্নাত দান করুন",
+            "x": 0.5,
+            "y": 0.29
+          },
+          {
+            "at": "যান",
+            "kind": "follow",
+            "text": "সীমান্তের খবর"
+          }
+        ]
+      },
+      "host": {
+        "side": "auto",
+        "mood": "auto"
+      },
+      "tail": 2.6
+    }
+  ]
+}

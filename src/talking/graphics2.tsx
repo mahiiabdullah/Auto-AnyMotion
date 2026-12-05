@@ -1,6 +1,6 @@
 // More flat motion graphics for talking videos (same 1000x720 design canvas as graphics.tsx).
 import {useContext, type FC} from 'react';
-import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {useProps, useSteps} from '../kit/scene';
 import {fonts} from '../kit/theme';
 import {TalkIcon, TalkLook} from './graphics';
@@ -313,34 +313,90 @@ const Versus = () => {
   );
 };
 
+/** Where the hand is: a list of [frame, x, y] stops, eased between. */
+const handAt = (frame: number, stops: [number, number, number][]) => {
+  const ease = Easing.inOut(Easing.cubic);
+  if (frame <= stops[0][0]) return {x: stops[0][1], y: stops[0][2]};
+  for (let i = 1; i < stops.length; i++) {
+    const [f1, x1, y1] = stops[i];
+    const [f0, x0, y0] = stops[i - 1];
+    if (frame <= f1) {
+      const k = ease((frame - f0) / Math.max(1, f1 - f0));
+      return {x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k};
+    }
+  }
+  const end = stops[stops.length - 1];
+  return {x: end[1], y: end[2]};
+};
+
+const CONFETTI = ['#E5484D', '#F5C542', '#6EE7B7', '#60A5FA', '#F472B6', '#A78BFA'];
+
 const EndCard = () => {
   const p = useProps<Props>();
   const steps = useSteps();
   const f = useF();
   const {look} = useLook();
   const t = pop(f, 3, 12);
-  const press = stepAt(steps, 0);
-  const down = interpolate(f.frame, [press, press + 4, press + 10], [1, 0.9, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  // The hand taps subscribe at the reveal point (or soon after the card appears when nothing is said), then like, then the bell.
+  const press = steps.length && steps[0] > 6 ? steps[0] : 22;
+  const likeAt = press + 26;
+  const bellAt = press + 46;
+  const tap = (at: number) => interpolate(f.frame, [at, at + 4, at + 10], [1, 0.9, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const pressed = f.frame >= press + 4;
-  const ring = Math.sin((f.frame - press) / 2.5) * 18 * Math.max(0, 1 - (f.frame - press - 6) / 30) * (f.frame > press + 6 ? 1 : 0);
+  const liked = f.frame >= likeAt + 4;
+  const ring = f.frame > bellAt + 2 ? Math.sin((f.frame - bellAt) / 2.2) * 20 * Math.max(0, 1 - (f.frame - bellAt) / 36) : 0;
+  // Design canvas positions of the three buttons (centre of each), for the hand and the confetti.
+  const row = 470;
+  const sub = {x: 500, y: row};
+  const like = {x: 190, y: row};
+  const bell = {x: 790, y: row};
+  const hand = handAt(f.frame, [[press - 18, 980, 760], [press, sub.x + 40, sub.y + 30], [likeAt - 10, sub.x + 40, sub.y + 30], [likeAt, like.x + 30, like.y + 30],
+    [bellAt - 10, like.x + 30, like.y + 30], [bellAt, bell.x + 24, bell.y + 30], [bellAt + 16, bell.x + 24, bell.y + 30], [bellAt + 34, 1040, 820]]);
+  const handIn = interpolate(f.frame, [press - 18, press - 10], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const burst = f.frame - press - 4;
   return (
-    <Page>
-      <div style={{textAlign: 'center', opacity: Math.min(1, t * 1.5), transform: `scale(${0.9 + 0.1 * t})`}}>
+    <div style={{position: 'relative', width: '100%', height: '100%'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 120, textAlign: 'center', opacity: Math.min(1, t * 1.5), transform: `scale(${0.9 + 0.1 * t})`}}>
         <div style={{font: `900 84px ${fonts.body}`, color: look.ink, lineHeight: 1.1}}>{p.title}</div>
         <div style={{font: `700 40px ${fonts.body}`, color: look.muted, marginTop: 18}}>{p.subtitle}</div>
-        <div style={{display: 'inline-flex', alignItems: 'center', gap: 26, marginTop: 56}}>
-          <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '26px 60px', borderRadius: 999, font: `900 50px ${fonts.body}`,
-            background: pressed ? look.line : '#E5484D', color: pressed ? look.ink : '#fff', transform: `scale(${down})`,
-            boxShadow: pressed ? 'none' : '0 14px 34px rgba(229,72,77,0.45)'}}>
-            <TalkIcon name={pressed ? 'Check' : 'Play'} size={44} color={pressed ? look.ink : '#fff'} />{pressed ? 'Subscribed' : p.button}
-          </div>
-          <div style={{width: 110, height: 110, borderRadius: 55, background: look.soft, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            transform: `rotate(${ring}deg)`}}>
-            <TalkIcon name="BellRing" size={60} color={look.accent} />
-          </div>
-        </div>
       </div>
-    </Page>
+      {/* Like */}
+      <div style={{position: 'absolute', left: like.x - 95, top: like.y - 55, width: 190, height: 110, borderRadius: 55, display: 'flex', alignItems: 'center',
+        justifyContent: 'center', gap: 12, background: liked ? look.accent : look.soft, transform: `scale(${pop(f, 10, 12) * tap(likeAt)})`,
+        font: `900 40px ${fonts.body}`, color: liked ? '#fff' : look.ink}}>
+        <TalkIcon name="ThumbsUp" size={50} color={liked ? '#fff' : look.ink} />
+      </div>
+      {/* Subscribe */}
+      <div style={{position: 'absolute', left: sub.x - 190, top: sub.y - 60, width: 380, height: 120, borderRadius: 60, display: 'flex', alignItems: 'center',
+        justifyContent: 'center', gap: 16, font: `900 46px ${fonts.body}`, whiteSpace: 'nowrap',
+        background: pressed ? look.line : '#E5484D', color: pressed ? look.ink : '#fff', transform: `scale(${pop(f, 6, 12) * tap(press)})`,
+        boxShadow: pressed ? 'none' : '0 14px 34px rgba(229,72,77,0.45)'}}>
+        <TalkIcon name={pressed ? 'Check' : 'Play'} size={42} color={pressed ? look.ink : '#fff'} />{pressed ? p.done || 'Subscribed' : p.button}
+      </div>
+      {/* Bell */}
+      <div style={{position: 'absolute', left: bell.x - 55, top: bell.y - 55, width: 110, height: 110, borderRadius: 55, background: f.frame >= bellAt + 4 ? look.accent : look.soft,
+        display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${pop(f, 14, 12) * tap(bellAt)}) rotate(${ring}deg)`}}>
+        <TalkIcon name="BellRing" size={60} color={f.frame >= bellAt + 4 ? '#fff' : look.accent} />
+      </div>
+      {/* Confetti from the subscribe button */}
+      {burst > 0 && burst < 50 ? CONFETTI.flatMap((c, k) => Array.from({length: 5}, (_, j) => {
+        const i = k * 5 + j;
+        const angle = (i * 137.5 * Math.PI) / 180;
+        const speed = 9 + ((i * 7) % 6);
+        const x = sub.x + Math.cos(angle) * speed * burst;
+        const y = sub.y + Math.sin(angle) * speed * burst * 0.8 + 0.25 * burst * burst;
+        return <div key={i} style={{position: 'absolute', left: x, top: y, width: 14, height: 22, borderRadius: 3, background: c,
+          opacity: interpolate(burst, [30, 50], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), transform: `rotate(${i * 40 + burst * 14}deg)`}} />;
+      })) : null}
+      {/* Hand */}
+      <div style={{position: 'absolute', left: hand.x, top: hand.y, opacity: handIn, transform: `scale(${[press, likeAt, bellAt].some((a) => f.frame >= a && f.frame < a + 6) ? 0.88 : 1})`,
+        transformOrigin: '30% 10%', filter: 'drop-shadow(0 8px 14px rgba(0,0,0,0.45))'}}>
+        <svg width={96} height={96} viewBox="0 0 100 100">
+          <path d="M40 10 C46 10 48 14 48 18 L48 44 L70 47 C80 49 84 55 82 64 L76 88 C75 92 71 95 67 95 L44 95 C40 95 37 93 35 90 L20 66 C17 61 19 56 24 55 C28 54 31 56 33 59 L34 61 L34 18 C34 13 36 10 40 10 Z"
+            fill="#FFFFFF" stroke="#1A1A1A" strokeWidth={4} strokeLinejoin="round" />
+        </svg>
+      </div>
+    </div>
   );
 };
 

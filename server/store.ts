@@ -149,7 +149,7 @@ export const slugify = (title: string, language?: string) => {
 export const createProject = (project: Project) => {
   const slug = slugify(project.title, project.language);
   ensureDir(paths.video(slug));
-  if (!project.scenes.length && project.kind !== 'talking') project.scenes.push(newScene('title', undefined, {title: project.title, subtitle: ''}));
+  if (!project.scenes.length && project.kind !== 'talking') project.scenes.push(project.kind === 'story' ? newScene('st-shot', '', {}) : newScene('title', undefined, {title: project.title, subtitle: ''}));
   writeJsonAtomic(paths.project(slug), upgradeProject(project));
   emit('projects', {});
   return slug;

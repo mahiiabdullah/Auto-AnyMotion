@@ -1,24 +1,27 @@
 // Animation Studio backend: API + the app's pages, on http://127.0.0.1:4747 only.
+import {execFile} from 'node:child_process';
 import {createReadStream, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {getRequestListener} from '@hono/node-server';
 import {Hono} from 'hono';
 import {streamSSE} from 'hono/streaming';
-import {DEFAULT_STYLE, DEFAULT_VOICE, newProject, voiceLanguage} from '../src/project/catalog.ts';
+import {BANGLABOX_NARRATOR, DEFAULT_STYLE, F5_NARRATOR, DEFAULT_VOICE, newProject, newScene, voiceLanguage} from '../src/project/catalog.ts';
+import {GENRES, genreMusic, storyOf} from '../src/story/options.ts';
 import {hash} from '../src/project/timing.ts';
-import type {DesignPreset, Language, Project} from '../src/project/types.ts';
+import type {Aspect, DesignPreset, Genre, Language, Project, StoryLook} from '../src/project/types.ts';
 import {aiStatus, chooseProvider, planFromScript, planFromTopic, planTalking, pullModel, splitScript, suggestBeat, suggestScene} from './ai.ts';
 import {subscribe} from './events.ts';
+import {planStory, publishPack, storyIdeas, suggestStoryScene} from './story.ts';
 import {activeJobs, cancelAll, cancelJob, enqueue, getJob, listJobs} from './jobs.ts';
-import {ROOT, STATE_DIR, ensureDir, insideRoot, p, paths, publicPath} from './paths.ts';
+import {PYTHON, ROOT, STATE_DIR, ensureDir, insideRoot, p, paths, publicPath} from './paths.ts';
 import {checkPronunciation, getBundle, listStills, loadCheck, openInExplorer, renderStills, renderThumbnail, renderVideo, voiceScenes, runData, renderManim} from './pipeline.ts';
 import {loadSettings, publicSettings, updateSettings} from './settings.ts';
 import {
   assertSlug, createProject, duplicateProject, exportsOf, listHistory, listProjects, loadData, loadProject, loadTimings,
   restoreSnapshot, saveProject, snapshot, summary, trashProject, writeRegistry,
 } from './store.ts';
-import {banglaInstalled, cliLogin, indicInstalled, indicModelCached, voice} from './voice.ts';
+import {actorEngine, banglaInstalled, banglaboxInstalled, cliLogin, f5Installed, indicInstalled, indicModelCached, myVoices, voice} from './voice.ts';
 import {analyzeSource, beatsFromGroups, ensureSourceLinked, hasOriginal, markReveal, needsAnalysis, saveSource, simpleBeats, sourceInfo, transcribeSource} from './talking.ts';
 
 const PREFERRED_PORT = Number(process.env.STUDIO_PORT ?? 17470);
@@ -84,14 +87,15 @@ app.put('/settings', async (c) => c.json(publicSettings(updateSettings(await c.r
 app.get('/projects', (c) => c.json(listProjects()));
 
 app.post('/projects', async (c) => {
-  const body = await c.req.json<{title?: string; mode: 'blank' | 'script' | 'ai-script' | 'ai-topic' | 'talking'; text?: string; minutes?: number;
+  const body = await c.req.json<{title?: string; mode: 'blank' | 'script' | 'ai-script' | 'ai-topic' | 'talking' | 'story'; text?: string; minutes?: number;
+    genre?: string; aspect?: string; storyLook?: string; series?: string; narrator?: string;
     voice?: string; character?: 'human' | 'robot'; theme?: Project['theme']; language?: Language; context?: string; tag?: string;
     accent?: string; look?: 'light' | 'dark'; cutPauses?: number; preset?: string}>();
   const s = loadSettings();
   const language: Language = ['en', 'bn', 'hi'].includes(body.language ?? '') ? body.language! : 'en';
   const title = (body.title ?? '').trim() || 'Untitled video';
   const chosenVoice = body.voice && voiceLanguage(body.voice) === language ? body.voice
-    : language === 'en' ? s.defaults.voice : DEFAULT_VOICE[language];
+    : language === 'en' ? s.defaults.voice : language === 'bn' && f5Installed() ? F5_NARRATOR : language === 'bn' && banglaboxInstalled() ? BANGLABOX_NARRATOR : DEFAULT_VOICE[language];
   const base = newProject(title, {voice: chosenVoice, character: body.character ?? s.defaults.character,
     theme: body.theme ?? s.defaults.theme});
   base.language = language;
@@ -101,6 +105,25 @@ app.post('/projects', async (c) => {
       look: body.look === 'dark' ? 'dark' as const : 'light' as const, cutPauses: Math.max(0, Math.min(2, Number(body.cutPauses) || 0)),
       preset: (['clean', 'midnight', 'neon', 'paper', 'gradient', 'blueprint'].includes(body.preset ?? '') ? body.preset : 'clean') as DesignPreset};
     return c.json({slug: createProject({...base, kind: 'talking', style, context: (body.context ?? '').slice(0, 2000), captions: true, sfx: true})});
+  }
+  if (body.mode === 'story') {
+    // A story video: AI writes the cast, shots and publish pack from an idea, or an empty story to fill by hand.
+    const genre = (GENRES.some((g) => g.id === body.genre) ? body.genre : 'drama') as Genre;
+    const aspect: Aspect = body.aspect === '9:16' ? '9:16' : '16:9';
+    const look: StoryLook | undefined = body.storyLook === 'marker' || body.storyLook === 'flat' ? body.storyLook : undefined;
+    const storyBase = {...base, kind: 'story' as const, aspect, captions: true, sfx: true, music: {track: base.music.track ?? genreMusic(genre), volume: Math.min(base.music.volume, 0.12)}};
+    if (!text) {
+      return c.json({slug: createProject({...storyBase, story: {...storyOf({}), genre, look: look ?? GENRES.find((g) => g.id === genre)!.look}, cast: [],
+        scenes: [newScene('st-shot', '', {})]})});
+    }
+    const job = enqueue({lane: 'work', type: 'ai', slug: null, title: `Writing the story “${title}”`}, async (ctx) => {
+      const plan = await planStory({idea: text, genre, lang: language, minutes: Math.max(0.5, Math.min(5, body.minutes ?? 1.5)), aspect, look, series: body.series}, ctx);
+      const narrator = plan.cast.find((m) => m.id === body.narrator);
+      const slug = createProject({...storyBase, title: body.title?.trim() || plan.title, scenes: plan.scenes, cast: plan.cast, story: plan.story, publish: plan.publish,
+        voice: narrator?.voice || storyBase.voice});
+      return {slug};
+    });
+    return c.json({job});
   }
   if (body.mode === 'blank') return c.json({slug: createProject(base)});
   if (body.mode === 'script') {
@@ -204,6 +227,7 @@ app.post('/projects/:slug/ai/scene', async (c) => {
   const project = loadProject(slug);
   return c.json({job: enqueue({lane: 'work', type: 'ai-scene', slug, title: 'AI is choosing visuals'},
     async (ctx) => {
+      if (project.kind === 'story') return suggestStoryScene(project, narration, instruction ?? '', ctx);
       if (project.kind !== 'talking') return suggestScene(narration, instruction ?? '', ctx, project.language);
       const beat = await suggestBeat(narration, instruction ?? '', ctx, project.language);
       const tokens = narration.replace(/\|/g, ' ').split(/\s+/).filter(Boolean);
@@ -269,8 +293,10 @@ app.post('/projects/:slug/talking/plan', async (c) => {
 
 app.get('/voice/status', (c) => {
   const s = loadSettings();
-  return c.json({indicInstalled: indicInstalled(), indicModelCached: indicModelCached(), hasHfToken: Boolean(s.voice.hfToken) || cliLogin(), banglaInstalled: banglaInstalled()});
+  return c.json({indicInstalled: indicInstalled(), indicModelCached: indicModelCached(), hasHfToken: Boolean(s.voice.hfToken) || cliLogin(), banglaInstalled: banglaInstalled(), banglaboxInstalled: banglaboxInstalled(), f5Installed: f5Installed(), actors: actorEngine()});
 });
+
+app.get('/voice/mine', (c) => c.json(actorEngine() ? myVoices() : []));
 
 app.post('/projects/:slug/open', async (c) => {
   const slug = c.req.param('slug');
@@ -287,7 +313,7 @@ app.post('/projects/:slug/open', async (c) => {
 
 app.post('/voice/preview', async (c) => {
   const {voice: id, text, speed} = await c.req.json<{voice: string; text: string; speed?: number}>();
-  if (!/^[a-z]{2}_[a-z]+$/.test(id) && !/^(indic|bd):(bn|hi):[A-Za-z]+$/.test(id) && !/^piper:bn:\d{1,2}$/.test(id)) return c.json({error: 'Unknown voice'}, 400);
+  if (!/^[a-z]{2}_[a-z]+$/.test(id) && !/^(indic|bd):(bn|hi):[A-Za-z]+$/.test(id) && !/^piper:bn:\d{1,2}$/.test(id) && !/^(bb|f5):bn:([mf]\d{1,2}|my-[a-z0-9-]+)$/.test(id)) return c.json({error: 'Unknown voice'}, 400);
   const lang = voiceLanguage(id);
   const sample = (text || (lang === 'bn' ? 'নমস্কার! আমি এই ভিডিওর ধারাভাষ্যকার।' : lang === 'hi' ? 'नमस्ते! मैं इस वीडियो का सूत्रधार हूँ।'
     : 'Hi! I will be your narrator for this video.')).slice(0, 400);
@@ -302,6 +328,22 @@ app.get('/jobs/:id', (c) => c.json(getJob(c.req.param('id'))));
 app.post('/jobs/:id/cancel', (c) => c.json({ok: cancelJob(c.req.param('id'))}));
 
 app.get('/ai/status', async (c) => c.json(await aiStatus()));
+app.post('/story/ideas', async (c) => {
+  const body = await c.req.json<{genre?: string; topic?: string; language?: Language}>();
+  const genre = (GENRES.some((g) => g.id === body.genre) ? body.genre : 'drama') as Genre;
+  const language: Language = ['en', 'bn', 'hi'].includes(body.language ?? '') ? body.language! : 'en';
+  return c.json({job: enqueue({lane: 'work', type: 'ai', slug: null, title: 'Thinking of story ideas'},
+    async (ctx) => ({ideas: await storyIdeas(genre, (body.topic ?? '').slice(0, 500), language, ctx)}))});
+});
+app.post('/projects/:slug/ai/publish', (c) => {
+  const slug = c.req.param('slug');
+  return c.json({job: enqueue({lane: 'work', type: 'ai', slug, title: 'Writing titles and description'}, async (ctx) => {
+    const project = loadProject(slug);
+    const publish = await publishPack(project, ctx);
+    saveProject(slug, {...loadProject(slug), publish});
+    return {publish};
+  })});
+});
 app.post('/ai/pull', async (c) => {
   const {model} = await c.req.json<{model: string}>();
   if (!/^[\w.:/-]+$/.test(model)) return c.json({error: 'Bad model name'}, 400);
@@ -375,6 +417,16 @@ const listen = (server: http.Server) => new Promise<number>((resolve, reject) =>
   attempt();
 });
 
+/** Built-in music and story sounds are generated, not shipped: make any that are missing (after an update, say) in the background. */
+const makeBuiltinSounds = () => {
+  const jobs: [string, string][] = [['scripts/music.py', p('public', 'library', 'music', 'builtin-pulse-documentary.wav')],
+    ['scripts/sfx.py', p('public', 'sfx', 'story', 'thunder.wav')]];
+  for (const [script, marker] of jobs) {
+    if (existsSync(marker) || !existsSync(PYTHON)) continue;
+    execFile(PYTHON, [p(script)], {cwd: ROOT}, (err) => console.log(err ? `Could not make ${script}: ${err.message}` : `Made the sounds from ${script}`));
+  }
+};
+
 const main = async () => {
   const running = await existing();
   if (running) {
@@ -384,6 +436,7 @@ const main = async () => {
   writeRegistry();
   ensureDir(p('public', 'library', 'images'));
   ensureDir(p('public', 'library', 'music'));
+  makeBuiltinSounds();
   const api = getRequestListener(app.fetch);
   let vite: Awaited<ReturnType<typeof import('vite').createServer>> | null = null;
   const server = http.createServer((req, res) => {

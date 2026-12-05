@@ -4,10 +4,11 @@
 
 # Auto-AnyMotion
 
-**Turn a script into a narrated 3D cartoon explainer, or a talking-head recording into a polished edit, all on your own PC, for free.**
+**Turn a script into a narrated 3D cartoon explainer, a drawn story or documentary, or a talking-head recording into a polished edit, all on your own PC, for free.**
 
 Write or generate a script, pick scene types, and the app makes the voice, animation, captions and final MP4.
 Or drop in a video of yourself talking: it transcribes you and adds layouts and motion graphics timed to your words.
+Or tell a story: family drama, horror, or history, war, politics, economy and philosophy, acted out by drawn characters with their own voices.
 In English, Bengali (বাংলা) and Hindi (हिन्दी).
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-7c6cff.svg)](LICENSE)
@@ -32,7 +33,10 @@ In English, Bengali (বাংলা) and Hindi (हिन्दी).
 | | |
 | --- | --- |
 | 🖥️ **One desktop app** | Script, edit, review and export without leaving the window. No accounts, no cloud, no watermark. |
-| 🗣️ **Natural voices** | 27 English voices (Kokoro), 9 Bangladeshi Bengali voices (Piper bn_BD and a VITS voice), 10 expressive Bengali and Hindi voices (Indic Parler-TTS) and 4 fast Hindi voices, all made on your PC. |
+| 🗣️ **Natural voices** | 27 English voices (Kokoro), 20 Bangladeshi actor voices that act emotions (BanglaBox), 9 fast Bangladeshi Bengali voices (Piper bn_BD and a VITS voice), 10 expressive Bengali and Hindi voices (Indic Parler-TTS) and 4 fast Hindi voices, all made on your PC. |
+| 🎭 **Story videos** | Drawn characters act out a story in Shorts (9:16) or YouTube (16:9): flat 2D Bangladeshi cartoon or marker stickmen in toon-shaded 3D sets. 18 character presets you can restyle, 24 sets, 14 expressions, 24 actions, camera shots and moves, rain, fog, storms, torchlight, speech bubbles, stamps, phone screens and close-ups, word-timed beats (labels, icons, quiz, poll, think, comment) and a tactical map. |
+| 🗺️ **Documentary graphics** | Real world maps with countries and arrows, charts, timelines, quotes, big numbers and two-sides comparisons for history, war, politics, economy and philosophy. |
+| 🗣️ **A voice per character** | Each character speaks in their own voice with lip sync; the narrator reads the rest. The AI writes the cast, every shot, the hook, twist and moral, plus titles, description, hashtags and a thumbnail. |
 | 🎥 **Talking videos** | Upload a recording of yourself talking. The app transcribes it, the AI plans beats, and you move between full screen, side card, split and corner circle while 21 kinds of motion graphics appear on your words. |
 | 🎯 **Edits on your voice** | Word times are snapped to the real pauses in your audio; beats change inside your pauses and each graphic item appears on the word where you say it. |
 | 🙂 **Face-aware framing** | Your face is found in every shot and kept centred in cards and circles; on full-screen beats the card goes beside your face, never over it. |
@@ -125,6 +129,24 @@ powershell -ExecutionPolicy Bypass -File scripts\setup-indic.ps1
 
 The Bangladeshi voice works right after this. For the Indic Parler voices, also accept the model's terms at [huggingface.co/ai4bharat/indic-parler-tts](https://huggingface.co/ai4bharat/indic-parler-tts) (free account) and paste a Hugging Face **Read** token in **Settings › Bengali & Hindi voices**. The model (about 3.7 GB) downloads on first use.
 
+For the most natural Bengali: **20 Bangladeshi actor voices** (10 men, 10 women, young to old) that act each line's emotion: angry, sad, scared, surprised or happy, taken from the character's face in the shot. They copy actors from [SUBESCO](https://huggingface.co/datasets/sajid73/SUBESCO-audio-dataset) (CC BY 4.0) with [BanglaBox Chatterbox](https://huggingface.co/Banglabox/chatterbox-bangla-tts) (MIT), and a Bengali speech checker re-voices any sentence that comes out wrong. They are slow on a CPU (about 10 seconds of work per second of speech), so a 5-minute video takes under an hour to voice; it runs in the background. About 5 GB of downloads, no token:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup-banglabox.ps1
+```
+
+**The most natural Bangladeshi accent (F5).** Install this after the actor voices. A second engine, [IndicF5_Bangladeshi](https://huggingface.co/actorcritic/IndicF5_Bangladeshi) (MIT), reads the same actors and your own voices. It copies the speaker's rhythm and accent, not just the sound of the voice. The app writes out every word's final vowel, so you hear মিছিল, not মিছিলো, and numbers are said the everyday way (একশো চুয়াল্লিশ). When installed, it is used for new Bengali videos. It is the slowest engine: about 20 seconds of work per second of speech. About 6 GB of downloads:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup-f5.ps1
+```
+
+**Your own voice.** Add yourself, or someone who has agreed to it, as a voice from any recording of 30 seconds or more (an MP3, WAV or video; music under the voice is removed first). It shows up under **My voices** in every voice menu and acts emotions like the actors:
+
+```powershell
+.venv-chatterbox\Scripts\python.exe scripts\myvoice.py "C:\path\to\recording.mp3" --name "Friend"
+```
+
 ### 5. (Optional) Turn on the AI helper
 
 Open **Settings** (gear icon, bottom left):
@@ -164,6 +186,21 @@ Finished files are in `out/<video-name>/`: the MP4, `.srt` captions, `chapters.t
 7. **Design styles:** Clean, Midnight, Neon, Paper, Gradient and Blueprint, each with its own moving background; the background can shift color from beat to beat. On full-screen beats, the card is placed beside your face, never over it.
 8. **Video settings** controls the whole look and the editing switches: design style, brand color, background colors per beat, top label, logo, captions (style, position, size), frame roundness, border, shadow, transition speed, pause cutting, voice clean-up, jump zooms, keyword pops, sound effects, music and progress bar.
 
+### Make a story or documentary
+
+<img src="docs/images/story-showcase.jpg" width="900" alt="Frames from three sample stories: a mother in a Bengali family drama (9:16), a horror scene with the mother asleep on a bed and a flashback with the grandmother, a map of where Zimbabweans went, and marker stickmen in a parliament">
+
+<sub>Frames from the three samples in <code>videos/</code>: a family drama for Shorts, a horror story and an economics documentary.</sub>
+
+1. **New video › Story or documentary.** Pick the kind of story (family drama, horror, mystery, comedy, history, war, politics, economy, philosophy, science, biography), the format (9:16 Shorts and Reels or 16:9 YouTube) and the drawing style (flat 2D cartoon or marker stickmen in 3D).
+2. Write your idea in a few sentences, or press **Give me ideas** for 8 original ideas to choose from. Choose a length (30 seconds to 5 minutes).
+3. The AI writes the cast (with a look and a voice for each character), every shot (3 to 5 seconds each, with the hook first and a moral and comment question at the end) and a publish pack (title options, description, hashtags and thumbnail text). Bengali stories use natural spoken Bangladeshi Bengali.
+4. Edit any shot: the set, time of day, weather, color mood, light, camera shot, angle and move, who is in it with their expression and action, a speech bubble, a taped time/place label or a red stamp. **Who says this** picks the voice: a character speaks with their own voice and lips, otherwise the narrator reads it.
+5. **Video settings › Cast** changes each character's body, clothes, colors, hair, head cover and voice, with a live preview. **Story look** switches format, drawing style, captions (bold box or small subtitles), grain and series name.
+6. Export: the MP4, captions, a story thumbnail (the main character big, with bold words) and `publish.txt` with the titles, description and hashtags.
+
+Ambience (rain, night insects, wind, city, crowd, war, sea, drone, heartbeat, clock) and effects (stamps, phone ring, notifications, risers, impacts, paper) are added for you and generated on your PC by `scripts/sfx.py`. Each kind of story also gets its own background music loop (tender piano for drama, a low drone for horror and mystery, a steady pulse for history, war, politics and economy), made by `scripts/music.py`.
+
 ### Keyboard shortcuts
 
 | Key | Action |
@@ -193,6 +230,10 @@ Finished files are in `out/<video-name>/`: the MP4, `.srt` captions, `chapters.t
 | **Recap & outro** | Summary and goodbye |
 
 Talking videos have their own flat graphics: **Headline**, **Icon cards**, **List**, **Flow**, **Compare**, **Big number**, **Quote**, **Keywords**, **Code**, **Image**, **Terminal** (typed commands), **Checklist**, **Timeline**, **Bar chart**, **Browser**, **Step tracker**, **Big reaction**, **Name tag**, **Versus**, **End screen** and **Speaker only**.
+
+Story videos have **Story shot** (characters in a set), **Phone screen** (incoming call, call list, chat, gallery, money sent, video call, news, social post), **Object close-up** (letter, deed, photo, money, receipt, diary, newspaper and more), **Hook text**, **Episode card** and **Moral and question**, plus documentary graphics: **Map**, **Tactical map** (a drawn terrain where borders, roads, advance arrows, zones, pins, crosses and a helicopter appear on their words), **Chart**, **Timeline**, **Quote**, **Big number** and **Two sides**.
+
+Every story scene can also carry **beats**: visual events pinned to a word of the narration, a new one every second or two. They include pill, gold and red danger labels; about 25 drawn icons (star, cross that strikes out the previous beat, scale, hourglass, flag, fire, money and more); a word slam with a sunburst; a number that counts up; and interactive pieces: a **quiz** with a countdown and the answer revealed, a **think** pause, a **poll** and a typing **comment** box. The AI writer adds them on its own.
 
 Results such as matrix products, softmax percentages and bit operations are calculated by the app, so the numbers on screen are always correct.
 
@@ -247,6 +288,7 @@ Auto-AnyMotion/
 │   ├── templates/       The 14 scene types: form fields, look and math
 │   ├── kit/             Shared parts: host, 3D blocks, captions, themes
 │   ├── talking/         Talking videos: layouts, flat graphics, captions
+│   ├── story/           Story videos: characters, sets, 3D world, effects, graphics, thumbnail
 │   └── videos/          Code for hand-made scenes
 ├── python/              Voice workers (Kokoro + Whisper, Indic Parler) and Manim helpers
 ├── scripts/             Setup helpers: music, sound effects, icon, shortcuts
@@ -332,6 +374,7 @@ The form, AI helper and review tools pick it up automatically. Rules every scene
 - [ ] Drag 3D objects in the preview
 - [ ] More scene types (graphs and trees, sorting, memory layout)
 - [ ] More languages for narration
+- [x] Bangladeshi male Bengali voices (BanglaBox actor voices)
 
 Ideas and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -339,7 +382,7 @@ Ideas and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The code in this repository is [MIT licensed](LICENSE).
 
-It builds on free projects with their own licenses: Indic Parler-TTS (Apache 2.0; gated download), the Bangladeshi Bangla VITS voice by Emtiaz Uddin Ahmed (Apache 2.0), Piper and its bn_BD voice (MIT; trained on Google's OpenSLR 37 recordings, CC BY-SA 4.0), Coqui TTS (MPL 2.0), Remotion ([Remotion License](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md): free for individuals and companies of up to 3 people), Kokoro (Apache 2.0), Manim (MIT), Electron (MIT), faster-whisper (MIT), Three.js (MIT) and Ollama (MIT). AI model weights have their own terms. The built-in music and sound effects are generated by `scripts/` and are yours to use.
+It builds on free projects with their own licenses: BanglaBox Chatterbox (MIT), IndicF5 and its Bangladeshi fine-tune IndicF5_Bangladeshi (MIT per their model cards) with F5-TTS (MIT code) and Vocos (MIT), Demucs (MIT), the SUBESCO emotional speech corpus (CC BY 4.0; Sultana et al., 2021), Indic Parler-TTS (Apache 2.0; gated download), the Bangladeshi Bangla VITS voice by Emtiaz Uddin Ahmed (Apache 2.0), Piper and its bn_BD voice (MIT; trained on Google's OpenSLR 37 recordings, CC BY-SA 4.0), Coqui TTS (MPL 2.0), world-atlas maps from Natural Earth (ISC; public-domain data), d3-geo and topojson-client (ISC), the Anek Bangla font (SIL OFL 1.1), Remotion ([Remotion License](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md): free for individuals and companies of up to 3 people), Kokoro (Apache 2.0), Manim (MIT), Electron (MIT), faster-whisper (MIT), Three.js (MIT) and Ollama (MIT). AI model weights have their own terms. The built-in music and sound effects are generated by `scripts/` and are yours to use.
 
 ## 🙏 Acknowledgements
 

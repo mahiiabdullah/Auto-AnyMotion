@@ -1,11 +1,16 @@
 // Scene templates: the form each one shows, its defaults and how many reveal steps it has.
 // Pure data, used by the app, the server (AI checks) and the renderer.
 import {BINARY_OPS, type BitOp, type MatrixOp} from './math.ts';
+import {
+  ACTIONS, AMBIENCE, ANGLES, BEAT_KINDS, EXPRESSIONS, FACINGS, GRADES, LIGHTS, MOVES, OBJECTS, PHONE_SCREENS, REGIONS, SETS, SHOTS, SIDES, TIMES, WEATHERS,
+} from '../story/options.ts';
 
 type Base = {key: string; label: string; help?: string};
-export type Column = {key: string; label: string; type: 'text' | 'number' | 'tex'};
+/** 'cast': a character id from the story's cast. 'select': one of `options`. */
+export type Column = {key: string; label: string; type: 'text' | 'number' | 'tex' | 'select' | 'cast'; options?: {value: string; label: string}[]};
 export type Field = Base & (
   | {type: 'text' | 'longtext' | 'code' | 'tex'; placeholder?: string}
+  | {type: 'cast'}
   | {type: 'number'; min?: number; max?: number; step?: number}
   | {type: 'select'; options: {value: string; label: string}[]}
   | {type: 'list'; max?: number}
@@ -16,7 +21,7 @@ export type Field = Base & (
   | {type: 'toggle'}
 );
 
-export type Category = 'Basics' | 'Code & Math' | 'AI & ML' | 'Talking video';
+export type Category = 'Basics' | 'Code & Math' | 'AI & ML' | 'Talking video' | 'Story' | 'Documentary';
 
 export type TemplateSpec = {
   id: string;
@@ -35,8 +40,8 @@ export type TemplateSpec = {
   stepNames: (props: any) => string[];
   host: {side: 'left' | 'right'; scale: number; mood: 'idle' | 'happy'};
   hidden?: boolean;
-  /** 'talking': a flat graphic drawn beside a real speaker (talking videos only). */
-  kind?: 'talking';
+  /** 'talking': a flat graphic drawn beside a real speaker (talking videos only). 'story': a shot in a story video. */
+  kind?: 'talking' | 'story';
 };
 
 const LANGS = ['python', 'javascript', 'cpp', 'c', 'rust'].map((value) => ({value, label: value}));
@@ -508,18 +513,243 @@ TALKING_TEMPLATES.push(
   }),
   tv({
     id: 'tv-endcard', name: 'End screen', icon: 'BellRing',
-    description: 'Closing card with a subscribe button that gets pressed, and a bell. Use "Graphic only" or "Corner circle" layout.',
-    fields: [{key: 'title', label: 'Title', type: 'text'}, {key: 'subtitle', label: 'Subtitle', type: 'text'}, {key: 'button', label: 'Button', type: 'text'}],
-    defaults: {title: 'Thanks for watching!', subtitle: 'New videos every week', button: 'Subscribe'},
+    description: 'Closing card: a hand taps subscribe (confetti), like and the bell. Use "Graphic only" or "Corner circle" layout; give the beat a hold (seconds after the speech) so it stays on screen.',
+    fields: [{key: 'title', label: 'Title', type: 'text'}, {key: 'subtitle', label: 'Subtitle', type: 'text'}, {key: 'button', label: 'Button', type: 'text'},
+      {key: 'done', label: 'Button after the tap', type: 'text'}],
+    defaults: {title: 'Thanks for watching!', subtitle: 'New videos every week', button: 'Subscribe', done: 'Subscribed'},
     steps: () => 1, stepNames: () => ['Press the button'],
   }),
 );
 
-TEMPLATES.push(...TALKING_TEMPLATES);
+// ---------- story videos: shots with a cast, sets and moods; documentary graphics ----------
+
+/** Every story scene can carry beats: visual events shown when a word of the narration is spoken. */
+const BEATS: Field = {key: 'beats', label: 'Beats (appear on a spoken word)', type: 'rows', max: 8,
+  help: 'Each beat appears when its word is spoken: labels, symbols, stars, crosses, a word slam, a poll, a quiz, a comment box. Place: 0 = automatic; else 0 to 1 across and down.',
+  columns: [
+    {key: 'at', label: 'On the word', type: 'text'},
+    {key: 'kind', label: 'What', type: 'select', options: BEAT_KINDS},
+    {key: 'text', label: 'Text', type: 'text'},
+    {key: 'x', label: 'Across (0 = auto)', type: 'number'},
+    {key: 'y', label: 'Down (0 = auto)', type: 'number'},
+  ]};
+
+const st = (category: 'Story' | 'Documentary', spec: Omit<TemplateSpec, 'category' | 'narration' | 'host' | 'kind'> & {narration?: string}): TemplateSpec =>
+  ({narration: '', ...spec, fields: [...spec.fields, BEATS], defaults: {...spec.defaults, beats: []}, category, host: {side: 'left', scale: 1, mood: 'idle'}, kind: 'story'});
+
+const sel = (key: string, label: string, options: {value: string; label: string}[], help?: string): Field =>
+  ({key, label, type: 'select', options, ...(help ? {help} : {})});
+
+/** A blurred set behind a graphic, so documentary cards still feel like part of the story. */
+const backdrop: Field[] = [
+  sel('set', 'Background set', [{value: 'none', label: 'None (paper)'}, ...SETS]),
+  sel('time', 'Time of day', TIMES),
+  sel('grade', 'Color mood', GRADES),
+];
+const backdropDefaults = {set: 'none', time: 'day', grade: 'normal'};
+const count = (p: any, key: string) => list(p[key]).length;
+
+export const STORY_TEMPLATES: TemplateSpec[] = [
+  st('Story', {
+    id: 'st-shot', name: 'Story shot', icon: 'Clapperboard',
+    description: 'Characters in a set: who is there, their expression and action, the camera shot and move, the mood. Optional speech bubble (shown at the first "|"), a taped time/place label and a red stamp (at the next "|").',
+    fields: [
+      sel('set', 'Set', SETS), sel('time', 'Time of day', TIMES), sel('weather', 'Weather', WEATHERS), sel('grade', 'Color mood', GRADES),
+      sel('light', 'Light effect', LIGHTS), sel('shot', 'Shot', SHOTS), sel('angle', 'Camera angle', ANGLES), sel('move', 'Camera move', MOVES),
+      {key: 'focus', label: 'Camera follows', type: 'cast', help: 'Who medium shots and close-ups frame. Empty = the first character.'},
+      {key: 'people', label: 'Characters', type: 'rows', max: 5, columns: [
+        {key: 'who', label: 'Who', type: 'cast'},
+        {key: 'x', label: 'Place (-1 left … 1 right, 0 = auto)', type: 'number'},
+        {key: 'expression', label: 'Expression', type: 'select', options: EXPRESSIONS},
+        {key: 'action', label: 'Action', type: 'select', options: ACTIONS},
+        {key: 'facing', label: 'Facing', type: 'select', options: FACINGS},
+      ]},
+      {key: 'bubble', label: 'Speech bubble', type: 'longtext', help: 'Words shown in a bubble. Leave empty for none.'},
+      {key: 'bubbleBy', label: 'Bubble belongs to', type: 'cast'},
+      {key: 'label', label: 'Time/place label', type: 'text', help: 'Taped label at the top, e.g. "Two years later · Dhaka".'},
+      {key: 'stamp', label: 'Stamp', type: 'text', help: 'Red stamp that slams in, e.g. "Not once in 4 months".'},
+      {key: 'keywords', label: 'Caption keywords', type: 'list', max: 6, help: 'Words lit in the captions.'},
+      sel('sound', 'Background sound', AMBIENCE),
+    ],
+    defaults: {
+      set: 'room', time: 'day', weather: 'clear', grade: 'normal', light: 'none', shot: 'wide', angle: 'eye', move: 'push', focus: '',
+      people: [{who: '', x: 0, expression: 'neutral', action: 'talk', facing: 'front'}], bubble: '', bubbleBy: '', label: '', stamp: '',
+      keywords: [], sound: 'none',
+    },
+    steps: (p) => (p.bubble ? 1 : 0) + (p.stamp ? 1 : 0),
+    stepNames: (p) => [...(p.bubble ? ['Bubble'] : []), ...(p.stamp ? ['Stamp'] : [])],
+  }),
+  st('Story', {
+    id: 'st-phone', name: 'Phone screen', icon: 'Smartphone',
+    description: 'A phone held in a hand: incoming call, call timer, call list, chat, gallery, notification, money sent, video call, news or social post. Chat and list lines appear one per "|".',
+    fields: [
+      sel('screen', 'Screen', PHONE_SCREENS),
+      {key: 'name', label: 'Contact or app title', type: 'text'},
+      {key: 'lines', label: 'Lines', type: 'rows', max: 7, columns: [
+        {key: 'from', label: 'From', type: 'select', options: [{value: 'them', label: 'Them'}, {value: 'me', label: 'Me'}]},
+        {key: 'text', label: 'Text', type: 'text'},
+        {key: 'meta', label: 'Time / amount / detail', type: 'text'},
+      ]},
+      {key: 'note', label: 'Stamp', type: 'text', help: 'Red stamp on the phone, e.g. "0 calls".'},
+      {key: 'keywords', label: 'Caption keywords', type: 'list', max: 6},
+      ...backdrop,
+      {key: 'label', label: 'Time/place label', type: 'text'},
+    ],
+    defaults: {screen: 'call-in', name: 'Amma', lines: [], note: '', keywords: [], ...backdropDefaults, set: 'room', label: ''},
+    steps: (p) => (['chat', 'call-log', 'social', 'gallery'].includes(p.screen) ? count(p, 'lines') : 0) + (p.note ? 1 : 0),
+    stepNames: (p) => [...(['chat', 'call-log', 'social', 'gallery'].includes(p.screen) ? named('Line', count(p, 'lines')) : []), ...(p.note ? ['Stamp'] : [])],
+  }),
+  st('Story', {
+    id: 'st-object', name: 'Object close-up', icon: 'Hand',
+    description: 'A close-up of one object, often held in two hands: letter, deed, photo, money, receipt, keys, medicine, newspaper, passport, scroll, banknote, medal and more. Lines of text on it appear one per "|".',
+    fields: [
+      sel('object', 'Object', OBJECTS),
+      {key: 'title', label: 'Title on it', type: 'text'},
+      {key: 'lines', label: 'Text lines', type: 'list', max: 6},
+      {key: 'note', label: 'Stamp', type: 'text'},
+      {key: 'hands', label: 'Held in hands', type: 'toggle'},
+      {key: 'keywords', label: 'Caption keywords', type: 'list', max: 6},
+      ...backdrop,
+    ],
+    defaults: {object: 'letter', title: 'Dear Amma', lines: ['I am well here.', 'Do not worry about me.'], note: '', hands: true, keywords: [], ...backdropDefaults},
+    steps: (p) => count(p, 'lines') + (p.note ? 1 : 0),
+    stepNames: (p) => [...named('Line', count(p, 'lines')), ...(p.note ? ['Stamp'] : [])],
+  }),
+  st('Story', {
+    id: 'st-headline', name: 'Hook text', icon: 'Type',
+    description: 'Big bold text over a dark, blurred set: the hook at the start, a question, or a turning point. The highlight word is lit in the accent color.',
+    fields: [
+      {key: 'text', label: 'Text', type: 'longtext'}, {key: 'highlight', label: 'Highlight words', type: 'text'},
+      {key: 'small', label: 'Small line above', type: 'text'}, ...backdrop,
+    ],
+    defaults: {text: 'My mother never called me. Not once.', highlight: 'Not once.', small: '', ...backdropDefaults, set: 'room', grade: 'cold'},
+    steps: () => 0, stepNames: () => [],
+  }),
+  st('Story', {
+    id: 'st-title', name: 'Episode card', icon: 'Film',
+    description: 'Series name, episode number and episode title. Use at the start of an episode or between parts.',
+    fields: [{key: 'episode', label: 'Episode', type: 'text'}, {key: 'title', label: 'Title', type: 'text'}, ...backdrop],
+    defaults: {episode: 'Part 1', title: 'The Last Salary', ...backdropDefaults, set: 'none'},
+    steps: () => 1, stepNames: () => ['Title'],
+  }),
+  st('Story', {
+    id: 'st-end', name: 'Moral and question', icon: 'BellRing',
+    description: 'Closing card: the moral (heading), 1 to 3 short lines, and a question for the comments. Lines appear one per "|".',
+    fields: [
+      {key: 'title', label: 'Moral', type: 'text'}, {key: 'lines', label: 'Lines', type: 'list', max: 3},
+      {key: 'question', label: 'Question for the comments', type: 'text'}, ...backdrop,
+    ],
+    defaults: {title: 'Call your mother today', lines: ['Mothers do not stop loving.', 'Sometimes they are only afraid.'], question: 'When did you last call her?', ...backdropDefaults},
+    steps: (p) => count(p, 'lines') + (p.question ? 1 : 0),
+    stepNames: (p) => [...named('Line', count(p, 'lines')), ...(p.question ? ['Question'] : [])],
+  }),
+  st('Documentary', {
+    id: 'st-map', name: 'Map', icon: 'Map',
+    description: 'A real world map. Countries light up by side (one per "|"), then arrows move between countries (one per "|"). Use real English country names (e.g. "Bangladesh", "Russia", "United States of America").',
+    fields: [
+      {key: 'title', label: 'Title', type: 'text'}, sel('region', 'Area', REGIONS),
+      {key: 'countries', label: 'Countries', type: 'rows', max: 8, columns: [
+        {key: 'name', label: 'Country (English)', type: 'text'}, {key: 'side', label: 'Side', type: 'select', options: SIDES},
+        {key: 'label', label: 'Label', type: 'text'},
+      ]},
+      {key: 'arrows', label: 'Arrows', type: 'rows', max: 5, columns: [
+        {key: 'from', label: 'From country', type: 'text'}, {key: 'to', label: 'To country', type: 'text'},
+        {key: 'label', label: 'Label', type: 'text'}, {key: 'side', label: 'Side', type: 'select', options: SIDES},
+      ]},
+    ],
+    defaults: {title: 'Where it happened', region: 'auto', countries: [{name: 'Bangladesh', side: 'a', label: 'Bangladesh'}], arrows: []},
+    steps: (p) => count(p, 'countries') + count(p, 'arrows'),
+    stepNames: (p) => [...list(p.countries).map((c: any) => c.name || 'Country'), ...list(p.arrows).map((a: any) => `${a.from} → ${a.to}`)],
+  }),
+  st('Documentary', {
+    id: 'st-board', name: 'Tactical map', icon: 'Crosshair',
+    description: 'A dark terrain map (drawn, not a photo) for where events happen: a date card, borders, roads that draw themselves, dashed advance arrows, hatched zones, pins, an encircling ring, red crosses, camps, blocks and a helicopter. Each item appears on its word of the narration. Points are "x,y" pairs on a 0..100 grid across and down, separated by spaces; for "ring" and a one-point "zone" add a size as a third number ("50,40,18"). Camera can zoom to a focus point.',
+    fields: [
+      sel('terrain', 'Terrain', [{value: 'jungle', label: 'Jungle and hills'}, {value: 'plains', label: 'Plains and farmland'}, {value: 'desert', label: 'Desert'}, {value: 'sea', label: 'Sea and coast'}]),
+      {key: 'date', label: 'Date card', type: 'text', help: 'Month | day | weekday, e.g. "December | 3 | Thursday". Empty for none.'},
+      {key: 'zoom', label: 'Zoom in to (1 = none)', type: 'number', min: 1, max: 4},
+      {key: 'focus', label: 'Zoom toward x,y', type: 'text'},
+      {key: 'items', label: 'Map items', type: 'rows', max: 12, columns: [
+        {key: 'at', label: 'On the word', type: 'text'},
+        {key: 'kind', label: 'What', type: 'select', options: [
+          {value: 'pin', label: 'Pin'}, {value: 'border', label: 'Border line'}, {value: 'border2', label: 'Dashed border'}, {value: 'road', label: 'Road (gold, draws itself)'},
+          {value: 'advance', label: 'Advance arrow (dashed)'}, {value: 'zone', label: 'Zone (hatched)'}, {value: 'ring', label: 'Encircling ring'},
+          {value: 'x', label: 'Red crosses'}, {value: 'mark', label: 'Triangles'}, {value: 'camp', label: 'Camps / tents'}, {value: 'block', label: 'Blocks (route closed)'},
+          {value: 'heli', label: 'Helicopter with searchlight'}, {value: 'label', label: 'Label only'},
+        ]},
+        {key: 'label', label: 'Label', type: 'text'},
+        {key: 'points', label: 'Points (x,y x,y …)', type: 'text'},
+      ]},
+    ],
+    defaults: {terrain: 'jungle', date: '', zoom: 1, focus: '50,50', items: [
+      {at: '', kind: 'border', label: 'Border', points: '55,5 52,30 56,55 53,95'},
+      {at: '', kind: 'pin', label: 'Here', points: '54,40'},
+    ]},
+    steps: () => 0, stepNames: () => [],
+  }),
+  st('Documentary', {
+    id: 'st-chart', name: 'Chart', icon: 'ChartLine',
+    description: 'A line chart that draws itself or bars that grow one per "|", for prices, money, population, deaths, votes. Values are plain numbers; the app scales the chart.',
+    fields: [
+      {key: 'title', label: 'Title', type: 'text'}, sel('kind', 'Chart', [{value: 'line', label: 'Line over time'}, {value: 'bars', label: 'Bars'}]),
+      {key: 'unit', label: 'Unit (e.g. %, $, million)', type: 'text'},
+      {key: 'points', label: 'Values', type: 'rows', max: 12, columns: [{key: 'label', label: 'Label', type: 'text'}, {key: 'value', label: 'Value', type: 'number'}]},
+      {key: 'note', label: 'Note at the end', type: 'text'}, ...backdrop,
+    ],
+    defaults: {title: 'Price of rice per kg', kind: 'line', unit: '৳', points: [{label: '2015', value: 40}, {label: '2020', value: 48}, {label: '2025', value: 78}], note: '', ...backdropDefaults},
+    steps: (p) => (p.kind === 'bars' ? count(p, 'points') : 1) + (p.note ? 1 : 0),
+    stepNames: (p) => [...(p.kind === 'bars' ? list(p.points).map((x: any) => x.label || 'Bar') : ['Draw the line']), ...(p.note ? ['Note'] : [])],
+  }),
+  st('Documentary', {
+    id: 'st-timeline', name: 'Timeline', icon: 'GitCommitHorizontal',
+    description: 'Dates on a line, one event per "|". Good for history and wars.',
+    fields: [
+      {key: 'title', label: 'Title', type: 'text'},
+      {key: 'events', label: 'Events', type: 'rows', max: 6, columns: [{key: 'date', label: 'Date', type: 'text'}, {key: 'text', label: 'What happened', type: 'text'}]},
+      ...backdrop,
+    ],
+    defaults: {title: 'How it unfolded', events: [{date: '1947', text: 'Partition'}, {date: '1952', text: 'Language Movement'}, {date: '1971', text: 'Independence'}], ...backdropDefaults},
+    steps: (p) => count(p, 'events'), stepNames: (p) => list(p.events).map((e: any) => e.date || 'Event'),
+  }),
+  st('Documentary', {
+    id: 'st-quote', name: 'Quote', icon: 'Quote',
+    description: 'A quote with the speaker drawn beside it (pick a cast member) and their name, shown at the "|".',
+    fields: [
+      {key: 'quote', label: 'Quote', type: 'longtext'}, {key: 'author', label: 'Who said it', type: 'text'}, {key: 'detail', label: 'Years or title', type: 'text'},
+      {key: 'who', label: 'Drawn as', type: 'cast'}, ...backdrop,
+    ],
+    defaults: {quote: 'The unexamined life is not worth living.', author: 'Socrates', detail: '470–399 BC', who: '', ...backdropDefaults, set: 'study'},
+    steps: () => 1, stepNames: () => ['Name'],
+  }),
+  st('Documentary', {
+    id: 'st-stat', name: 'Big number', icon: 'TrendingUp',
+    description: 'One big number that counts up at the "|", with a label and a smaller line. Good for money, deaths, years, percent.',
+    fields: [
+      {key: 'value', label: 'Number', type: 'number'}, {key: 'prefix', label: 'Before (e.g. $)', type: 'text'}, {key: 'suffix', label: 'After (e.g. %, million)', type: 'text'},
+      {key: 'decimals', label: 'Decimals', type: 'number', min: 0, max: 3}, {key: 'label', label: 'Label', type: 'text'}, {key: 'sub', label: 'Smaller line', type: 'text'}, ...backdrop,
+    ],
+    defaults: {value: 100, prefix: '', suffix: ' trillion', decimals: 0, label: 'Zimbabwe dollars on one note', sub: 'It could not buy a bus ticket', ...backdropDefaults},
+    steps: () => 1, stepNames: () => ['Count up'],
+  }),
+  st('Documentary', {
+    id: 'st-compare', name: 'Two sides', icon: 'Swords',
+    description: 'Two sides with a drawn character each (cast members), a title and up to 4 points. Left side at the first "|", right side at the second.',
+    fields: [
+      {key: 'title', label: 'Title', type: 'text'},
+      {key: 'leftWho', label: 'Left character', type: 'cast'}, {key: 'leftTitle', label: 'Left title', type: 'text'}, {key: 'leftItems', label: 'Left points', type: 'list', max: 4},
+      {key: 'rightWho', label: 'Right character', type: 'cast'}, {key: 'rightTitle', label: 'Right title', type: 'text'}, {key: 'rightItems', label: 'Right points', type: 'list', max: 4},
+      ...backdrop,
+    ],
+    defaults: {title: 'Two ideas', leftWho: '', leftTitle: 'Capitalism', leftItems: ['Markets decide', 'Private owners'], rightWho: '', rightTitle: 'Socialism', rightItems: ['State plans', 'Shared ownership'], ...backdropDefaults},
+    steps: () => 2, stepNames: () => ['Left side', 'Right side'],
+  }),
+];
+
+TEMPLATES.push(...TALKING_TEMPLATES, ...STORY_TEMPLATES);
 
 /** Scene types offered for a kind of video. */
-export const templatesFor = (kind: 'animated' | 'talking' | undefined) =>
-  TEMPLATES.filter((t) => !t.hidden && (kind === 'talking' ? t.kind === 'talking' : !t.kind));
+export const templatesFor = (kind: 'animated' | 'talking' | 'story' | undefined) =>
+  TEMPLATES.filter((t) => !t.hidden && (kind === 'talking' || kind === 'story' ? t.kind === kind : !t.kind));
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id) ?? TEMPLATES.find((t) => t.id === 'talk')!;
 
@@ -542,7 +772,7 @@ export const normalizeProps = (templateId: string, raw: Record<string, unknown> 
     const v = raw[field.key];
     const fallback = spec.defaults[field.key];
     switch (field.type) {
-      case 'text': case 'longtext': case 'code': case 'tex': case 'image':
+      case 'text': case 'longtext': case 'code': case 'tex': case 'image': case 'cast':
         out[field.key] = v === undefined || v === null ? fallback ?? '' : String(v);
         break;
       case 'number': {
@@ -580,8 +810,14 @@ export const normalizeProps = (templateId: string, raw: Record<string, unknown> 
         const rows = Array.isArray(v) ? v : (fallback as unknown[]) ?? [];
         out[field.key] = rows.slice(0, field.max ?? 10).map((r) => {
           const row = (r && typeof r === 'object' ? r : {}) as Record<string, unknown>;
-          return Object.fromEntries(field.columns.map((c) =>
-            [c.key, c.type === 'number' ? toNumber(row[c.key], 0) : String(row[c.key] ?? '')]));
+          return Object.fromEntries(field.columns.map((c) => {
+            if (c.type === 'number') return [c.key, toNumber(row[c.key], 0)];
+            if (c.type === 'select' && c.options?.length) {
+              const value = String(row[c.key] ?? '');
+              return [c.key, c.options.some((o) => o.value === value) ? value : c.options[0].value];
+            }
+            return [c.key, String(row[c.key] ?? '')];
+          }));
         });
         break;
       }

@@ -12,6 +12,8 @@ const CAT_COLORS: Record<Category, string> = {
   'Code & Math': 'linear-gradient(135deg, #1f5a73, #1a4660)',
   'AI & ML': 'linear-gradient(135deg, #6a2d6e, #4f2457)',
   'Talking video': 'linear-gradient(135deg, #2f5d50, #234a40)',
+  'Story': 'linear-gradient(135deg, #8a4b2a, #6b3a20)',
+  'Documentary': 'linear-gradient(135deg, #4a4f2a, #383c20)',
 };
 
 /** All scenes on a time line, and the selected scene's words. Click a word to add or remove a reveal point. */

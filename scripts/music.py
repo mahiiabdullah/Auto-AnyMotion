@@ -72,13 +72,21 @@ def reverb(x, seconds=2.2, mix=0.28):
 
 
 def place(track, sound, at):
-    i = int(at * SR)
+    """Add a sound at `at` seconds; a tail past the end wraps to the start, so loops stay seamless."""
+    i = int(at * SR) % len(track)
     end = min(len(track), i + len(sound))
     track[i:end] += sound[: end - i]
+    rest = sound[end - i:]
+    if rest.size:
+        track[: rest.size] += rest[: len(track)]
 
 
 def finish(x, name):
     x = x / (np.abs(x).max() + 1e-9) * 0.8
+    # A 15 ms dip at the seam so looping never clicks.
+    k = int(0.015 * SR)
+    x[:k] *= np.linspace(0, 1, k)
+    x[-k:] *= np.linspace(1, 0, k)
     stereo = np.stack([x, np.roll(x, int(0.012 * SR))], axis=1)  # slight width
     OUT.mkdir(parents=True, exist_ok=True)
     sf.write(OUT / f"builtin-{name}.wav", stereo.astype(np.float32), SR)
@@ -128,6 +136,73 @@ def bright():
     finish(reverb(track, 1.6, 0.22), "bright-steps")
 
 
+def tender():
+    """Family drama: a slow, warm minor piano arpeggio over soft pads."""
+    bpm, beats = 66, 4
+    bar = 60 / bpm * beats
+    chords = [["A2", "C3", "E3", "A3"], ["F2", "A2", "C3", "F3"], ["C3", "E3", "G3", "C4"], ["G2", "B2", "D3", "G3"]]
+    total = bar * len(chords) * 2
+    track = np.zeros(int(total * SR))
+    eighth = 60 / bpm / 2
+    order = [0, 1, 2, 3, 2, 1, 2, 3]
+    for rep in range(2):
+        for ci, chord in enumerate(chords):
+            start = (rep * len(chords) + ci) * bar
+            freqs = [note(n) * 2 for n in chord]
+            place(track, pad([note(n) for n in chord], bar + 0.8) * 0.55, start)
+            for k in range(8):
+                place(track, pluck(freqs[order[k]], 2.2, 0.35) * (0.3 if k == 0 else 0.2), start + k * eighth)
+            place(track, pluck(note(chord[0]) / 2, 3.5, 0.15) * 0.45, start)
+            if rep == 1:  # a high melody note on the second pass
+                place(track, pluck(freqs[3] * 2, 2.5, 0.2) * 0.12, start + bar / 2)
+    finish(reverb(lowpass(track, 5000), 3.0, 0.4), "tender-piano")
+
+
+def dread():
+    """Horror: a low, slowly beating drone with sparse dissonant notes and a far-off pulse."""
+    seconds = 48.0
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    track = np.zeros(n)
+    # Two close low tones beat against each other; the loop length is a whole number of beat cycles.
+    for f, amp in ((note("D2"), 0.5), (note("D2") * 1.0104, 0.4), (note("A2"), 0.22), (note("Eb3"), 0.08)):
+        for h in range(1, 5):
+            track += amp * np.sin(2 * np.pi * round(f * h * seconds) / seconds * t) / h ** 1.4
+    track *= 0.75 + 0.25 * np.sin(2 * np.pi * t / 12)
+    for at, name in ((3.0, "D5"), (10.5, "Eb5"), (19.0, "A4"), (27.5, "Eb5"), (36.0, "D5"), (42.0, "Ab4")):
+        place(track, pluck(note(name), 4.0, 0.25) * 0.5, at)
+    for b in range(0, int(seconds / 2.4)):  # slow, distant heartbeat-like pulse
+        place(track, kick(0.5) * 0.35, b * 2.4)
+        place(track, kick(0.4) * 0.2, b * 2.4 + 0.32)
+    finish(reverb(lowpass(track, 2500), 3.5, 0.5), "dread-drone")
+
+
+def pulse():
+    """Documentary: a steady, serious minor pulse with pads, for history, politics and economy."""
+    bpm, beats = 92, 4
+    bar = 60 / bpm * beats
+    chords = [["D3", "F3", "A3"], ["Bb2", "D3", "F3"], ["F2", "A2", "C3"], ["C3", "E3", "G3"]]
+    total = bar * len(chords) * 4
+    track = np.zeros(int(total * SR))
+    eighth = 60 / bpm / 2
+    for rep in range(4):
+        for ci, chord in enumerate(chords):
+            start = (rep * len(chords) + ci) * bar
+            root = note(chord[0]) / 2
+            place(track, pad([note(x) for x in chord], bar + 0.4) * 0.5, start)
+            for k in range(8):
+                place(track, pluck(root * (2 if k % 4 == 3 else 1), 0.5, 0.5) * 0.32, start + k * eighth)
+            if rep >= 1:
+                for b in (0, 2):
+                    place(track, kick() * 0.45, start + b * bar / 4)
+            if rep >= 2:
+                for k in (1, 3, 6):
+                    place(track, pluck(note(chord[k % 3]) * 4, 0.8, 0.6) * 0.1, start + k * eighth)
+    finish(reverb(track, 1.8, 0.25), "pulse-documentary")
+
+
 if __name__ == "__main__":
-    calm()
-    bright()
+    import sys
+    which = sys.argv[1:] or ["calm", "bright", "tender", "dread", "pulse"]
+    for name in which:
+        globals()[name]()

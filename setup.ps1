@@ -49,6 +49,7 @@ if (-not (Test-Path .venv)) {
 }
 Invoke-Step 'Python packages (large download the first time)' { .\.venv\Scripts\python -m pip install -r requirements.txt }
 Invoke-Step 'Built-in music' { .\.venv\Scripts\python scripts\music.py }
+Invoke-Step 'Story sounds' { .\.venv\Scripts\python scripts\sfx.py }
 Invoke-Step 'App icon' { .\.venv\Scripts\python scripts\make_icon.py }
 Invoke-Step 'Shortcuts' { powershell -ExecutionPolicy Bypass -File scripts\shortcut.ps1 }
 

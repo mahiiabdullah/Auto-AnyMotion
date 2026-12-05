@@ -39,8 +39,43 @@ export const hash = (text: string) => {
   return h.toString(16).padStart(16, '0');
 };
 
-export const voiceKey = (scene: ProjectScene, project: Project) =>
-  hash([VOICE_VERSION, scene.narration.trim(), project.voice, project.speed, scene.tail].join('\u0001'));
+/** The voice that says a scene: in story videos the speaking character's voice, otherwise the narrator's. */
+export const voiceOf = (scene: ProjectScene, project: Project) => {
+  if (project.kind !== 'story' || !scene.speaker) return project.voice;
+  return project.cast?.find((c) => c.id === scene.speaker)?.voice || project.voice;
+};
+
+/** Character expression → the emotion the BanglaBox voices act (one reference clip per emotion). */
+const EMOTION: Record<string, string> = {
+  angry: 'angry', determined: 'angry', sad: 'sad', crying: 'sad', scared: 'fear', worried: 'fear', shocked: 'surprise',
+  happy: 'happy', laugh: 'happy', love: 'happy', smirk: 'happy',
+};
+
+/**
+ * How a story scene's line is said, from the speaker's face in the shot: the speaking character, or for narration
+ * the cast member who shares the narrator's voice. 'neutral' when nobody matching is in the shot.
+ */
+export const emotionOf = (scene: ProjectScene, project: Project) => {
+  if (project.kind !== 'story') return 'neutral';
+  const who = scene.speaker || project.cast?.find((c) => c.voice === project.voice)?.id;
+  const people = Array.isArray(scene.props?.people) ? (scene.props.people as {who?: string; expression?: string}[]) : [];
+  const face = people.find((p) => p.who === who)?.expression;
+  return (face && EMOTION[face]) || 'neutral';
+};
+
+/** Voices that act emotions: their audio depends on the emotion too. */
+export const actsEmotion = (voiceId: string) => voiceId.startsWith('bb:') || voiceId.startsWith('f5:');
+
+export const voiceKey = (scene: ProjectScene, project: Project) => {
+  const id = voiceOf(scene, project);
+  const parts = [VOICE_VERSION, scene.narration.trim(), id, project.speed, scene.tail];
+  if (actsEmotion(id)) parts.push(emotionOf(scene, project));
+  return hash(parts.join('\u0001'));
+};
+
+/** Frame size in pixels. Story videos can be vertical. */
+export const frameSize = (project: Pick<Project, 'kind' | 'aspect'>) =>
+  project.kind === 'story' && project.aspect === '9:16' ? {width: 1080, height: 1920} : {width: WIDTH, height: HEIGHT};
 
 /** Seconds a word takes to say, roughly matching Kokoro at speed 1. */
 const wordSeconds = (word: string) => {
@@ -122,10 +157,13 @@ export const beatFrameOf = (pieces: Piece[], fps = FPS) => (t: number) => {
   return at;
 };
 
+/** Frames a talking-video beat stays after its clip (`hold`, at most 10 seconds). */
+export const holdFrames = (scene: ProjectScene, fps = FPS) => Math.round(Math.max(0, Math.min(10, Number(scene.hold) || 0)) * fps);
+
 /** Timing of a talking-video beat, from the speaker's real word times. */
 export const talkingTiming = (scene: ProjectScene, project: Project, fps = FPS): SceneTiming => {
   const pieces = clipPieces(scene, project.source, project.style?.cutPauses ?? 0);
-  const durationInFrames = Math.max(1, pieces.reduce((n, x) => n + pieceFrames(x, fps), 0));
+  const durationInFrames = Math.max(1, pieces.reduce((n, x) => n + pieceFrames(x, fps), 0) + holdFrames(scene, fps));
   const toFrame = beatFrameOf(pieces, fps);
   const spoken = wordsInClip(project.source, scene.clip).map((w) => ({start: toFrame(w.start), end: toFrame(w.end)}));
   const {clean, cues} = parseNarration(scene.narration);
