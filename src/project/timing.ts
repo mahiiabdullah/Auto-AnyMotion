@@ -157,10 +157,13 @@ export const beatFrameOf = (pieces: Piece[], fps = FPS) => (t: number) => {
   return at;
 };
 
+/** Frames a talking-video beat stays after its clip (`hold`, at most 10 seconds). */
+export const holdFrames = (scene: ProjectScene, fps = FPS) => Math.round(Math.max(0, Math.min(10, Number(scene.hold) || 0)) * fps);
+
 /** Timing of a talking-video beat, from the speaker's real word times. */
 export const talkingTiming = (scene: ProjectScene, project: Project, fps = FPS): SceneTiming => {
   const pieces = clipPieces(scene, project.source, project.style?.cutPauses ?? 0);
-  const durationInFrames = Math.max(1, pieces.reduce((n, x) => n + pieceFrames(x, fps), 0));
+  const durationInFrames = Math.max(1, pieces.reduce((n, x) => n + pieceFrames(x, fps), 0) + holdFrames(scene, fps));
   const toFrame = beatFrameOf(pieces, fps);
   const spoken = wordsInClip(project.source, scene.clip).map((w) => ({start: toFrame(w.start), end: toFrame(w.end)}));
   const {clean, cues} = parseNarration(scene.narration);

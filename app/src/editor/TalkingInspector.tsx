@@ -280,8 +280,14 @@ export const TalkingBeatInspector = ({slug, scene, index}: {slug: string; scene:
               <button className="btn small" onClick={() => setClip(clip.start, clip.end + 0.25)}>+0.25</button>
             </div>
           </Field>
+          <Field label={`Hold after the speech: ${(scene.hold ?? 0).toFixed(1)} s`}>
+            <div className="row" style={{gap: 4}}>
+              <button className="btn small" onClick={() => change((s) => void (s.hold = Math.max(0, (s.hold ?? 0) - 0.5)))}>−0.5</button>
+              <button className="btn small" onClick={() => change((s) => void (s.hold = Math.min(10, (s.hold ?? 0) + 0.5)))}>+0.5</button>
+            </div>
+          </Field>
         </div>
-        <div className="help">Trimming a beat removes that part of the recording. Long pauses are cut automatically when that is on in Video settings.</div>
+        <div className="help">Trimming a beat removes that part of the recording. Long pauses are cut automatically when that is on in Video settings. Hold keeps the beat on screen after the speech (the last frame stays), e.g. for an end screen.</div>
         <Field label="Chapter name" help="Shown in the YouTube chapters list when set.">
           <input className="input" value={scene.chapter ?? ''} placeholder={index === 0 ? 'Intro' : 'Optional'} onChange={(e) => change((s) => void (s.chapter = e.target.value), `chap-${scene.id}`)} />
         </Field>

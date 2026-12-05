@@ -148,6 +148,8 @@ export type ProjectScene = {
   manim?: string;
   /** Talking videos: the part of the source video this beat plays, in seconds. */
   clip?: {start: number; end: number};
+  /** Talking videos: seconds the beat stays after its clip ends (the last frame holds, no voice), e.g. for an end screen. */
+  hold?: number;
   /** Talking videos: where the speaker is. */
   layout?: Layout;
   /** Talking videos: speaker zoom (1 = fit) and the point to keep in view (0..1). */

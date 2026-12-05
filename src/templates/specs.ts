@@ -513,17 +513,29 @@ TALKING_TEMPLATES.push(
   }),
   tv({
     id: 'tv-endcard', name: 'End screen', icon: 'BellRing',
-    description: 'Closing card with a subscribe button that gets pressed, and a bell. Use "Graphic only" or "Corner circle" layout.',
-    fields: [{key: 'title', label: 'Title', type: 'text'}, {key: 'subtitle', label: 'Subtitle', type: 'text'}, {key: 'button', label: 'Button', type: 'text'}],
-    defaults: {title: 'Thanks for watching!', subtitle: 'New videos every week', button: 'Subscribe'},
+    description: 'Closing card: a hand taps subscribe (confetti), like and the bell. Use "Graphic only" or "Corner circle" layout; give the beat a hold (seconds after the speech) so it stays on screen.',
+    fields: [{key: 'title', label: 'Title', type: 'text'}, {key: 'subtitle', label: 'Subtitle', type: 'text'}, {key: 'button', label: 'Button', type: 'text'},
+      {key: 'done', label: 'Button after the tap', type: 'text'}],
+    defaults: {title: 'Thanks for watching!', subtitle: 'New videos every week', button: 'Subscribe', done: 'Subscribed'},
     steps: () => 1, stepNames: () => ['Press the button'],
   }),
 );
 
 // ---------- story videos: shots with a cast, sets and moods; documentary graphics ----------
 
+/** Every story scene can carry beats: visual events shown when a word of the narration is spoken. */
+const BEATS: Field = {key: 'beats', label: 'Beats (appear on a spoken word)', type: 'rows', max: 8,
+  help: 'Each beat appears when its word is spoken: labels, symbols, stars, crosses, a word slam, a poll, a quiz, a comment box. Place: 0 = automatic; else 0 to 1 across and down.',
+  columns: [
+    {key: 'at', label: 'On the word', type: 'text'},
+    {key: 'kind', label: 'What', type: 'select', options: BEAT_KINDS},
+    {key: 'text', label: 'Text', type: 'text'},
+    {key: 'x', label: 'Across (0 = auto)', type: 'number'},
+    {key: 'y', label: 'Down (0 = auto)', type: 'number'},
+  ]};
+
 const st = (category: 'Story' | 'Documentary', spec: Omit<TemplateSpec, 'category' | 'narration' | 'host' | 'kind'> & {narration?: string}): TemplateSpec =>
-  ({narration: '', ...spec, category, host: {side: 'left', scale: 1, mood: 'idle'}, kind: 'story'});
+  ({narration: '', ...spec, fields: [...spec.fields, BEATS], defaults: {...spec.defaults, beats: []}, category, host: {side: 'left', scale: 1, mood: 'idle'}, kind: 'story'});
 
 const sel = (key: string, label: string, options: {value: string; label: string}[], help?: string): Field =>
   ({key, label, type: 'select', options, ...(help ? {help} : {})});

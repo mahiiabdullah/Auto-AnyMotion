@@ -1,9 +1,9 @@
 // A talking video: the speaker's own video and voice, with layouts and flat graphics timed to their words.
 // Editing touches: face-centred framing, jump-zoom cuts, keyword pops, sound effects, music that dips under speech.
 import {useMemo} from 'react';
-import {AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, Series, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Easing, Freeze, Img, OffthreadVideo, Sequence, Series, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {DEFAULT_STYLE} from '../project/catalog.ts';
-import {FPS, beatFrameOf, clipPieces, pieceFrames, resolveTimings, sceneStarts, stepFrames, totalFrames} from '../project/timing.ts';
+import {FPS, beatFrameOf, clipPieces, holdFrames, pieceFrames, resolveTimings, sceneStarts, stepFrames, totalFrames} from '../project/timing.ts';
 import type {FacePoint, Layout, Project, ProjectScene, SceneTiming, TalkStyle, Timings, VideoProps} from '../project/types.ts';
 import {useFonts} from '../kit/fonts';
 import {SceneContext, type SceneContextValue} from '../kit/scene';
@@ -191,6 +191,8 @@ const Speaker = ({scene, project, prev, timing, look, style, cardSide}: {
   const left = Math.min(0, Math.max(box.w - w, box.w * faceAt - fx * w));
   const top = Math.min(0, Math.max(box.h - h, box.h * 0.45 - fy * h));
   const pieces = clipPieces(scene, source, style.cutPauses);
+  const hold = holdFrames(scene);
+  const last = pieces[pieces.length - 1];
   const framed = box.r > 0 || layout !== 'full';
   return (
     <div style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, borderRadius: box.r, overflow: 'hidden',
@@ -203,9 +205,26 @@ const Speaker = ({scene, project, prev, timing, look, style, cardSide}: {
               style={{position: 'absolute', left, top, width: w, height: h, maxWidth: 'none'}} />
           </Series.Sequence>
         ))}
+        {hold && last ? (
+          // After the clip: its last frame stays while the beat holds.
+          <Series.Sequence durationInFrames={hold}>
+            <Freeze frame={0}>
+              <OffthreadVideo src={staticFile(source.file)} muted startFrom={Math.max(0, Math.round(last.to * FPS) - 1)}
+                style={{position: 'absolute', left, top, width: w, height: h, maxWidth: 'none'}} />
+            </Freeze>
+          </Series.Sequence>
+        ) : null}
       </Series>
     </div>
   );
+};
+
+/** The video's last frames fade to black, so it ends instead of stopping. */
+const EndFade = () => {
+  const frame = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const opacity = interpolate(frame, [durationInFrames - 20, durationInFrames - 1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return opacity > 0 ? <AbsoluteFill style={{background: '#000', opacity}} /> : null;
 };
 
 /** The speaker's voice (cleaned up when available): the same pieces, so cuts stay in sync. */
@@ -436,6 +455,7 @@ export const TalkingVideo = ({project, timings}: VideoProps) => {
       {style.progressBar ? <ProgressBar total={total} look={look} /> : null}
       {style.tag ? <Tag text={style.tag} look={look} /> : null}
       {style.logo ? <Logo src={style.logo} corner={style.logoCorner} /> : null}
+      <EndFade />
     </AbsoluteFill>
   );
 };

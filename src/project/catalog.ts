@@ -181,6 +181,7 @@ export const upgradeProject = (raw: Partial<Project> & {scenes?: Partial<Project
       ...(s.manim ? {manim: s.manim} : {}),
       ...(s.clip ? {clip: {start: Number(s.clip.start) || 0, end: Number(s.clip.end) || 0}} : {}),
       ...(s.layout ? {layout: s.layout} : {}),
+      ...(Number(s.hold) > 0 ? {hold: Math.min(10, Number(s.hold))} : {}),
       ...(s.speaker ? {speaker: String(s.speaker)} : {}),
       ...(s.camera ? {camera: {zoom: s.camera.zoom ?? 1, x: s.camera.x ?? 0.5, y: s.camera.y ?? 0.4, push: Boolean(s.camera.push),
         auto: s.camera.auto ?? false}} : {}),
